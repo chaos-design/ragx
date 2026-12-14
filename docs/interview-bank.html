@@ -320,13 +320,15 @@ q:"为什么需要混合检索？只用一个检索方式够吗？RRF 和加权�
 think:["能否说清向量与 BM25 的失败模式互补，而非谁更强","是否理解 RRF 与加权融合的适用条件差异","能否给出判断「该不该上混合检索」的量化依据"],
 ans:`
 <h4>两类检索的失败模式是互补的，不是包含关系</h4>
-<pre><code>查询类型                      向量    BM25    谁赢
-口语化改写「这玩意怎么提上去」   强      弱     向量
-精确编号「PRD-1024 验收条件」    弱      强     BM25
-专有名词（产品名/系统名）         弱      强     BM25
-代码标识符                      弱      强     BM25
-跨语言（中 query → 英文档）      强      无     向量
-错别字                          强      弱     向量</code></pre>
+<table>
+<tr><th>查询类型</th><th>向量</th><th>BM25</th><th>谁赢</th></tr>
+<tr><td>口语化改写「这玩意怎么提上去」</td><td>强</td><td>弱</td><td>向量</td></tr>
+<tr><td>精确编号「PRD-1024 验收条件」</td><td>弱</td><td>强</td><td>BM25</td></tr>
+<tr><td>专有名词（产品名/系统名）</td><td>弱</td><td>强</td><td>BM25</td></tr>
+<tr><td>代码标识符</td><td>弱</td><td>强</td><td>BM25</td></tr>
+<tr><td>跨语言（中 query → 英文档）</td><td>强</td><td>无</td><td>向量</td></tr>
+<tr><td>错别字</td><td>强</td><td>弱</td><td>向量</td></tr>
+</table>
 <div class="co ok"><b>根因：embedding 对罕见 token 不敏感，BM25 的 IDF 恰好相反。</b><br><br>
 Embedding 在海量通用语料上训练，「PRD-1024」这类字符串在训练分布里极稀疏，向量区分度很低。而 BM25 的 IDF 对罕见词给出极高权重（df 越小 idf 越大）——<b>这是 BM25 在专有名词上碾压向量的数学原因</b>，不是工程实现问题。<br><br>
 反过来，BM25 是 bag-of-words，「这玩意」「提上去」在文档里几乎不出现（文档写的是「功能上线流程」），<b>得分接近 0 是必然的</b>。<br><br>
@@ -367,16 +369,15 @@ k 控制「头部排名的优势集中度」：
 <li><b>不要跨后端比较分数</b>：CE / ColBERT / NoOp 的分数不在同一量纲。</li>
 </ol>
 <h4>如何验证混合确实有收益</h4>
-<pre><code># <b>按 query 类型分组统计，不是比总均值</b>
-配置        语义类Hit@3  精确类Hit@3  总Hit@3
-仅向量       0.85        0.35        0.60
-仅BM25      0.42        0.88        0.65
-混合+RRF     0.86        0.89        <b>0.875</b>
-
-关键：混合的总 Hit@3（0.875）<b>超过两个单路的最高值（0.65）</b>，
-而不是平均值（0.625）。这就是「消除系统性盲区」的价值。
-
-<b>如果混合结果低于某个单路 → 配置有问题</b>（权重/去重/filter 转发），不要接受。</code></pre>
+<p><b>按 query 类型分组统计，不是比总均值</b></p>
+<table>
+<tr><th>配置</th><th>语义类 Hit@3</th><th>精确类 Hit@3</th><th>总 Hit@3</th></tr>
+<tr><td>仅向量</td><td>0.85</td><td>0.35</td><td>0.60</td></tr>
+<tr><td>仅 BM25</td><td>0.42</td><td>0.88</td><td>0.65</td></tr>
+<tr><td>混合+RRF</td><td>0.86</td><td>0.89</td><td><b>0.875</b></td></tr>
+</table>
+<p>关键：混合的总 Hit@3（0.875）<b>超过两个单路的最高值（0.65）</b>，而不是平均值（0.625）。这就是「消除系统性盲区」的价值。</p>
+<p><b>如果混合结果低于某个单路 → 配置有问题</b>（权重/去重/filter 转发），不要接受。</p>
 <div class="co warn"><b>只看总均值会掩盖问题。</b>如果 90% 的 query 都是语义类，混合的总 Hit@3 可能只比纯向量高 0.01，看起来「混合没用」——但它在精确类上提升了 0.54。<b>必须分组统计。</b></div>
 <p><b>参考：</b><code>docs/multi-recall.md</code> 的通道设计原则、排查矩阵与调参顺序。</p>
 `,
@@ -424,15 +425,15 @@ ans:`
 ☐ 上下文是否过长导致中间信息被忽略（lost in the middle）？</code></pre>
 <div class="co"><b>「授权拒答」是幻觉抑制的关键。</b>如果只说「不要编造」而不给具体出口，模型在「瞎猜」和「拒答」间二选一时通常选瞎猜——因为「尽力回答」符合它的助手身份。明确给出「无法从现有资料中确认」这样的具体话术，等于给了第三条路。</div>
 <h4>第 4 步：按 query 类型分组看（避免被平均值骗）</h4>
-<pre><code># 总 Hit@3 = 0.7 看起来还行，但拆开看：
-query 类型      占比   Hit@3
-精确检索        40%    0.35   ← 严重拖后腿
-语义改写        35%    0.90
-多跳/组合       15%    0.85
-无答案          10%    N/A
-
-<b>优化重点应该是精确检索类</b>（占比最大 + 表现最差），
-而不是去优化已经 0.90 的语义类。</code></pre>
+<p>总 Hit@3 = 0.7 看起来还行，但拆开看：</p>
+<table>
+<tr><th>query 类型</th><th>占比</th><th>Hit@3</th><th>备注</th></tr>
+<tr><td>精确检索</td><td>40%</td><td>0.35</td><td>← 严重拖后腿</td></tr>
+<tr><td>语义改写</td><td>35%</td><td>0.90</td><td></td></tr>
+<tr><td>多跳/组合</td><td>15%</td><td>0.85</td><td></td></tr>
+<tr><td>无答案</td><td>10%</td><td>N/A</td><td></td></tr>
+</table>
+<p><b>优化重点应该是精确检索类</b>（占比最大 + 表现最差），而不是去优化已经 0.90 的语义类。</p>
 <div class="co warn"><b>平均值会掩盖结构性问题。</b>0.7 的总均值可能来自「一半很好一半极差」，这种分布在业务上比「均匀的 0.7」更糟——极差的那一半用户体验极差。<b>永远按 query 类型分组统计。</b></div>
 <h4>排查顺序（不要跳步）</h4>
 <pre><code>0. 构造 10 条可判定的测试集        ← 没有这个，后面全是猜
@@ -463,14 +464,15 @@ ans:`
 <li><b>答案的自足性</b>：答案经常是跨段论证时，块要够大能装下它。</li>
 </ol>
 <h4>经验起点</h4>
-<pre><code>通用起点：<b>300~500 token</b>，overlap 取 size 的 15~20%（约 50~80 token）
-
-按文档类型调整：
-  技术文档/制度   300~400  （结构清晰，可按标题/小节切）
-  研报/论文       500~800  （段落完整，小块丢上下文）
-  FAQ/问答        <b>不要切</b>   （一问一答本身是完整语义单元）
-  代码            600~1000 （按函数边界切）
-  表格            <b>整块优先</b>（超限按行切，表头必须复制到每片）</code></pre>
+<p>通用起点：<b>300~500 token</b>，overlap 取 size 的 15~20%（约 50~80 token）。按文档类型调整：</p>
+<table>
+<tr><th>文档类型</th><th>建议 chunk</th><th>说明</th></tr>
+<tr><td>技术文档/制度</td><td>300~400</td><td>结构清晰，可按标题/小节切</td></tr>
+<tr><td>研报/论文</td><td>500~800</td><td>段落完整，小块丢上下文</td></tr>
+<tr><td>FAQ/问答</td><td><b>不要切</b></td><td>一问一答本身是完整语义单元</td></tr>
+<tr><td>代码</td><td>600~1000</td><td>按函数边界切</td></tr>
+<tr><td>表格</td><td><b>整块优先</b></td><td>超限按行切，表头必须复制到每片</td></tr>
+</table>
 <div class="co ok"><b>更重要的原则：按结构边界切，而不是按字符数硬切。</b><br><br>
 纯字符滑窗会在句子中间、表格中间、函数中间切开，产生语义不完整的碎片。按结构边界（标题、函数、表格）切，每块都是<b>语义自足</b>的单元。<br><br>
 <b>额外收益：增量稳定性。</b>按结构切时，改一段内容只影响它所在的块，其他块边界和内容都不变——这让 chunk 级差分真正可能（只重嵌入变化的块）。按字符滑窗时，改一个字符会导致后续所有块边界漂移，差分完全失效。<br><br>
@@ -644,12 +646,15 @@ else:
 • <b>只有 MRR 变化 → 重排行为符合预期</b><br><br>
 如果发现 Hit@K 也涨了，通常意味着你同时改了召回参数，无法归因。</div>
 <h4>延迟与成本的量化</h4>
-<pre><code>以 100 个候选为例：
-  NoOp        : 0 ms（纯截断）
-  哈希 CE     : ~50 ms（纯规则计算）
-  真实 CE     : ~1~5 s（<b>100 次联合前向</b>，这是数量级的差别）
-  哈希 ColBERT: ~300 ms
-  真实 ColBERT: ~1~2 s（1 次 query 前向 + 100 次 MaxSim）</code></pre>
+<p>以 100 个候选为例：</p>
+<table>
+<tr><th>重排器</th><th>延迟</th><th>说明</th></tr>
+<tr><td>NoOp</td><td>0 ms</td><td>纯截断</td></tr>
+<tr><td>哈希 CE</td><td>~50 ms</td><td>纯规则计算</td></tr>
+<tr><td>真实 CE</td><td>~1~5 s</td><td><b>100 次联合前向</b>，这是数量级的差别</td></tr>
+<tr><td>哈希 ColBERT</td><td>~300 ms</td><td></td></tr>
+<tr><td>真实 ColBERT</td><td>~1~2 s</td><td>1 次 query 前向 + 100 次 MaxSim</td></tr>
+</table>
 <p><b>关键观察：真实 CE 的延迟随候选数线性增长</b>。100 个候选 = 100 次前向，如果候选池扩到 500，延迟就是 5 倍。这就是「重排阶段多给很昂贵」的原因。</p>
 <p>而 ColBERT 因为文档侧可预计算，成本主要在 1 次 query 前向 + 大量轻量点积，<b>扩展性明显更好</b>——这正是它在大规模场景的卖点。</p>
 <h4>分数融合：为什么要加召回分</h4>
@@ -2228,12 +2233,13 @@ for name, retriever in configs:
 # 预期：仅向量在 exact 类显著更差，仅词法在 semantic 类显著更差</code></pre>
 <p>这个分组统计直接证明「两路都必要」，而且给出了<b>定量的权重调优依据</b>（如果 exact 类更常见，应提高 <code>lexical_weight</code>）。</p>
 <h4>项目排查矩阵里对应的条目</h4>
-<pre><code>| 现象                  | 定位层            | 处理方式                                |
-|-----------------------|-------------------|-----------------------------------------|
-| 两路都没有正确证据    | 分块、索引、filter | 检查 chunk JSON、store 行数、manifest   |
-| 向量有证据，词法没有  | tokenization/措辞 | 检查中文 n-gram、标题/source 是否进 meta |
-| 词法有证据，向量没有  | embedding provider | 检查 provider 配置、维度、向量库是否重建 |
-| 融合后正确证据靠后    | RRF 参数          | 调 lexical_weight/vector_weight/rrf_k  |</code></pre>
+<table>
+<tr><th>现象</th><th>定位层</th><th>处理方式</th></tr>
+<tr><td>两路都没有正确证据</td><td>分块、索引、filter</td><td>检查 chunk JSON、store 行数、manifest</td></tr>
+<tr><td>向量有证据，词法没有</td><td>tokenization/措辞</td><td>检查中文 n-gram、标题/source 是否进 meta</td></tr>
+<tr><td>词法有证据，向量没有</td><td>embedding provider</td><td>检查 provider 配置、维度、向量库是否重建</td></tr>
+<tr><td>融合后正确证据靠后</td><td>RRF 参数</td><td>调 lexical_weight / vector_weight / rrf_k</td></tr>
+</table>
 <p>这个四行矩阵本身就是「多路召回价值」的诊断工具：<b>前两行证明「两路缺一不可」，后两行说明「融合参数需要调」</b>。</p>
 <div class="co warn"><b>什么时候多路收益很小：</b><br>
 • <b>语料极小（&lt;100 chunk）</b>：单路就能全召回，RRF 只是重排。<br>
@@ -2770,9 +2776,12 @@ def _combined_score(cross_encoder_score, raw_score, config) -&gt; float:
              + _clamp(raw_score) * config.retrieval_score_weight)
     return round(_clamp(score), 6)</code></pre>
 <h4>问题：纯模型分的排序不稳定</h4>
-<pre><code>候选 A：模型分 0.8412  召回分 0.0301（RRF 第 3 名）
-候选 B：模型分 0.8409  召回分 0.0298（RRF 第 5 名）
-候选 C：模型分 0.8415  召回分 0.0152（RRF 第 48 名）</code></pre>
+<table>
+<tr><th>候选</th><th>模型分</th><th>召回分</th><th>RRF 排名</th></tr>
+<tr><td>A</td><td>0.8412</td><td>0.0301</td><td>第 3 名</td></tr>
+<tr><td>B</td><td>0.8409</td><td>0.0298</td><td>第 5 名</td></tr>
+<tr><td>C</td><td>0.8415</td><td>0.0152</td><td>第 48 名</td></tr>
+</table>
 <div class="co risk"><b>纯模型分排序：C &gt; A &gt; B</b><br><br>
 C 的模型分最高（0.8415），但它的召回分只有 0.0152——<b>说明两路召回都认为它排名靠后</b>。而 A 的召回分 0.0301 说明两路都把它排在前面。
 <br><br>
@@ -3781,14 +3790,11 @@ Recall@5     = 1 / 1               = 1.0</code></pre>
 <tr><td>Recall@5</td><td>1.0</td><td>候选池里唯一的相关证据被召回了，<b>召回完整</b></td></tr></table>
 <h4>为什么 Hit@K 和 MRR 必须同时看</h4>
 <div class="co ok"><b>它们诊断的是不同层的故障，形成一个 2×2 矩阵：</b>
-<pre><code>              Hit@K 高    Hit@K 低
-MRR 高   │  <b>排序正常</b>     │ <b>召回问题</b>
-        │  候选+排序都OK   │  正确证据没进池
-        │  → 看 Precision  │  → 查分块/索引/filter
-────────┼───────────────────────────────
-MRR 低   │  <b>排序问题</b>     │ <b>分块问题</b>
-        │  进了但太靠后    │  证据被切碎了
-        │  → 调 RRF/重排   │  → 调 chunk_size</code></pre>
+<table>
+<tr><th></th><th>Hit@K 高</th><th>Hit@K 低</th></tr>
+<tr><th>MRR 高</th><td><b>排序正常</b><br>候选+排序都 OK<br>→ 看 Precision</td><td><b>召回问题</b><br>正确证据没进池<br>→ 查分块/索引/filter</td></tr>
+<tr><th>MRR 低</th><td><b>排序问题</b><br>进了但太靠后<br>→ 调 RRF/重排</td><td><b>分块问题</b><br>证据被切碎了<br>→ 调 chunk_size</td></tr>
+</table>
 <p>这个矩阵是排查检索问题的<b>第一步诊断</b>，比盲目调参高效得多。</p></div>
 <h4>Recall@K 的重要局限</h4>
 <div class="co risk"><b>分母是「候选池内」的，不是「全语料」的</b>
@@ -3919,15 +3925,16 @@ report = evaluate_retrieval_effect(query, contexts, ...,
   4. 如果 Hit@K 下降（penalty 太大，挤掉了正确答案）→ 回退</code></pre>
 <p><b>这正是「每个可调参数都应该有对应的可观测指标」的设计。</b>没有这个指标，<code>source_diversity_penalty</code> 就是个盲调参数。</div>
 <h4>无标注场景的实际价值</h4>
-<pre><code>| 现象                    | 可能原因              | 排查方式                        |
-|-------------------------|-----------------------|---------------------------------|
-| candidate_count=0        | filter 过严/索引为空   | 检查 filter、manifest、行数      |
-| Hit@K 全 false           | 正确证据未进入候选    | 先查召回，再查 reranker         |
-| MRR 低但 Hit@K 高        | 进入窗口但排名靠后    | 调 RRF 权重或 scorer            |
-| Precision@K 低           | Top-K 噪声多          | 优化 chunk/filter/reranker      |
-| Recall@K 低              | 多个相关证据分散靠后   | 增大 candidate_k                |
-| source_diversity 过低    | 同一 source 重复太多   | 调 source_diversity_penalty     |
-| mean/max 波动大          | scorer 或 query 变化   | 不跨模型比较，看排序指标        |</code></pre>
+<table>
+<tr><th>现象</th><th>可能原因</th><th>排查方式</th></tr>
+<tr><td>candidate_count = 0</td><td>filter 过严 / 索引为空</td><td>检查 filter、manifest、行数</td></tr>
+<tr><td>Hit@K 全 false</td><td>正确证据未进入候选</td><td>先查召回，再查 reranker</td></tr>
+<tr><td>MRR 低但 Hit@K 高</td><td>进入窗口但排名靠后</td><td>调 RRF 权重或 scorer</td></tr>
+<tr><td>Precision@K 低</td><td>Top-K 噪声多</td><td>优化 chunk / filter / reranker</td></tr>
+<tr><td>Recall@K 低</td><td>多个相关证据分散靠后</td><td>增大 candidate_k</td></tr>
+<tr><td>source_diversity 过低</td><td>同一 source 重复太多</td><td>调 source_diversity_penalty</td></tr>
+<tr><td>mean / max 波动大</td><td>scorer 或 query 变化</td><td>不跨模型比较，看排序指标</td></tr>
+</table>
 <div class="co"><b>无标注监控的核心用法</b>：把 <code>candidate_count</code> 和 <code>source_diversity</code> 作为<b>生产健康指标</b>持续监控，而不需要人工标注。
 <pre><code># 每日自动检查（无需标注）
 for query in sample_queries:
@@ -4052,17 +4059,21 @@ for chunk_id, content, vec_json, meta_json in cur:</code></pre></div>
 <br><br>
 <b>支持 # 注释</b>也很实用：可以在数据集里写「这批 query 是从 XX 系统导出的」之类的元信息，不用另开文件。</div>
 <h4>标注集规模的下限</h4>
-<pre><code>统计显著性 vs 样本量（检测 5% 的指标差异的粗略关系）：
-  样本量 30   → 只能检测 ~20% 的差异
-  样本量 100  → 能检测 ~10%
-  样本量 300  → 能检测 ~5%
-  样本量 1000 → 能检测 ~2%
-
-实际建议：
-  • <b>最小可用</b>：30 条（跑通流程，但不要用来做参数决策）
-  • <b>调参用</b>：100~200 条（能区分明显的配置差异）
-  • <b>回归监控</b>：500+ 条 或全量线上 query 采样
-  • <b>拆 train/dev</b>：至少 50/50，调参用 dev，报告用 train</code></pre>
+<p>统计显著性 vs 样本量（检测 5% 的指标差异的粗略关系）：</p>
+<table>
+<tr><th>样本量</th><th>可检测的最小差异</th></tr>
+<tr><td>30</td><td>只能检测 ~20% 的差异</td></tr>
+<tr><td>100</td><td>能检测 ~10%</td></tr>
+<tr><td>300</td><td>能检测 ~5%</td></tr>
+<tr><td>1000</td><td>能检测 ~2%</td></tr>
+</table>
+<p>实际建议：</p>
+<ul>
+<li><b>最小可用</b>：30 条（跑通流程，但不要用来做参数决策）</li>
+<li><b>调参用</b>：100~200 条（能区分明显的配置差异）</li>
+<li><b>回归监控</b>：500+ 条 或全量线上 query 采样</li>
+<li><b>拆 train/dev</b>：至少 50/50，调参用 dev，报告用 train</li>
+</ul>
 <h4>标注质量的三个控制点</h4>
 <table><tr><th>控制点</th><th>做法</th></tr>
 <tr><td><b>query 来源真实</b></td><td>从线上日志采样，而不是让工程师「想几个刁钻问题」</td></tr>
@@ -4668,9 +4679,12 @@ with RagApplication(settings, providers=providers) as app:
             path.unlink(); deleted.append(display_path(path))
     return deleted</code></pre>
 <div class="co ok"><b>删除 WAL 和 SHM 是一个容易遗漏但很重要的细节。</b>SQLite 在 WAL 模式下会创建三个文件：
-<pre><code>ragx-store.sqlite        ← 主库
-ragx-store.sqlite-wal    ← 预写日志（<b>可能包含未 checkpoint 的事务数据</b>）
-ragx-store.sqlite-shm    ← 共享内存索引</code></pre>
+<table>
+<tr><th>文件</th><th>角色</th></tr>
+<tr><td>ragx-store.sqlite</td><td>主库</td></tr>
+<tr><td>ragx-store.sqlite-wal</td><td>预写日志（<b>可能包含未 checkpoint 的事务数据</b>）</td></tr>
+<tr><td>ragx-store.sqlite-shm</td><td>共享内存索引</td></tr>
+</table>
 <p><b>只删主库会怎样？</b>留下 <code>-wal</code> 和 <code>-shm</code>，下次打开时 SQLite 可能：<br>
 • 尝试恢复 WAL 中的旧事务（如果主库是新建的空库，<b>WAL 里的数据会造成不一致</b>）<br>
 • 或者报 <code>database disk image is malformed</code>
@@ -4678,17 +4692,22 @@ ragx-store.sqlite-shm    ← 共享内存索引</code></pre>
 <b>这是一个真实的运维陷阱</b>，很多项目都踩过。</p>
 </div>
 <h4>验证信号设计</h4>
-<pre><code># index
-report.added / updated / skipped        → 确认同步行为
-chunk_count &gt; 0                          → 确认 chunk 落库
-storage.store_exists / manifest_exists     → 确认存储创建
-count_sqlite_chunks(sqlite_path)          → <b>独立验证</b>（不依赖应用内部状态）
-
-# query
-answer                                    → 确认生成执行
-contexts                                  → 确认返回证据
-context_count &lt;= top_k                   → 确认入口控制了证据数
-reranker_backend                          → 确认用的哪个重排</code></pre>
+<p><b>index</b> 输出字段：</p>
+<table>
+<tr><th>字段</th><th>确认什么</th></tr>
+<tr><td>report.added / updated / skipped</td><td>确认同步行为</td></tr>
+<tr><td>chunk_count &gt; 0</td><td>确认 chunk 落库</td></tr>
+<tr><td>storage.store_exists / manifest_exists</td><td>确认存储创建</td></tr>
+<tr><td>count_sqlite_chunks(sqlite_path)</td><td><b>独立验证</b>（不依赖应用内部状态）</td></tr>
+</table>
+<p><b>query</b> 输出字段：</p>
+<table>
+<tr><th>字段</th><th>确认什么</th></tr>
+<tr><td>answer</td><td>确认生成执行</td></tr>
+<tr><td>contexts</td><td>确认返回证据</td></tr>
+<tr><td>context_count &lt;= top_k</td><td>确认入口控制了证据数</td></tr>
+<tr><td>reranker_backend</td><td>确认用的哪个重排</td></tr>
+</table>
 <div class="co"><b><code>count_sqlite_chunks</code> 是很好的独立验证设计</b>：它<b>绕过应用层，直接开一个新 SQLite 连接查 COUNT(*)</b>。
 <pre><code>def count_sqlite_chunks(sqlite_path: str) -&gt; int:
     path = Path(sqlite_path).expanduser().resolve()
@@ -5026,13 +5045,16 @@ self._rng.shuffle(rest)</code></pre>
 <li><b>测试</b>：单元测试可以断言「抽出的样本是这些」</li>
 </ul>
 <h4>文档提到但未实现的信号</h4>
-<pre><code># 文档列出：
-# • 乱码率                    ✓ 已实现
-# • 空白页率                  ✓ 已实现
-# • 超短/超长 chunk 占比       ✗ 未实现
-# • OCR 平均置信度             ✓ 已实现（作为输入）
-# • 连字符断词数               ✓ 已实现
-# • 疑似栏交错（行长方差异常）   ✗ 未实现</code></pre>
+<p>文档列出的质量信号实现情况：</p>
+<table>
+<tr><th>信号</th><th>状态</th></tr>
+<tr><td>乱码率</td><td>✓ 已实现</td></tr>
+<tr><td>空白页率</td><td>✓ 已实现</td></tr>
+<tr><td>超短/超长 chunk 占比</td><td>✗ 未实现</td></tr>
+<tr><td>OCR 平均置信度</td><td>✓ 已实现（作为输入）</td></tr>
+<tr><td>连字符断词数</td><td>✓ 已实现</td></tr>
+<tr><td>疑似栏交错（行长方差异常）</td><td>✗ 未实现</td></tr>
+</table>
 <p>这是一个诚实的实现——文档列了完整清单，代码实现了可算的部分。<b>回答时可以指出这个差距</b>，并说明如何补充（行长方差需要在 <code>_PdfTextBlock</code> 阶段统计，栏交错会在分块后表现为 chunk 内容异常重复）。</p>
 <h4>这个模块的定位（重要）</h4>
 <div class="co warn"><b><code>rag/quality/sampling_qa.py</code> 目前没有接入主链路。</b>
@@ -5110,10 +5132,13 @@ def list_hashes(self, doc_id: str) -&gt; dict[str, str]:
 <tr><td>PaddleOCR</td><td><b>不测 / mock</b></td><td>可选重依赖</td></tr></table>
 <p>这直接来自架构决策：<b>如果依赖都通过构造函数注入，测试就可以全部替换掉</b>。</p>
 <h4>特点四：边界情况作为独立测试文件</h4>
-<pre><code>test_ingestion_state_edges.py   ← 状态边界
-test_chunker_boundaries.py      ← 分块边界
-test_settings.py                ← 配置边界
-test_app_filtering.py           ← 过滤边界</code></pre>
+<table>
+<tr><th>测试文件</th><th>覆盖边界</th></tr>
+<tr><td>test_ingestion_state_edges.py</td><td>状态边界</td></tr>
+<tr><td>test_chunker_boundaries.py</td><td>分块边界</td></tr>
+<tr><td>test_settings.py</td><td>配置边界</td></tr>
+<tr><td>test_app_filtering.py</td><td>过滤边界</td></tr>
+</table>
 <p>这些命名说明<b>边界条件被当作一等公民</b>来测：</p>
 <ul>
 <li><code>top_k=0</code>、<code>top_k&lt;0</code></li>
@@ -5379,14 +5404,14 @@ function applyFilter(cat){
     sec.style.display=n?'':'none';
     vis+=n;
   });
-  // 侧栏导航计数随筛选同步
+  // 侧栏导航计数：分类徽章固定显示该分类题目总数（不随筛选清零），
+  // 仅「全部题目」随筛选显示可见题数；当前无可见题的分类整体淡出。
   $$('#nav .nav').forEach(nv=>{
     const c=nv.dataset.cat;
     const badge=nv.querySelector('.n');
     if(c===''){ if(badge)badge.textContent=vis; nv.style.opacity=vis?'':'0.4'; return; }
     let n=0;
     $$('.q').forEach(q=>{if(q.style.display!=='none'&&q.dataset.cat===c)n++;});
-    if(badge)badge.textContent=n;
     nv.style.opacity=n?'':'0.4';
   });
   $('#empty').style.display=vis?'none':'';
@@ -5433,6 +5458,7 @@ function bind(){
     const nx=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
     document.documentElement.setAttribute('data-theme',nx);
     localStorage.setItem('ragx-theme',nx);
+    document.dispatchEvent(new Event('ragx-theme-change'));
   });
   $$('.nav').forEach(n=>n.addEventListener('click',()=>{
     const cat=n.dataset.cat;
@@ -5479,6 +5505,50 @@ build();
 (function(){
   var MERMAID_URL='https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js';
   var ready=false,failed=false,seq=0,pending=[],loading=false;
+  /* mermaid 的 themeVariables 不接受 CSS var() 值：直接传 var(--panel) 会抛
+     "Unsupported color format"，initialize 崩溃后页面落入「离线」分支只显示源码。
+     这里在初始化时解析当前主题的计算色值传入；切换主题时重渲染已出图的流程图。 */
+  function resolveTheme(){
+    var cs=getComputedStyle(document.documentElement);
+    function g(n){return cs.getPropertyValue(n).trim();}
+    return {
+      fontFamily:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',
+      primaryColor:g('--panel')||'#ffffff',
+      primaryTextColor:g('--text')||'#333333',
+      primaryBorderColor:g('--border2')||'#cccccc',
+      lineColor:g('--text2')||'#555555',
+      secondaryColor:g('--panel2')||'#f6f6f6',
+      tertiaryColor:g('--panel')||'#ffffff',
+      mainBkg:g('--panel')||'#ffffff',
+      nodeBorder:g('--border2')||'#cccccc',
+      errorBkg:g('--l3-bg')||'#ffecec'
+    };
+  }
+  function initMermaid(){
+    try{
+      window.mermaid.initialize({startOnLoad:false,securityLevel:'loose',theme:'base',themeVariables:resolveTheme()});
+      return;
+    }catch(e){
+      /* 个别色值不可解析时退回内置主题，保证渲染能力 */
+      try{
+        window.mermaid.initialize({startOnLoad:false,securityLevel:'loose',theme:document.documentElement.getAttribute('data-theme')==='dark'?'dark':'default'});
+      }catch(e2){/* 保留既有配置，仍尝试渲染 */}
+    }
+  }
+  function rerenderAll(){
+    if(!ready||failed)return;
+    initMermaid();
+    /* 以当前 DOM 为准：关键词高亮会整体替换 q-body，注册表引用会失效 */
+    document.querySelectorAll('pre.mm-src.mm-done').forEach(function(pre){
+      var wrap=pre.previousElementSibling;
+      if(!wrap||!wrap.classList.contains('mm-fig'))return;
+      var code=(pre.querySelector('code')||pre).textContent;
+      window.mermaid.render('mmid'+(seq++),code).then(function(res){
+        wrap.innerHTML=res.svg;
+      }).catch(function(){/* 失败时保留旧渲染结果 */});
+    });
+  }
+  document.addEventListener('ragx-theme-change',rerenderAll);
   function note(item,msg){
     if(item.querySelector('.mm-note'))return;
     var d=document.createElement('div');d.className='mm-note';d.textContent=msg;
@@ -5497,16 +5567,8 @@ build();
     var s=document.createElement('script');
     s.src=MERMAID_URL;
     s.onload=function(){
-      try{
-        window.mermaid.initialize({startOnLoad:false,securityLevel:'loose',theme:'base',themeVariables:{
-          fontFamily:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',
-          primaryColor:'var(--panel)',primaryTextColor:'var(--text)',primaryBorderColor:'var(--border2)',
-          lineColor:'var(--text2)',secondaryColor:'var(--panel2)',tertiaryColor:'var(--panel)',
-          mainBkg:'var(--panel)',nodeBorder:'var(--border2)',errorBkg:'var(--l3-bg)'
-        }});
-        ready=true;
-      }catch(e){failed=true;}
-      loading=false;drain();
+      initMermaid();
+      ready=true;loading=false;drain();
     };
     s.onerror=function(){failed=true;loading=false;markOffline();};
     document.head.appendChild(s);
