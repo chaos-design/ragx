@@ -74,6 +74,9 @@ code{font-family:var(--mono);font-size:.885em}
 .nav.on{background:var(--accent-bg);color:var(--accent);font-weight:600;border-left-color:var(--accent)}
 .nav .n{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--text3)}
 .nav.on .n{color:var(--accent)}
+.nav-all-back{font-weight:600}
+.nav-all.back{background:var(--accent-bg)}
+.nav-all.back .n{color:var(--accent)}
 .side-sep{height:1px;background:var(--border);margin:16px 0}
 .sec{margin-bottom:38px;scroll-margin-top:100px}
 .sec-head{display:flex;align-items:baseline;gap:11px;margin-bottom:12px;padding-bottom:9px;border-bottom:2px solid var(--border)}
@@ -5364,7 +5367,7 @@ function build(){
   $('#s-cat').textContent=CATS.length;
   $('#s-l1').textContent=byLv[1];$('#s-l2').textContent=byLv[2];$('#s-l3').textContent=byLv[3];
   $('#f-total').textContent=BANK.length;
-  $('#nav').innerHTML=CATS.map(c=>`<div class="nav" data-cat="${c.id}">${c.name}<span class="n">${(byCat[c.id]||[]).length}</span></div>`).join('')+`<div class="nav" data-cat="" style="border-top:1px solid var(--border);margin-top:5px;padding-top:9px"><b style="font-weight:600">全部题目</b><span class="n">${BANK.length}</span></div>`;
+  $('#nav').innerHTML=CATS.map(c=>`<div class="nav" data-cat="${c.id}">${c.name}<span class="n">${(byCat[c.id]||[]).length}</span></div>`).join('')+`<div class="nav nav-all" data-cat="" role="button" tabindex="0" style="border-top:1px solid var(--border);margin-top:5px;padding-top:9px"><b class="nav-all-lbl" style="font-weight:600">全部题目</b><span class="nav-all-back" style="display:none;font-weight:600;color:var(--accent)">← 回到全部</span><span class="n">${BANK.length}</span></div>`;
   let html='';
   CATS.forEach(c=>{
     const qs=byCat[c.id]||[];if(!qs.length)return;
@@ -5460,15 +5463,24 @@ function bind(){
     localStorage.setItem('ragx-theme',nx);
     document.dispatchEvent(new Event('ragx-theme-change'));
   });
-  $$('.nav').forEach(n=>n.addEventListener('click',()=>{
-    const cat=n.dataset.cat;
-    $$('.nav').forEach(x=>x.classList.remove('on'));n.classList.add('on');
-    $('#q').value='';activeLv.clear();$$('#lv .chip').forEach(c=>c.classList.remove('on'));
-    $$('.q').forEach(q=>{const b=q.querySelector('.q-body');if(b.dataset.hl==='1'){b.innerHTML=b.innerHTML.replace(/<mark>/g,'').replace(/<\/mark>/g,'');b.dataset.hl='0';}});
-    applyFilter(cat);
-    if(cat)document.getElementById('cat-'+cat)?.scrollIntoView({behavior:'smooth'});
-    else window.scrollTo({top:0,behavior:'smooth'});
-  }));
+  $$('.nav').forEach(n=>{
+    const t=()=>{
+      const cat=n.dataset.cat;
+      $$('.nav').forEach(x=>x.classList.remove('on'));n.classList.add('on');
+      $('#q').value='';activeLv.clear();$$('#lv .chip').forEach(c=>c.classList.remove('on'));
+      $$('.q').forEach(q=>{const b=q.querySelector('.q-body');if(b.dataset.hl==='1'){b.innerHTML=b.innerHTML.replace(/<mark>/g,'').replace(/<\/mark>/g,'');b.dataset.hl='0';}});
+      // 选中某个模块时，「全部题目」行显示「← 回到全部」高亮提示，明确可点回全部；回到全部后隐藏
+      const allL=$('.nav-all-lbl'),allB=$('.nav-all-back');
+      if(allL)allL.style.display=cat?'none':'';
+      if(allB)allB.style.display=cat?'':'none';
+      $('.nav-all')?.classList.toggle('back',!!cat);
+      applyFilter(cat);
+      if(cat)document.getElementById('cat-'+cat)?.scrollIntoView({behavior:'smooth'});
+      else window.scrollTo({top:0,behavior:'smooth'});
+    };
+    n.addEventListener('click',t);
+    n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}});
+  });
   let tm;$('#q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>applyFilter(''),150);});
   const prog=$('#progress'),totop=$('#totop');
   const onScroll=()=>{
