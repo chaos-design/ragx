@@ -75,9 +75,9 @@ code{font-family:var(--mono);font-size:.885em}
 .nav.on{background:var(--accent-bg);color:var(--accent);font-weight:600;border-left-color:var(--accent)}
 .nav .n{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--text3)}
 .nav.on .n{color:var(--accent)}
-.nav-all-back{font-weight:600}
-.nav-all.back{background:var(--accent-bg)}
-.nav-all.back .n{color:var(--accent)}
+.nav-all-back{font-weight:600;color:var(--accent)}
+.nav-all.back{border-color:var(--accent);background:var(--accent-bg)}
+.nav-all.back .nav-all-lbl,.nav-all.back .path-n{color:var(--accent)}
 .side-sep{height:1px;background:var(--border);margin:16px 0}
 .sec{margin-bottom:38px;scroll-margin-top:100px}
 .sec-head{display:flex;align-items:baseline;gap:11px;margin-bottom:12px;padding-bottom:9px;border-bottom:2px solid var(--border)}
@@ -113,19 +113,16 @@ code{font-family:var(--mono);font-size:.885em}
 .tier.P1{background:var(--l2-bg);color:var(--l2);border-color:var(--l2-bd)}
 .tier.P2{background:var(--panel2);color:var(--text3);border-color:var(--border)}
 .side-pin{flex:0 0 auto;position:relative;z-index:5;background:var(--bg);padding-bottom:12px}
-.paths{display:flex;flex-direction:column;gap:5px;padding:0 9px}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 9px}
 .path{
-  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
   border:1px solid var(--border2);border-radius:var(--rs);padding:8px 10px 9px;
   cursor:pointer;background:var(--panel2);transition:.15s;position:relative
 }
 .path:hover{border-color:var(--accent);background:var(--panel)}
 .path.on{border-color:var(--accent);background:var(--accent-bg)}
-.path b{font-size:12.5px;color:var(--text);font-weight:600;white-space:nowrap}
+.path b{display:block;font-size:12.5px;color:var(--text);font-weight:600}
 .path.on b{color:var(--accent)}
-.path .path-bar{flex:1;min-width:44px;height:3px;border-radius:2px;background:var(--border);overflow:hidden}
-.path .path-bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
-.path .path-n{font-size:10.5px;color:var(--text3);font-family:var(--mono);white-space:nowrap}
+.path .path-n{display:block;font-size:10.5px;color:var(--text3);font-family:var(--mono);margin-top:2px}
 .path-more{display:none;position:absolute;left:8px;right:8px;top:100%;z-index:20;background:var(--panel);border:1px solid var(--border2);border-radius:var(--rs);box-shadow:var(--shadow-lg);padding:8px 11px;font-size:11.5px;color:var(--text2);line-height:1.6}
 .path:hover .path-more{display:block}
 .q.dimmed{opacity:.42}
@@ -5421,7 +5418,7 @@ function build(){
   $('#s-cat').textContent=CATS.length;
   $('#s-l1').textContent=byLv[1];$('#s-l2').textContent=byLv[2];$('#s-l3').textContent=byLv[3];
   $('#f-total').textContent=BANK.length;
-  $('#nav').innerHTML=CATS.map(c=>`<div class="nav" data-cat="${c.id}">${c.name}<span class="n">${(byCat[c.id]||[]).length}</span></div>`).join('')+`<div class="nav nav-all" data-cat="" role="button" tabindex="0" style="border-top:1px solid var(--border);margin-top:5px;padding-top:9px"><b class="nav-all-lbl" style="font-weight:600">全部题目</b><span class="nav-all-back" style="display:none;font-weight:600;color:var(--accent)">← 回到全部</span><span class="n">${BANK.length}</span></div>`;
+  $('#nav').innerHTML=CATS.map(c=>`<div class="nav" data-cat="${c.id}">${c.name}<span class="n">${(byCat[c.id]||[]).length}</span></div>`).join('');
   let html='';
   CATS.forEach(c=>{
     const qs=byCat[c.id]||[];if(!qs.length)return;
@@ -5430,11 +5427,11 @@ function build(){
   $('#main').innerHTML=html+`<div class="empty" id="empty" style="display:none"><div style="font-size:40px;margin-bottom:10px">⌕</div><div>没有匹配的题目</div><div style="font-size:13px;margin-top:8px">试试其他关键词，或清除筛选条件</div></div>`;
   const tierCount={P0:0,P1:0,P2:0};
   BANK.forEach(q=>tierCount[q.tier]++);
+  // 学习路径 3 条 + 「全部题目」= 4 个，2×2 排布；「全部题目」即清筛选回全量
   $('#paths').innerHTML=PATHS.map(p=>{
     const n = p.tier==='P0'?tierCount.P0 : p.tier==='P1'?tierCount.P0+tierCount.P1 : BANK.length;
-    const pct = Math.round(n/BANK.length*100);
-    return `<div class="path" data-path="${p.id}"><b>${p.name}</b><span class="path-bar"><i style="width:${pct}%"></i></span><span class="path-n">${n} 题</span><div class="path-more">${p.desc}</div></div>`;
-  }).join('');
+    return `<div class="path" data-path="${p.id}"><b>${p.name}</b><span class="path-n">${n} 题</span><div class="path-more">${p.desc}</div></div>`;
+  }).join('')+`<div class="path nav-all" data-cat="" role="button" tabindex="0"><b class="nav-all-lbl">全部题目</b><span class="nav-all-back" style="display:none">← 回到全部</span><span class="path-n">${BANK.length} 题</span><div class="path-more">回到全部题目列表（清除分类与搜索筛选）</div></div>`;
   bind();
 }
 
@@ -5500,13 +5497,32 @@ function bind(){
     c.classList.toggle('on',activeLv.has(lv));
     applyFilter('');
   }));
-  $$('#paths .path').forEach(p=>p.addEventListener('click',()=>{
-    const id=p.dataset.path;
-    if(activePath===id){activePath='';}           // 再次点击取消
-    else{activePath=id;}
-    $$('#paths .path').forEach(x=>x.classList.toggle('on',x.dataset.path===activePath));
-    applyFilter('');
-  }));
+  $$('#paths .path').forEach(p=>{
+    const t=()=>{
+      if(p.classList.contains('nav-all')){
+        // 「全部题目」：清分类/搜索/等级/路径筛选，回到全量
+        activePath='';
+        $$('.nav').forEach(x=>x.classList.remove('on'));
+        $('#q').value='';activeLv.clear();$$('#lv .chip').forEach(c=>c.classList.remove('on'));
+        $$('.q').forEach(q=>{const b=q.querySelector('.q-body');if(b.dataset.hl==='1'){b.innerHTML=b.innerHTML.replace(/<mark>/g,'').replace(/<\/mark>/g,'');b.dataset.hl='0';}});
+        $$('#paths .path').forEach(x=>x.classList.remove('on'));
+        p.classList.remove('back');
+        const allL=$('.nav-all-lbl'),allB=$('.nav-all-back');
+        if(allL)allL.style.display='';
+        if(allB)allB.style.display='none';
+        applyFilter('');
+        window.scrollTo({top:0,behavior:'smooth'});
+        return;
+      }
+      const id=p.dataset.path;
+      if(activePath===id){activePath='';}           // 再次点击取消
+      else{activePath=id;}
+      $$('#paths .path').forEach(x=>x.classList.toggle('on',x.dataset.path===activePath));
+      applyFilter('');
+    };
+    p.addEventListener('click',t);
+    p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}});
+  });
   $('#expand').addEventListener('click',()=>$$('.q').forEach(q=>{if(q.style.display!=='none')q.classList.add('open');}));
   $('#collapse').addEventListener('click',()=>$$('.q').forEach(q=>q.classList.remove('open')));
   const saved=localStorage.getItem('ragx-theme');
