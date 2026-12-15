@@ -179,6 +179,8 @@ footer{border-top:1px solid var(--border);background:var(--panel);padding:26px 3
 footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1px solid var(--code-bd)}
 .fabs{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:10px}
 .fabs-item{position:relative}
+/* 桥接按钮与弹出面板之间的空隙：指针移动全程不脱离 hover 区域，面板不会「闪没」 */
+.fabs-item::before{content:'';position:absolute;right:40px;bottom:0;width:12px;height:40px}
 .fab{width:40px;height:40px;border-radius:50%;background:var(--panel);border:1px solid var(--border2);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:var(--shadow);transition:.13s}
 .fab:hover{border-color:var(--accent);color:var(--accent)}
 .legend-pop{position:absolute;right:52px;bottom:-6px;width:288px;background:var(--panel);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow-lg);padding:12px 14px;font-size:12px;color:var(--text2);line-height:1.75;display:none;z-index:1}
@@ -189,6 +191,7 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 .fabs-item:hover .legend-pop{display:block}
 .anchor-pop{position:absolute;right:52px;bottom:-6px;width:264px;max-height:min(68vh,520px);overflow-y:auto;background:var(--panel);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:1}
 .fabs-item:hover .anchor-pop{display:block}
+.anchor-pop.open{display:block}
 .an-item{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:6px;font-size:12.5px;color:var(--text2);cursor:pointer;white-space:nowrap}
 .an-item:hover{background:var(--accent-bg);color:var(--accent)}
 .an-item .n{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--text3)}
@@ -5592,6 +5595,17 @@ function bind(){
     const y=el.getBoundingClientRect().top+window.scrollY-88;
     smoothScrollTo(Math.max(0,y));
   }));
+  // 题目锚点面板：点击 ⌖ 钉住开关（方便点选），鼠标移出延迟 400ms 关闭，点外部关闭
+  const apop=document.querySelector('.anchor-pop'),abtn=document.querySelector('#anchor');
+  let apHide=null;
+  const apShow=()=>{clearTimeout(apHide);apop.classList.add('open');};
+  const apLaterHide=()=>{clearTimeout(apHide);apHide=setTimeout(()=>apop.classList.remove('open'),400);};
+  abtn.addEventListener('click',e=>{e.stopPropagation();apop.classList.contains('open')?apop.classList.remove('open'):apShow();});
+  abtn.addEventListener('mouseenter',apShow);
+  abtn.addEventListener('mouseleave',apLaterHide);
+  apop.addEventListener('mouseenter',()=>clearTimeout(apHide));
+  apop.addEventListener('mouseleave',apLaterHide);
+  document.addEventListener('click',e=>{if(!apop.contains(e.target)&&!abtn.contains(e.target))apop.classList.remove('open');});
   $('#expand').addEventListener('click',()=>$$('.q').forEach(q=>{if(q.style.display!=='none')q.classList.add('open');}));
   $('#collapse').addEventListener('click',()=>$$('.q').forEach(q=>q.classList.remove('open')));
   const saved=localStorage.getItem('ragx-theme');
