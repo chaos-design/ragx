@@ -286,14 +286,16 @@ ans:`
 <tr><td>数据量门槛</td><td>千条即可见效</td><td>通常需万条以上</td></tr>
 </table>
 <h4>决策流程</h4>
-<pre><code>1. 知识需要频繁更新？ → 是 → <b>必须 RAG</b>
-2. 需要给出答案出处？ → 是（金融/医疗/法务）→ <b>必须 RAG</b>
-3. 缺的是「知识」还是「能力」？
-   → 不知道最新信息          → <b>RAG</b>
-   → 知道但不按格式/不用术语  → <b>微调</b>
-   → 推理步骤明显不对        → <b>微调</b>
-   → 两者都有                → <b>RAG + 微调</b>
-4. 数据量 &lt; 1000 条？→ 微调大概率过拟合，先用 prompt + RAG</code></pre>
+<pre class="mm-src"><code>flowchart TD
+  S1{"1. 知识需要频繁更新？"} -- "是" --> A1["&lt;b&gt;必须 RAG&lt;/b&gt;"]
+  S2{"2. 需要给出答案出处？"} -- "是（金融/医疗/法务）" --> A2["&lt;b&gt;必须 RAG&lt;/b&gt;"]
+  S3{"3. 缺的是「知识」还是「能力」？"}
+  S3 -- "不知道最新信息" --> B1["&lt;b&gt;RAG&lt;/b&gt;"]
+  S3 -- "知道但不按格式/不用术语" --> B2["&lt;b&gt;微调&lt;/b&gt;"]
+  S3 -- "推理步骤明显不对" --> B3["&lt;b&gt;微调&lt;/b&gt;"]
+  S3 -- "两者都有" --> B4["&lt;b&gt;RAG + 微调&lt;/b&gt;"]
+  S4{"4. 数据量 &lt; 1000 条？"} -- "是" --> C1["微调大概率过拟合 → 先用 prompt + RAG"]
+</code></pre>
 <h4>场景对照</h4>
 <table>
 <tr><th>场景</th><th>方案</th><th>理由</th></tr>
@@ -439,12 +441,15 @@ ans:`
 <p><b>优化重点应该是精确检索类</b>（占比最大 + 表现最差），而不是去优化已经 0.90 的语义类。</p>
 <div class="co warn"><b>平均值会掩盖结构性问题。</b>0.7 的总均值可能来自「一半很好一半极差」，这种分布在业务上比「均匀的 0.7」更糟——极差的那一半用户体验极差。<b>永远按 query 类型分组统计。</b></div>
 <h4>排查顺序（不要跳步）</h4>
-<pre><code>0. 构造 10 条可判定的测试集        ← 没有这个，后面全是猜
-1. 数据层：建库了吗？解析对吗？    ← 最高频问题
-2. 检索层：Hit@K × MRR 定位方向   ← 决定改召回还是改排序
-3. 生成层：证据对了答案还错吗？    ← 改提示词
-4. 分组看：哪类 query 最差？        ← 确定优化重点
-5. 改完<b>必须用同一测试集回归</b>   ← 否则无法证明改进有效</code></pre>
+<pre class="mm-src"><code>flowchart TD
+  S0["0. 构造 10 条可判定的测试集（没有这个，后面全是猜）"]
+  S1["1. 数据层：建库了吗？解析对吗？（最高频问题）"]
+  S2["2. 检索层：Hit@K × MRR 定位方向（决定改召回还是改排序）"]
+  S3["3. 生成层：证据对了答案还错吗？（改提示词）"]
+  S4["4. 分组看：哪类 query 最差？（确定优化重点）"]
+  S5["5. 改完&lt;b&gt;必须用同一测试集回归&lt;/b&gt;（否则无法证明改进有效）"]
+  S0 --> S1 --> S2 --> S3 --> S4 --> S5
+</code></pre>
 <div class="co ok"><b>最后一步最容易被跳过，也最不该跳过。</b>没有回归验证的「优化」无法证明有效——很多改动其实是零效果甚至负效果，但因为没有对照，看起来「好像好了一点」。<b>改动前后的指标对比，是唯一可靠的证明方式。</b></div>
 <p><b>参考：</b>本仓库 <code>docs/retrieval-evaluation.md</code> 与 <code>docs/multi-recall.md</code> 的「排查矩阵」给出了每个指标异常对应的定位层。</p>
 `,
@@ -776,22 +781,33 @@ think:["能否完整复述 index 与 query 两条主线，而非零散罗列模�
 ans:`
 <p>完整链路分两条主线，共用同一批 chunk。</p>
 <h4>建库链路（index）</h4>
-<pre><code>read_source_documents(source)      # md/txt/pdf/docx -&gt; {doc_id: raw_text}
-  -&gt; MarkdownLayoutAnalyzer.analyze()  # 解析为 Block（标题/代码/表格/图片/正文）
-  -&gt; StructureAwareChunker.chunk()    # 结构感知分块，注入 heading_path/page/bbox/content_hash
-  -&gt; IncrementalSyncer.sync()         # source_hash 判定 -&gt; delete-then-insert -&gt; embedding -&gt; VectorStore.add
-  -&gt; LexicalSyncer.sync()             # 同一批 chunk -&gt; 进程内 BM25 倒排索引
-  -&gt; manifest.save()                  # doc_id -&gt; {source_hash, version, updated_at}</code></pre>
+<pre class="mm-src"><code>flowchart TD
+  S0["read_source_documents(source) · md/txt/pdf/docx → {doc_id: raw_text}"]
+  S1["MarkdownLayoutAnalyzer.analyze() · 解析为 Block（标题/代码/表格/图片/正文）"]
+  S2["StructureAwareChunker.chunk() · 结构感知分块，注入 heading_path/page/bbox/content_hash"]
+  S3["IncrementalSyncer.sync() · source_hash 判定 → delete-then-insert → embedding → VectorStore.add"]
+  S4["LexicalSyncer.sync() · 同一批 chunk → 进程内 BM25 倒排索引"]
+  S5["manifest.save() · doc_id → {source_hash, version, updated_at}"]
+  S0 --> S1 --> S2 --> S3 --> S4 --> S5
+</code></pre>
 <h4>查询链路（ask）</h4>
-<pre><code>flt = {"is_latest": True} + 调用方 metadata_filter
-  -&gt; HybridRetriever.retrieve(query, top_k=max(100, rerank_top_k), metadata_filter=flt)
-       ├─ VectorRetriever.retrieve()    # embed_query -&gt; VectorStore.search（cosine）
-       └─ LexicalRetriever.retrieve()   # 倒排召回 -&gt; BM25 + phrase boost + metadata boost
-  -&gt; reciprocal_rank_fusion()          # RRF 融合 + chunk 去重 + source 多样性控制
-  -&gt; ConfigurableReranker.rerank()     # cross_encoder / colbert / none
-  -&gt; RagPromptBuilder.build()          # system + history + 【上下文】+【问题】
-  -&gt; Generator.generate()              # LLMProvider.chat()
-  -&gt; WindowBufferMemory 写回对话</code></pre>
+<pre class="mm-src"><code>flowchart TD
+  S0["flt = {is_latest: True} + 调用方 metadata_filter"]
+  S1["HybridRetriever.retrieve(query, top_k=max(100, rerank_top_k), metadata_filter=flt)"]
+  V1["VectorRetriever.retrieve() · embed_query → VectorStore.search（cosine）"]
+  L1["LexicalRetriever.retrieve() · 倒排召回 → BM25 + phrase boost + metadata boost"]
+  S2["reciprocal_rank_fusion() · RRF 融合 + chunk 去重 + source 多样性控制"]
+  S3["ConfigurableReranker.rerank() · cross_encoder / colbert / none"]
+  S4["RagPromptBuilder.build() · system + history + 【上下文】+【问题】"]
+  S5["Generator.generate() · LLMProvider.chat()"]
+  S6["WindowBufferMemory 写回对话"]
+  S0 --> S1
+  S1 --> V1
+  S1 --> L1
+  V1 --> S2
+  L1 --> S2
+  S2 --> S3 --> S4 --> S5 --> S6
+</code></pre>
 <h4>职责边界</h4>
 <table><tr><th>环节</th><th>只做什么</th><th>明确不做什么</th></tr>
 <tr><td>Loader</td><td>异构文件 → 纯文本</td><td>不切块、不做结构理解</td></tr>
@@ -2752,11 +2768,13 @@ score(q, d) = Σ_i max_j cosine(q_i, d_j)      # M 次交互，文档侧 token �
 <tr><td>索引存储</td><td>小</td><td><b>大（M × dim × 4 字节/文档）</b></td><td>无</td></tr></table>
 <p>项目实现的 <code>HashingColBERTEncoder</code> 用 <code>hashing_dim=64</code>，1536 维的真实 ColBERT 索引会非常大（<code>M=180 × 1536 × 4B ≈ 1.1 MB/doc</code>，10 万文档 = 110 GB）。<b>64 维是权衡后的存储-精度折中。</b></p>
 <h4>项目里的三层结构</h4>
-<pre><code>bi_encoder (向量) + BM25 (词法)   ← 召回层：便宜、可并行、覆盖广
-        ↓ RRF 融合（100 候选）
-Cross-Encoder / ColBERT           ← 精排层：昂贵、串行、精度高
-        ↓
-Top-20 contexts                  ← 生成层：控制成本与噪声</code></pre>
+<pre class="mm-src"><code>flowchart TD
+  S1["bi_encoder（向量）+ BM25（词法）· 召回层：便宜、可并行、覆盖广"]
+  S2["Cross-Encoder / ColBERT · 精排层：昂贵、串行、精度高"]
+  S3["Top-20 contexts · 生成层：控制成本与噪声"]
+  S1 -- "RRF 融合（100 候选）" --> S2
+  S2 --> S3
+</code></pre>
 <div class="co ok"><b>为什么还必须有 BM25 而不是直接 bi-encoder → Cross-Encoder？</b><br><br>
 Cross-Encoder 再精确，也只能对<b>喂给它的候选</b>重新排序。如果正确证据根本没进候选池（比如精确编号查询被向量通道漏掉），Cross-Encoder 无能为力。<b>BM25 保证候选池的覆盖面</b>，Cross-Encoder 保证排序精度。<b>两者解决不同问题，缺一不可。</b></div>
 <p><b>代码定位：</b><code>rag/retrieval/retriever.py</code>（向量召回）、<code>rag/retrieval/cross_encoder.py</code>、<code>rag/retrieval/colbert.py</code>、<code>docs/reranking-strategies.md</code></p>
@@ -3440,15 +3458,18 @@ ans:`
 </ol>
 <h4>文档注释里的顺序设计：先插后下线</h4>
 <blockquote>4. <b>版本冲突规避</b>：写入用「<b>先插新版本(is_latest=true) → 再下线旧版本</b>」的顺序，配合 metadata 过滤 is_latest，保证检索期间无空窗、无双版本并存召回。</blockquote>
-<pre><code>方案 A（先下线后插入）：
-  步骤1: UPDATE chunks SET is_latest=False WHERE doc_id='hr.md'
-  步骤2: INSERT 新的 is_latest=True chunks
-  → 步骤1-2 之间：该文档<b>完全不可检索</b>
-
-方案 B（先插入后下线）：
-  步骤1: INSERT 新的 is_latest=True chunks           ← 新版本立即可用
-  步骤2: DELETE 旧的 chunks
-  → 步骤1-2 之间：<b>双版本并存，但 is_latest 过滤挡住旧的</b>，用户无感</code></pre>
+<pre class="mm-src"><code>flowchart TD
+  A0["方案 A：先下线后插入"]
+  A1["步骤1：UPDATE chunks SET is_latest=False WHERE doc_id='hr.md'"]
+  A2["步骤2：INSERT 新的 is_latest=True chunks"]
+  RA["步骤1-2 之间：该文档&lt;b&gt;完全不可检索&lt;/b&gt;"]
+  B0["方案 B：先插入后下线"]
+  B1["步骤1：INSERT 新的 is_latest=True chunks（新版本立即可用）"]
+  B2["步骤2：DELETE 旧的 chunks"]
+  RB["步骤1-2 之间：&lt;b&gt;双版本并存，但 is_latest 过滤挡住旧的&lt;/b&gt;，用户无感"]
+  A0 --> A1 --> A2 --> RA
+  B0 --> B1 --> B2 --> RB
+</code></pre>
 <div class="co ok"><b>方案 B 是「读优化」设计</b>：让写入过程中<b>新数据立即可见、旧数据延迟清理</b>。这样：
 <br>
 • <b>可用性优先</b>：任何时刻查询都能拿到最新版本，不会出现空窗。<br>
@@ -3467,11 +3488,13 @@ else:
     self._embed_and_add(new_chunks, report, ...)               # ← <b>后插</b></code></pre>
 <p>实际代码是<b>先 delete 后 insert</b>（对应方案 A），不是注释里说的「先插后下线」。</p>
 <div class="co warn"><b>方案 A 的问题：</b>
-<pre><code>步骤1: DELETE FROM chunks WHERE doc_id='hr.md'        ← commit 执行
-        ↓ 此时 hr.md 的所有 chunk 已消失
-步骤2: vectors = self._embedding.embed_documents(new_chunks)   # 耗时数秒到数分钟
-        ↓ <b>整个这段时间内，hr.md 完全不可检索</b>
-步骤3: INSERT 新 chunks</code></pre>
+<pre class="mm-src"><code>flowchart TD
+  S1["步骤1：DELETE FROM chunks WHERE doc_id='hr.md'（commit 执行，此时所有 chunk 已消失）"]
+  S2["步骤2：vectors = embed_documents(new_chunks)（耗时数秒到数分钟）"]
+  W1["&lt;b&gt;整个这段时间内，hr.md 完全不可检索&lt;/b&gt;"]
+  S3["步骤3：INSERT 新 chunks"]
+  S1 --> S2 --> W1 --> S3
+</code></pre>
 <p><b>如果 embedding 耗时 60 秒，这 60 秒内查询 hr.md 会返回 0 条证据</b>，导致答案质量下降（可能返回「无法从现有资料中确认」）。<b>这就是「检索空窗」。</b></p>
 <p><b>正确的修法：</b>
 <pre><code># 1) 先算好向量（事务外，最耗时）
@@ -3918,14 +3941,19 @@ report = evaluate_retrieval_effect(query, contexts, ...,
 <tr><td>0.08</td><td>20 个候选来自 1.6 个文件</td><td><b>严重问题</b>：<code>source_diversity_penalty</code> 太小或失效</td></tr>
 <tr><td>0</td><td>没有候选</td><td>召回失败</td></tr></table>
 <div class="co ok"><b>这个指标与融合层的 source_diversity_penalty 构成闭环：</b>
-<pre><code>融合层（写）：source_diversity_penalty 控制「同一 source 连续占位时降权」
-评估层（读）：source_diversity 观测「降权后的多样性是否达标」
-
-调参流程：
-  1. 跑评估，看 source_diversity
-  2. 如果 &lt; 0.2 → 提高 penalty
-  3. 重跑，对比 source_diversity 和 Hit@K
-  4. 如果 Hit@K 下降（penalty 太大，挤掉了正确答案）→ 回退</code></pre>
+<p>融合层（写）：source_diversity_penalty 控制「同一 source 连续占位时降权」；评估层（读）：source_diversity 观测「降权后的多样性是否达标」。调参流程：</p>
+<pre class="mm-src"><code>flowchart TD
+  S1["1. 跑评估，看 source_diversity"]
+  D1{"source_diversity &lt; 0.2 ?"}
+  S1 --> D1
+  D1 -- "是" --> S2["2. 提高 penalty"]
+  D1 -- "否（达标，保持）" --> S1
+  S2 --> S3["3. 重跑，对比 source_diversity 和 Hit@K"]
+  D2{"Hit@K 下降？"}
+  S3 --> D2
+  D2 -- "是（penalty 太大，挤掉了正确答案）" --> S4["4. 回退"]
+  D2 -- "否" --> S1
+</code></pre>
 <p><b>这正是「每个可调参数都应该有对应的可观测指标」的设计。</b>没有这个指标，<code>source_diversity_penalty</code> 就是个盲调参数。</div>
 <h4>无标注场景的实际价值</h4>
 <table>
@@ -4909,15 +4937,18 @@ ans:`
 <h4>要解决的问题</h4>
 <p>文档开头就点明：<em>「解析质量抽样质检 —— 工程问题①的落地实现」</em>。工程问题①是——<b>OCR / 版面解析的准确率无法保证，且失败是静默的</b>。</p>
 <div class="co risk"><b>解析错误的传播路径：</b>
-<pre><code>扫描件 PDF → OCR 识别错误（「5 个工作日」→「S 个工作日」）
-  → chunk 存了错误文本
-  → embedding 编码了错误语义
-  → 向量库和 BM25 索引都基于错误内容
-  → 检索召回错误内容
-  → LLM 基于错误证据生成「正确格式的错误答案」
-  → <b>用户完全无法察觉</b>（没有任何异常、没有告警）
-
-整条链路<b>没有任何一个环节会失败</b>，只是<b>悄悄给出了错误的答案</b></code></pre>
+<pre class="mm-src"><code>flowchart TD
+  S0["扫描件 PDF"]
+  S1["OCR 识别错误（「5 个工作日」→「S 个工作日」）"]
+  S2["chunk 存了错误文本"]
+  S3["embedding 编码了错误语义"]
+  S4["向量库和 BM25 索引都基于错误内容"]
+  S5["检索召回错误内容"]
+  S6["LLM 基于错误证据生成「正确格式的错误答案」"]
+  S7["&lt;b&gt;用户完全无法察觉&lt;/b&gt;（没有任何异常、没有告警）"]
+  S0 --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7
+</code></pre>
+<p>整条链路<b>没有任何一个环节会失败</b>，只是<b>悄悄给出了错误的答案</b>。</p>
 </div>
 <h4>三条工程实践</h4>
 <table><tr><th>实践</th><th>说明</th></tr>
@@ -5282,11 +5313,14 @@ SQLite FTS5（零新增依赖）或 Elasticsearch（精度更高）
 4.x 反馈闭环：用户点踩的 query 自动进标注候选集
 4.x 无标注健康监控：candidate_count / source_diversity 每日检查</code></pre>
 <div class="co ok"><b>反馈闭环是最有价值但最容易被忽略的改进。</b>当前标注集完全靠人工构造，而真实用户的 query 分布才是最有代表性的。
-<pre><code># <b>自动收集难例</b>
-1. 记录每条 query 的 Hit@1..3（用评估标注）
-2. 找出「有答案但 Hit@5 失败」的 query → 自动进标注候选集
-3. 找出「用户点踩」的 query → <b>优先标注</b>
-4. <b>标注成本从「全部人工」降到「只标难例」</b></code></pre></div>
+<p><b>自动收集难例</b></p>
+<pre class="mm-src"><code>flowchart TD
+  S1["1. 记录每条 query 的 Hit@1..3（用评估标注）"]
+  S2["2. 找出「有答案但 Hit@5 失败」的 query → 自动进标注候选集"]
+  S3["3. 找出「用户点踩」的 query → &lt;b&gt;优先标注&lt;/b&gt;"]
+  S4["&lt;b&gt;标注成本从「全部人工」降到「只标难例」&lt;/b&gt;"]
+  S1 --> S2 --> S3 --> S4
+</code></pre></div>
 <h4>不应该做的改进（避免过度工程）</h4>
 <table><tr><th>改进</th><th>为什么现在<b>不</b>做</th></tr>
 <tr><td>Agent 化（多轮工具调用）</td><td>当前场景是单轮问答，加 Agent 会带来不可控的延迟和成本</td></tr>
@@ -5511,9 +5545,9 @@ build();
 </script>
 
 <script>
-/* Mermaid renderer for follow-up flowcharts (<pre class="mm-src"> blocks).
-   Loads mermaid v11 from CDN; while loading or when offline the source stays
-   visible as a plain pre (graceful degradation, no broken layout). */
+/* Mermaid renderer for flowcharts (<pre class="mm-src"> blocks in answers
+   and follow-ups). Loads mermaid v11 from CDN; while loading or when offline
+   the source stays visible as a plain pre (graceful degradation, no broken layout). */
 (function(){
   var MERMAID_URL='https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js';
   var ready=false,failed=false,seq=0,pending=[],loading=false;
@@ -5592,7 +5626,8 @@ build();
   }
   function renderOne(pre){
     var code=(pre.querySelector('code')||pre).textContent;
-    var item=pre.closest('.fu-item');
+    // 追问流程图在 .fu-item 里；参考答案里的流程图没有 fu-item 包裹，退回父容器
+    var item=pre.closest('.fu-item')||pre.parentElement;
     window.mermaid.render('mmid'+(seq++),code).then(function(res){
       var wrap=document.createElement('div');wrap.className='mm-fig';wrap.innerHTML=res.svg;
       pre.style.display='none';pre.classList.add('mm-done');
