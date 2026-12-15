@@ -84,7 +84,7 @@ code{font-family:var(--mono);font-size:.885em}
 .sec-head h2{margin:0;font-size:19px;font-weight:700}
 .sec-head .cnt{font-family:var(--mono);font-size:12px;color:var(--text3)}
 .sec-desc{margin:-6px 0 16px;font-size:13.5px;color:var(--text3)}
-.q{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);margin-bottom:13px;box-shadow:var(--shadow);overflow:hidden}
+.q{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);margin-bottom:13px;box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:92px}
 .q:hover{box-shadow:var(--shadow-lg)}
 .q.open{border-color:var(--accent-bd)}
 .q-head{display:flex;gap:13px;padding:15px 18px;cursor:pointer;align-items:flex-start;user-select:none}
@@ -187,12 +187,19 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 .legend-pop .lp-h:not(:first-child){margin-top:10px}
 .legend-pop .lp-tip{margin:8px 0 0;color:var(--text3);font-size:11.5px}
 .fabs-item:hover .legend-pop{display:block}
-.anchor-pop{position:absolute;right:52px;bottom:-6px;width:216px;max-height:min(64vh,480px);overflow-y:auto;background:var(--panel);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:1}
+.anchor-pop{position:absolute;right:52px;bottom:-6px;width:264px;max-height:min(68vh,520px);overflow-y:auto;background:var(--panel);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:1}
 .fabs-item:hover .anchor-pop{display:block}
 .an-item{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:6px;font-size:12.5px;color:var(--text2);cursor:pointer;white-space:nowrap}
 .an-item:hover{background:var(--accent-bg);color:var(--accent)}
 .an-item .n{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--text3)}
 .an-item.an-top{font-weight:600;color:var(--text)}
+.an-group{display:flex;align-items:center;gap:6px;padding:8px 9px 3px;font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--text3)}
+.an-group .n{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--text3);font-weight:400}
+.an-q{display:flex;align-items:baseline;gap:6px;padding:4px 9px;border-radius:6px;font-size:12px;color:var(--text2);cursor:pointer;white-space:nowrap;overflow:hidden}
+.an-q:hover{background:var(--accent-bg);color:var(--accent)}
+.an-q .an-qno{flex:none;font-family:var(--mono);font-size:10px;color:var(--text3)}
+.an-q:hover .an-qno{color:var(--accent)}
+.an-q .an-qt{overflow:hidden;text-overflow:ellipsis}
 .totop{width:40px;height:40px;border-radius:50%;background:var(--panel);border:1px solid var(--border2);color:var(--text2);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:16px;box-shadow:var(--shadow);transition:.13s}
 .totop.show{display:flex}
 .totop:hover{border-color:var(--accent);color:var(--accent)}
@@ -5394,6 +5401,18 @@ fu:["<b>追问：</b>如果只能做一项改进，你会选哪个？为什么�
 
 const LV={1:"初级",2:"中级",3:"高级"};
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+// 部分 WebView 不支持 scrollTo(对象形式)（会静默失败），且后台标签 rAF 会被节流；
+// 用 setTimeout 驱动自实现平滑滚动（两参数 scrollTo + 计时器，全环境可靠）
+function smoothScrollTo(y,dur=450){
+  const s=window.scrollY;
+  if(Math.abs(y-s)<2){window.scrollTo(0,y);return;}
+  const t0=performance.now();
+  setTimeout(function step(){
+    const t=Math.min(dur,Date.now()-t0),k=t/dur,e=1-Math.pow(1-k,3);
+    window.scrollTo(0,s+(y-s)*e);
+    if(k<1)setTimeout(step,20);
+  },20);
+}
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 
@@ -5447,8 +5466,12 @@ function build(){
     const pct = Math.round(n/BANK.length*100);
     return `<div class="path" data-path="${p.id}"><b>${p.name}</b><span class="path-bar"><i style="width:${pct}%"></i></span><span class="path-n">${n} 题</span><div class="path-more">${p.desc}</div></div>`;
   }).join('')+`<div class="path nav-all" data-cat="" role="button" tabindex="0"><b class="nav-all-lbl">全部题目</b><span class="nav-all-back" style="display:none">← 回到全部</span><span class="path-bar"><i style="width:100%"></i></span><span class="path-n">${BANK.length} 题</span><div class="path-more">回到全部题目列表（清除分类与搜索筛选）</div></div>`;
-  // 右侧悬浮题目锚点（hover ⌖ 按钮展开，点击直达对应知识模块）
-  $('#anchor-list').innerHTML=`<div class="an-item an-top" data-goto="">↑ 顶部</div>`+CATS.map(c=>`<div class="an-item" data-goto="${c.id}">${c.name}<span class="n">${(byCat[c.id]||[]).length}</span></div>`).join('');
+  // 右侧悬浮题目锚点（hover ⌖ 按钮展开，按模块分组列出全部题目，点击直达该题）
+  $('#anchor-list').innerHTML=`<div class="an-item an-top" data-goto="">↑ 顶部</div>`+CATS.map(c=>{
+    const qs=BANK.filter(q=>q.cat===c.id);if(!qs.length)return'';
+    return `<div class="an-group">${c.name}<span class="n">${qs.length} 题</span></div>`+
+      qs.map(q=>`<div class="an-q" data-q="${q.id}"><span class="an-qno">${q.id}</span><span class="an-qt">${esc(q.q)}</span></div>`).join('');
+  }).join('');
   bind();
 }
 
@@ -5528,7 +5551,7 @@ function bind(){
         if(allL)allL.style.display='';
         if(allB)allB.style.display='none';
         applyFilter('');
-        window.scrollTo({top:0,behavior:'smooth'});
+        smoothScrollTo(0);
         return;
       }
       const id=p.dataset.path;
@@ -5540,21 +5563,34 @@ function bind(){
     p.addEventListener('click',t);
     p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}});
   });
-  // 右侧悬浮锚点：点击清筛选并直达对应知识模块
-  $$('#anchor-list .an-item').forEach(a=>a.addEventListener('click',e=>{
-    e.stopPropagation();
-    const cat=a.dataset.goto;
+  // 右侧悬浮题目锚点：清筛选后直达具体题目并展开
+  const resetFiltersToAll=()=>{
     $('#q').value='';activeLv.clear();$$('#lv .chip').forEach(c=>c.classList.remove('on'));
     activePath='';
     $$('#paths .path').forEach(x=>x.classList.remove('on'));
     $$('.q').forEach(q=>{const b=q.querySelector('.q-body');if(b.dataset.hl==='1'){b.innerHTML=b.innerHTML.replace(/<mark>/g,'').replace(/<\/mark>/g,'');b.dataset.hl='0';}});
     const allL=$('.nav-all-lbl'),allB=$('.nav-all-back');
-    if(cat){allL.style.display='none';allB.style.display='';$('.nav-all')?.classList.add('back');}
-    else{allL.style.display='';allB.style.display='none';$('.nav-all')?.classList.remove('back');}
-    applyFilter(cat);
-    $$('.nav').forEach(n=>n.classList.toggle('on',n.dataset.cat===cat));
-    if(cat)document.getElementById('cat-'+cat)?.scrollIntoView({behavior:'smooth',block:'start'});
-    else window.scrollTo({top:0,behavior:'smooth'});
+    if(allL)allL.style.display='';
+    if(allB)allB.style.display='none';
+    $('.nav-all')?.classList.remove('back');
+    $$('.nav').forEach(n=>n.classList.remove('on'));
+    applyFilter('');
+  };
+  $$('#anchor-list .an-item').forEach(a=>a.addEventListener('click',e=>{
+    e.stopPropagation();
+    resetFiltersToAll();
+    smoothScrollTo(0);
+  }));
+  $$('#anchor-list .an-q').forEach(a=>a.addEventListener('click',e=>{
+    e.stopPropagation();
+    const qid=Number(a.dataset.q);
+    resetFiltersToAll();
+    const el=[...document.querySelectorAll('#main .q')].find(x=>Number(x.querySelector('.q-num').textContent)===qid);
+    if(!el)return;
+    el.classList.add('open');
+    // 按清筛选后的最终布局计算目标位置（直接 scrollIntoView 会被滚动锚定带偏）
+    const y=el.getBoundingClientRect().top+window.scrollY-88;
+    smoothScrollTo(Math.max(0,y));
   }));
   $('#expand').addEventListener('click',()=>$$('.q').forEach(q=>{if(q.style.display!=='none')q.classList.add('open');}));
   $('#collapse').addEventListener('click',()=>$$('.q').forEach(q=>q.classList.remove('open')));
@@ -5578,8 +5614,8 @@ function bind(){
       if(allB)allB.style.display=cat?'':'none';
       $('.nav-all')?.classList.toggle('back',!!cat);
       applyFilter(cat);
-      if(cat)document.getElementById('cat-'+cat)?.scrollIntoView({behavior:'smooth'});
-      else window.scrollTo({top:0,behavior:'smooth'});
+      if(cat){const sec=document.getElementById('cat-'+cat);if(sec)smoothScrollTo(sec.getBoundingClientRect().top+window.scrollY-84);}
+      else smoothScrollTo(0);
     };
     n.addEventListener('click',t);
     n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}});
@@ -5599,7 +5635,7 @@ function bind(){
     }
   };
   window.addEventListener('scroll',onScroll,{passive:true});
-  totop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+  totop.addEventListener('click',()=>smoothScrollTo(0));
   document.addEventListener('keydown',e=>{
     if(e.target.tagName==='INPUT'){if(e.key==='Escape')e.target.blur();return;}
     if(e.key==='/'){e.preventDefault();$('#q').focus();}
