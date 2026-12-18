@@ -535,15 +535,21 @@ a:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-.doc-body table {
-  border-collapse: collapse;
-  width: 100%;
-  margin: 4px 0 20px;
-  font-size: 13.5px;
-  display: block;
-  overflow-x: auto;
+/* Every doc table is wrapped in a .doc-tbl scroll container by the markdown
+   renderer (markdown.tsx). The wrapper carries the card chrome and scrolls
+   horizontally when a table outgrows the pane; the table itself fills the
+   wrapper width, so narrow tables don't shrink to content and leave a blank
+   strip on the right. */
+.doc-body .doc-tbl {
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  overflow-x: auto;
+  margin: 4px 0 20px;
+}
+.doc-tbl table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13.5px;
 }
 .doc-body th,
 .doc-body td {
@@ -1283,9 +1289,9 @@ a:hover {
 
   /* Tables: tighten cell padding/type so most tables fit the narrow pane
      without needing their own scroll. A table that is genuinely wider than the
-     screen still scrolls horizontally inside .doc-body table (overflow-x:auto),
-     so no column is ever clipped. */
-  .doc-body table {
+     screen still scrolls horizontally inside its .doc-tbl wrapper
+     (overflow-x:auto), so no column is ever clipped. */
+  .doc-tbl table {
     font-size: 12.5px;
   }
   .doc-body th,
