@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RAGX 面试题库 · 检索增强生成工程实践</title>
-<!-- 页面图标：内联 SVG data-URI，文件被单独打开（file://）或拷贝分发时不依赖外部资源 -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6feb'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='36' font-weight='700' text-anchor='middle' fill='%23ffffff'%3ER%3C/text%3E%3C/svg%3E">
+<!-- 页面图标：与主站一致（site/public/chaos.png 的同目录副本），单独以 file:// 打开或拷贝分发时浏览器标签也有图标 -->
+<link rel="icon" type="image/png" href="./chaos.png">
 <style>
 :root{
   --bg:#f6f7f9;--panel:#fff;--panel2:#fafbfc;--border:#e3e6ea;--border2:#cfd4da;
@@ -204,6 +204,8 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 .an-q:hover{background:var(--accent-bg);color:var(--accent)}
 .an-q .an-qno{flex:none;font-family:var(--mono);font-size:10px;color:var(--text3)}
 .an-q:hover .an-qno{color:var(--accent)}
+.an-q.cur{background:var(--accent-bg);color:var(--accent)}
+.an-q.cur .an-qno{color:var(--accent);font-weight:700}
 .an-q .an-qt{overflow:hidden;text-overflow:ellipsis}
 .totop{width:40px;height:40px;border-radius:50%;background:var(--panel);border:1px solid var(--border2);color:var(--text2);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:16px;box-shadow:var(--shadow);transition:.13s}
 .totop.show{display:flex}
@@ -5593,6 +5595,7 @@ function bind(){
     const el=[...document.querySelectorAll('#main .q')].find(x=>Number(x.querySelector('.q-num').textContent)===qid);
     if(!el)return;
     el.classList.add('open');
+    markCurQ(qid);
     // 按清筛选后的最终布局计算目标位置（直接 scrollIntoView 会被滚动锚定带偏）
     const y=el.getBoundingClientRect().top+window.scrollY-88;
     smoothScrollTo(Math.max(0,y));
@@ -5608,6 +5611,18 @@ function bind(){
   apop.addEventListener('mouseenter',()=>clearTimeout(apHide));
   apop.addEventListener('mouseleave',apLaterHide);
   document.addEventListener('click',e=>{if(!apop.contains(e.target)&&!abtn.contains(e.target))apop.classList.remove('open');});
+  // 当前题目高亮：滚动时标记阅读区（视口顶 +140px）内最近一题，右侧题目菜单同步 .cur；
+  // 面板展开时把高亮项滚入面板可视区（block:nearest 不移动页面滚动）
+  const qAll=$$('#main .q');
+  const anqMap=new Map($$('#anchor-list .an-q').map(a=>[Number(a.dataset.q),a]));
+  let curQid=null;
+  const markCurQ=(id)=>{
+    if(curQid===id)return;
+    if(curQid!=null){const p=anqMap.get(curQid);if(p)p.classList.remove('cur');}
+    curQid=id;
+    if(id!=null){const el=anqMap.get(id);if(!el)return;el.classList.add('cur');
+      if(apop.classList.contains('open'))el.scrollIntoView({block:'nearest'});}
+  };
   $('#expand').addEventListener('click',()=>$$('.q').forEach(q=>{if(q.style.display!=='none')q.classList.add('open');}));
   $('#collapse').addEventListener('click',()=>$$('.q').forEach(q=>q.classList.remove('open')));
   const saved=localStorage.getItem('ragx-theme');
@@ -5648,6 +5663,17 @@ function bind(){
       secs.forEach(s=>{if(s.offsetTop<=pos)cur=s.id;});
       const cid=cur.replace('cat-','');
       $$('.nav').forEach(n=>n.classList.toggle('on',n.dataset.cat===cid));
+    }
+    // 题目级：最近进入阅读区（视口顶 +140px）的题目 → 右侧菜单 .cur 高亮；
+    // offsetParent 为 null 的（被筛选隐藏）题目跳过，后续题目顺序更靠下即可 break
+    {
+      const pos=window.scrollY+140;let cq=null;
+      for(const q of qAll){
+        if(!q.offsetParent)continue;
+        if(q.getBoundingClientRect().top+window.scrollY<=pos)cq=Number(q.querySelector('.q-num').textContent);
+        else break;
+      }
+      markCurQ(cq);
     }
   };
   window.addEventListener('scroll',onScroll,{passive:true});
