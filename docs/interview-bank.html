@@ -193,9 +193,10 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 .fabs-item:hover .legend-pop{display:block}
 .anchor-pop{position:absolute;right:52px;bottom:-6px;width:264px;max-height:min(68vh,520px);overflow-y:auto;background:var(--panel);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:1}
 .anchor-pop.open{display:block}
-/* 面板展开后（body.pop-open，由 ⌖ 按钮点击切换）：内容区右侧预留「面板宽 264 + 间隙」，
-   确保悬浮菜单不挡住阅读内容；窄屏（≤1080px）不预留，面板按浮层处理 */
-@media(min-width:1081px){body.pop-open .wrap{padding-right:348px}}
+/* 面板展开后（body.pop-open，由 ⌖ 按钮点击切换）：内容区右侧只稍微收窄 100px，
+   保持内容区仍然宽大；菜单浮层允许覆盖右下角一小块内容。
+   窄屏（≤1080px）不预留，面板按浮层处理 */
+@media(min-width:1081px){body.pop-open .wrap{padding-right:132px}}
 .an-item{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:6px;font-size:12.5px;color:var(--text2);cursor:pointer;white-space:nowrap}
 .an-item:hover{background:var(--accent-bg);color:var(--accent)}
 .an-item .n{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--text3)}
