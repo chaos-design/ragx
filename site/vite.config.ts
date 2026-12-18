@@ -62,11 +62,14 @@ function docsModule(): Plugin {
   };
 }
 
-// The single self-contained artifact (interview-bank.html) lives inside docs/.
-// Copy it into the build output after Vite has written the bundle.
+// The self-contained artifacts live inside docs/. Copy each into the build
+// output after Vite has written the bundle.
 function copyArtifacts(): Plugin {
   let outDir = "dist";
-  const artifactSrc = path.join(docsDir, "interview-bank.html");
+  const artifactSrcs = [
+    path.join(docsDir, "interview-bank.html"),
+    path.join(docsDir, "rag-lab.html"),
+  ];
   return {
     name: "ragx-site-copy-artifacts",
     apply: "build",
@@ -75,11 +78,13 @@ function copyArtifacts(): Plugin {
     },
     async closeBundle() {
       await mkdir(outDir, { recursive: true });
-      try {
-        await access(artifactSrc);
-        await copyFile(artifactSrc, path.join(outDir, "interview-bank.html"));
-      } catch {
-        // Absent artifact is not fatal for the docs build.
+      for (const src of artifactSrcs) {
+        try {
+          await access(src);
+          await copyFile(src, path.join(outDir, path.basename(src)));
+        } catch {
+          // Absent artifact is not fatal for the docs build.
+        }
       }
     },
   };
