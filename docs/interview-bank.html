@@ -201,11 +201,21 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 .tm-group .n{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--text3);font-weight:400}
 .tm-item{display:block;padding:6px 9px;border-radius:6px;font-size:12.5px;color:var(--text2);cursor:pointer;line-height:1.5}
 .tm-item b{display:block;color:var(--text);font-size:12.5px}
-.tm-item code{display:block;font-family:var(--mono);font-size:11.5px;color:var(--accent)}
 .tm-item .tm-d{display:block;color:var(--text3);font-size:11.5px;margin-top:1px}
+/* 块级公式（非内联）：独立成块、居中、等宽，长式在面板内横向滚动 */
+.tm-item .tm-fx{display:block;margin:5px 0 4px;padding:7px 8px;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:6px;font-family:var(--mono);font-size:12px;line-height:1.5;color:var(--code-text);text-align:center;white-space:nowrap;overflow-x:auto}
+/* 参数含义表：紧凑两列（参数 | 含义），样式呼应文档表格 */
+.tm-params{width:100%;border-collapse:collapse;margin:5px 0 1px;font-size:11px}
+.tm-params th,.tm-params td{border-top:1px solid var(--border);padding:4px 6px;text-align:left;vertical-align:top}
+.tm-params th{background:var(--panel2);font-size:10px;font-weight:700;color:var(--text);white-space:nowrap}
+.tm-params th:first-child,.tm-params td:first-child{width:34%}
+.tm-params td{color:var(--text2);line-height:1.45}
+.tm-params td code{font-family:var(--mono);font-size:10.5px;color:var(--text);background:none}
 .tm-item:hover{background:var(--accent-bg)}
-.tm-item:hover b,.tm-item:hover .tm-d{color:var(--accent)}
-.tm-item:hover code{color:var(--accent-bd)}
+/* hover 只提亮、不改色相：accent-bd 在深色主题下对比度过低（看不清），主行保持墨色、次行提亮一档 */
+.tm-item:hover b{color:var(--text)}
+.tm-item:hover .tm-d{color:var(--text2)}
+.tm-item:hover .tm-fx{border-color:var(--accent-bd)}
 /* 面板展开后（body.pop-open，由 ⌖ 按钮点击切换）：内容区右侧只稍微收窄 100px，
    保持内容区仍然宽大；菜单浮层允许覆盖右下角一小块内容。
    窄屏（≤1080px）不预留，面板按浮层处理 */
@@ -291,7 +301,7 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 </footer>
 <div class="fabs">
   <div class="fabs-item">
-    <button class="fab" id="legend" title="等级与难度说明">ⓘ</button>
+    <button class="fab" id="legend" title="等级与难度说明"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
     <div class="legend-pop">
       <div class="lp-h">等级说明</div>
       <p><span class="tier P0">P0 必读</span> 答不出会显得没懂 RAG 核心</p>
@@ -305,14 +315,14 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
     </div>
   </div>
   <div class="fabs-item">
-    <button class="fab" id="anchor" title="题目锚点">⌖</button>
+    <button class="fab" id="anchor" title="题目锚点"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg></button>
     <div class="anchor-pop"><div id="anchor-list"></div></div>
   </div>
   <div class="fabs-item">
-    <button class="fab" id="terms" title="专业名词 · 公式">§</button>
+    <button class="fab" id="terms" title="专业名词 · 公式"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></button>
     <div class="term-pop"><div id="term-list"></div></div>
   </div>
-  <button class="totop" id="totop" title="回到顶部">↑</button>
+  <button class="totop" id="totop" title="回到顶部"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
 </div>
 
 <script>
@@ -5620,6 +5630,13 @@ function bind(){
     const y=el.getBoundingClientRect().top+window.scrollY-88;
     smoothScrollTo(Math.max(0,y));
   }));
+  // 展开态统一换 ✕ 图标（与按钮内 SVG 同规格：18px feather stroke 图标）
+  const svgOf=(body)=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  const IC={
+    cross:svgOf('<circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/>'),
+    book:svgOf('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'),
+    x:svgOf('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'),
+  };
   // 题目锚点面板：点击 ⌖ 展开、再点 ✕ 收起；不随鼠标移出/点外部自动关闭。
   // 展开时按钮图标换成 ✕、title 换成「收起题目锚点」，body 加 pop-open
   // （≥1081px 时 .wrap 右侧预留面板宽度，面板不挡内容）
@@ -5627,7 +5644,7 @@ function bind(){
   const apToggle=()=>{
     const open=!apop.classList.contains('open');
     apop.classList.toggle('open',open);
-    abtn.textContent=open?'✕':'⌖';
+    abtn.innerHTML=open?IC.x:IC.cross;
     abtn.title=open?'收起题目锚点':'题目锚点';
     document.body.classList.toggle('pop-open',open||tpop.classList.contains('open'));
   };
@@ -5636,34 +5653,50 @@ function bind(){
   // 点击条目跳转到对应题目并自动收窗（跳转的落点是题目本身，留着浮窗反而挡阅读）。
   // q = 目标题目编号（点击后按 .an-q 同款方式直达并展开该题）
   const TERMS=[
-    {t:'RRF',d:'多路排名融合：fused(d)=Σ w_c/(k+rank_c)，k 越大排名衰减越平缓',q:21},
-    {t:'BM25',d:'词法检索：TF 饱和 × IDF 打分，补向量在精确编号/生僻词上的短板',q:102},
-    {t:'bi-encoder / Cross-Encoder',d:'前者独立编码、适合召回；后者联合编码 (query,doc)、适合精排',q:34},
-    {t:'MaxSim（ColBERT）',d:'token 级匹配 Σ_t max cos(q_t, d_≤t)：比 CE 快、精度接近',q:36},
-    {t:'source_diversity',d:'候选池去重 source 数 ÷ 候选数；≈0 说明上下文高度集中',q:107},
-    {t:'hard_max',d:'chunk 大小硬上限：保证装进模型上下文，超出被静默截断',q:104},
-    {t:'metadata_filter',d:'多路召回的统一过滤契约：所有通道必须使用同一份 filter',q:5},
-    {t:'评估指标',d:'MRR / Hit@K / Precision@K / Recall@K / NDCG 各回答不同问题',q:44},
-    {t:'query 改写',d:'改写多措辞后再召回：原 query 与改写 query 都检索，用 RRF 对冲改写风险',q:49},
-    {t:'token',d:'LLM 词表基本单位；chunk 预算、模型上限、截断都按 token 计',q:14},
+    {t:'RRF · Reciprocal Rank Fusion',d:'多路排名融合：fused(d)=Σ w_c/(k+rank_c)，k 越大排名衰减越平缓',q:21},
+    {t:'BM25 · Okapi BM25（Best Match 25）',d:'词法打分函数：TF 饱和 × IDF，补向量在精确编号/生僻词上的短板',q:102},
+    {t:'IDF · Inverse Document Frequency',d:'逆文档频率：词在语料中越罕见，区分度/权重越高',q:23},
+    {t:'bi-encoder · 双塔独立编码',d:'query、文档各自独立编码 → 适合召回；Cross-Encoder 联合编码 (query,doc) → 适合精排',q:34},
+    {t:'ColBERT · token 级 late-interaction 模型',d:'token 级匹配 MaxSim 重排：比 Cross-Encoder 快、精度接近',q:36},
+    {t:'source_diversity · 来源多样性',d:'候选池去重 source 数 ÷ 候选数；≈0 说明上下文高度集中',q:107},
+    {t:'hard_max · 分块硬上限',d:'chunk 大小硬上限：保证装进模型上下文，超出被静默截断',q:104},
+    {t:'metadata_filter · 统一过滤契约',d:'多路召回必须使用同一份 filter，避免候选池口径不一致',q:5},
+    {t:'评估指标 · MRR / NDCG / Hit@K …',d:'MRR（Mean Reciprocal Rank）/ NDCG（Normalized Discounted Cumulative Gain）/ Hit@K / Precision@K / Recall@K 各回答不同问题',q:44},
+    {t:'Query Rewriting · 查询改写',d:'改写多措辞后再召回：原 query 与改写 query 都检索，用 RRF 对冲改写风险',q:49},
+    {t:'token · 词表基本单位',d:'LLM 词表基本单位；chunk 预算、模型上限、截断都按 token 计',q:14},
   ];
+  // 公式条目：f 为块级公式，p 为 [参数, 含义] 表（渲染成 参数/含义 小表格，呼应站点文档表格样式）
   const FORMULAS=[
-    {f:'fused(d) = Σ w_c / (k + rank_c)',d:'RRF 融合（默认 k=60，lexical 1.5 / vector 1.0）',q:21},
-    {f:'rerank = 0.95 × 模型分 + 0.05 × 召回归一化分',d:'重排融合：防止模型分完全压过召回序',q:35},
-    {f:'MRR = (1/n) × Σ 1/rank_i',d:'首个正确答案排名倒数的平均',q:44},
-    {f:'MaxSim(q,d) = Σ_t max cos(q_t, d_≤t)',d:'ColBERT token 级匹配打分',q:36},
-    {f:'src_div = unique_sources / candidates',d:'上下文多样性健康度（0~1）',q:107},
+    {t:'RRF 融合分',f:'fused(d) = Σ_c w_c / (k + rank_c)',p:[
+      ['d','候选文档'],['k','融合常数，默认 60：越大排名衰减越平缓、头部独大越弱'],
+      ['w_c','第 c 路召回的权重（词法 1.5 / 向量 1.0）'],['rank_c','文档 d 在第 c 路的排名（1 = 第一）'],
+    ],q:21},
+    {t:'重排融合分',f:'score = 0.95 × s_model + 0.05 × s_recall',p:[
+      ['s_model','Cross-Encoder / ColBERT 模型分（0~1）'],['s_recall','召回侧归一化分（同量纲）'],
+      ['0.95 / 0.05','保留少量召回序话语权，防止重排器完全压过召回层'],
+    ],q:35},
+    {t:'MRR',f:'MRR = (1/n) × Σ_i 1 / rank_i',p:[
+      ['n','评测 query 总数'],['rank_i','第 i 个 query 首个正确答案的排名；未命中记 0'],
+    ],q:44},
+    {t:'MaxSim（ColBERT）',f:'MaxSim(q,d) = Σ_t max cos(q_t, d_≤t)',p:[
+      ['q_t','第 t 个 query token 向量'],['d_≤t','文档 token 前缀的累积向量'],
+      ['cos','余弦相似度（向量已归一化时可点积代替）'],
+    ],q:36},
+    {t:'source_diversity',f:'src_div = n_unique / n_candidates',p:[
+      ['n_unique','候选池中 distinct source 文件数'],['n_candidates','候选总数'],
+      ['取值','0~1；≈0 说明上下文高度集中，融合层降权 penalty 可能失效'],
+    ],q:107},
   ];
   const tpop=document.querySelector('.term-pop'),tbtn=document.querySelector('#terms');
   $('#term-list').innerHTML=
     `<div class="tm-group">专业名词<span class="n">${TERMS.length}</span></div>`+
     TERMS.map(x=>`<div class="tm-item" data-q="${x.q}"><b>${x.t}</b><span class="tm-d">${x.d}</span></div>`).join('')+
     `<div class="tm-group">计算公式<span class="n">${FORMULAS.length}</span></div>`+
-    FORMULAS.map(x=>`<div class="tm-item" data-q="${x.q}"><code>${x.f}</code><span class="tm-d">${x.d}</span></div>`).join('');
+    FORMULAS.map(x=>`<div class="tm-item" data-q="${x.q}"><b>${x.t}</b><span class="tm-fx">${x.f}</span><table class="tm-params"><tr><th>参数</th><th>含义</th></tr>${x.p.map(y=>`<tr><td><code>${y[0]}</code></td><td>${y[1]}</td></tr>`).join('')}</table></div>`).join('');
   const tToggle=()=>{
     const open=!tpop.classList.contains('open');
     tpop.classList.toggle('open',open);
-    tbtn.textContent=open?'✕':'§';
+    tbtn.innerHTML=open?IC.x:IC.book;
     tbtn.title=open?'收起名词与公式':'专业名词 · 公式';
     document.body.classList.toggle('pop-open',open||apop.classList.contains('open'));
   };
@@ -5671,7 +5704,7 @@ function bind(){
   $$('#term-list .tm-item').forEach(a=>a.addEventListener('click',()=>{
     const qid=Number(a.dataset.q);
     tpop.classList.remove('open');
-    tbtn.textContent='§';tbtn.title='专业名词 · 公式';
+    tbtn.innerHTML=IC.book;tbtn.title='专业名词 · 公式';
     document.body.classList.toggle('pop-open',apop.classList.contains('open'));
     resetFiltersToAll();
     const el=[...document.querySelectorAll('#main .q')].find(x=>Number(x.querySelector('.q-num').textContent)===qid);
