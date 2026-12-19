@@ -194,24 +194,26 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 .anchor-pop{position:absolute;right:52px;bottom:-6px;width:264px;max-height:min(68vh,520px);overflow-y:auto;background:var(--panel);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:1}
 .anchor-pop.open{display:block}
 /* § 专业名词/公式浮窗：与 ⌖ 同构（right:52px 面板 + 点击开关），条目两行式
-   ——术语/公式为主行、释义为次行，点击跳到对应题目 */
-.term-pop{position:absolute;right:52px;bottom:-6px;width:296px;max-height:min(68vh,520px);overflow-y:auto;overflow-x:hidden;background:var(--panel);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:1}
+   ——术语/公式为主行、释义为次行，点击跳到对应题目。面板加宽到 380px，
+   注释字号同步放大、参数表放宽第一列，一屏可容纳更多信息（面板互斥展开） */
+.term-pop{position:absolute;right:52px;bottom:-6px;width:380px;max-height:min(72vh,560px);overflow-y:auto;overflow-x:hidden;background:var(--panel);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:1}
 .term-pop.open{display:block}
-.tm-group{display:flex;align-items:center;gap:6px;padding:8px 9px 3px;font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--text3)}
-.tm-group .n{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--text3);font-weight:400}
-.tm-item{display:block;padding:6px 9px;border-radius:6px;font-size:12.5px;color:var(--text2);cursor:pointer;line-height:1.5;overflow-wrap:anywhere}
-.tm-item b{display:block;color:var(--text);font-size:12.5px}
-.tm-item .tm-d{display:block;color:var(--text3);font-size:11.5px;margin-top:1px}
+.tm-group{display:flex;align-items:center;gap:6px;padding:9px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--text3)}
+.tm-group .n{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--text3);font-weight:400}
+.tm-item{display:block;padding:7px 10px;border-radius:6px;font-size:12.5px;color:var(--text2);cursor:pointer;line-height:1.55;overflow-wrap:anywhere}
+.tm-item b{display:block;color:var(--text);font-size:13px}
+.tm-item .tm-d{display:block;color:var(--text3);font-size:12px;margin-top:2px;line-height:1.6}
 /* 块级公式（非内联）：独立成块、居中、等宽、浅色底框；
    长式自动换行（overflow-wrap 兜底超长记号），面板内不出现横向滚动条 */
-.tm-item .tm-fx{display:block;margin:5px 0 4px;padding:7px 8px;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:6px;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:var(--code-text);text-align:center;white-space:normal;overflow-wrap:anywhere}
-/* 参数含义表：紧凑两列（参数 | 含义），样式呼应文档表格 */
-.tm-params{width:100%;border-collapse:collapse;table-layout:fixed;margin:5px 0 1px;font-size:11px}
-.tm-params th,.tm-params td{border-top:1px solid var(--border);padding:4px 6px;text-align:left;vertical-align:top}
-.tm-params th{background:var(--panel2);font-size:10px;font-weight:700;color:var(--text);white-space:nowrap}
-.tm-params th:first-child,.tm-params td:first-child{width:34%}
-.tm-params td{color:var(--text2);line-height:1.45}
-.tm-params td code{font-family:var(--mono);font-size:10.5px;color:var(--text);background:none}
+.tm-item .tm-fx{display:block;margin:6px 0 5px;padding:7px 10px;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:6px;font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--code-text);text-align:center;white-space:normal;overflow-wrap:anywhere}
+/* 参数含义表：紧凑两列（参数 | 含义），样式呼应文档表格；面板加宽后
+   第一列收窄到 30%，释义列更宽 */
+.tm-params{width:100%;border-collapse:collapse;table-layout:fixed;margin:5px 0 1px;font-size:11.5px}
+.tm-params th,.tm-params td{border-top:1px solid var(--border);padding:4px 7px;text-align:left;vertical-align:top}
+.tm-params th{background:var(--panel2);font-size:10.5px;font-weight:700;color:var(--text);white-space:nowrap}
+.tm-params th:first-child,.tm-params td:first-child{width:30%}
+.tm-params td{color:var(--text2);line-height:1.5}
+.tm-params td code{font-family:var(--mono);font-size:11px;color:var(--text);background:none}
 .tm-item:hover{background:var(--accent-bg)}
 /* hover 只提亮、不改色相：accent-bd 在深色主题下对比度过低（看不清），主行保持墨色、次行提亮一档 */
 .tm-item:hover b{color:var(--text)}
@@ -5644,6 +5646,8 @@ function bind(){
   const apop=document.querySelector('.anchor-pop'),abtn=document.querySelector('#anchor');
   const apToggle=()=>{
     const open=!apop.classList.contains('open');
+    // 右侧功能区互斥展开：打开 ⌖ 时收起 §（最多同时展示一个面板）
+    if(open&&tpop.classList.contains('open')){tpop.classList.remove('open');tbtn.innerHTML=IC.book;tbtn.title='专业名词 · 公式';}
     apop.classList.toggle('open',open);
     abtn.innerHTML=open?IC.x:IC.cross;
     abtn.title=open?'收起题目锚点':'题目锚点';
@@ -5704,6 +5708,8 @@ function bind(){
     FORMULAS.map(x=>`<div class="tm-item" data-q="${x.q}"><b>${x.t}</b><span class="tm-fx">${x.f}</span><table class="tm-params"><tr><th>参数</th><th>含义</th></tr>${x.p.map(y=>`<tr><td><code>${y[0]}</code></td><td>${y[1]}</td></tr>`).join('')}</table></div>`).join('');
   const tToggle=()=>{
     const open=!tpop.classList.contains('open');
+    // 右侧功能区互斥展开：打开 § 时收起 ⌖（最多同时展示一个面板）
+    if(open&&apop.classList.contains('open')){apop.classList.remove('open');abtn.innerHTML=IC.cross;abtn.title='题目锚点';}
     tpop.classList.toggle('open',open);
     tbtn.innerHTML=open?IC.x:IC.book;
     tbtn.title=open?'收起名词与公式':'专业名词 · 公式';
