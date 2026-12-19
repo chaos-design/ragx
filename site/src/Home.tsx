@@ -54,6 +54,12 @@ export function Home() {
           <div className="card-title">{t.cardInterviewTitle}</div>
           <div className="card-body">{t.cardInterviewBody}</div>
         </a>
+        <a href={ROUTES.artifact("rag-lab")} className="card">
+          <div className="card-accent cyan" />
+          <div className="card-kicker">{t.cardLabKicker}</div>
+          <div className="card-title">{t.cardLabTitle}</div>
+          <div className="card-body">{t.cardLabBody}</div>
+        </a>
       </div>
 
       {sections.map((section, i) => (

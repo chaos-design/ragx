@@ -19,6 +19,14 @@ export const artifactPages: ArtifactPage[] = [
     file: "interview-bank.html",
     tags: ["面试", "题库"],
   },
+  {
+    slug: "rag-lab",
+    title: "RAG 调参实验室",
+    description:
+      "用 mock 数据把多路召回、RRF 融合、重排与评估指标做成可拖动调参的交互可视化，直观理解 RAG 检索链路。",
+    file: "rag-lab.html",
+    tags: ["可视化", "调参", "RAG"],
+  },
 ];
 
 export function getArtifact(slug: string): ArtifactPage | null {
