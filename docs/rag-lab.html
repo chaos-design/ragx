@@ -719,7 +719,7 @@ function renderChannels(all){
           <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${ch.color}"></div></div>
           <span class="raw">${e.raw.toFixed(2)}</span>
         </div>
-        <div class="bar-lbl"><span class="t">${CHUNK[e.id].title}</span>${isPrimary?'<span class="star">★</span>':""}<span class="sn">${CHUNK[e.id].body}</span></div>
+        <div class="bar-lbl"><span class="t">${CHUNK[e.id].title}</span>${isPrimary?'<span class="star">★</span>':""}<span class="sn" title="${CHUNK[e.id].body}">${CHUNK[e.id].body}</span></div>
       </div>`;
     }).join("");
     return `<div class="ch-card">
@@ -761,8 +761,8 @@ function renderRrf(all){
     return `<div class="rrf-row ${i===0?"top1":""}">
       <div class="rrk">#${i+1}</div>
       <div class="rrf-doc">
-        <div class="dt">${isPrimary?'<span class="star">★</span>':""}${CHUNK[d.id].title} ${srcChip(src)}</div>
-        <div class="sn">${CHUNK[d.id].body}</div>
+        <div class="dt" title="${CHUNK[d.id].title}">${isPrimary?'<span class="star">★</span>':""}${CHUNK[d.id].title} ${srcChip(src)}</div>
+        <div class="sn" title="${CHUNK[d.id].body}">${CHUNK[d.id].body}</div>
         <div class="rel">rel ${rel}${isPrimary?' <span class="p">主证据</span>':(rel>0?' <span class="r">相关</span>':"")} · div −${fmt(d.divPen,3)}</div>
       </div>
       <div>
@@ -808,7 +808,7 @@ function renderRerank(all){
         <div class="rk-bar"><div style="width:${w}%;background:${barColor}"></div></div>
         <span class="rscore">${fmt(s,3)}</span>
       </div>
-      <div class="rk-lbl"><span class="t">${CHUNK[d.id].title}</span>${srcChip(CHUNK[d.id].src)}${isPrimary?'<span style="color:var(--gold);font-size:10.5px;white-space:nowrap">★ 主证据</span>':(rel>0?'<span style="color:var(--green);font-size:10.5px;white-space:nowrap">● 相关</span>':"")}<span class="sn">“${snip(CHUNK[d.id].body)}”</span></div>
+      <div class="rk-lbl"><span class="t">${CHUNK[d.id].title}</span>${srcChip(CHUNK[d.id].src)}${isPrimary?'<span style="color:var(--gold);font-size:10.5px;white-space:nowrap">★ 主证据</span>':(rel>0?'<span style="color:var(--green);font-size:10.5px;white-space:nowrap">● 相关</span>':"")}<span class="sn" title="${CHUNK[d.id].body}">“${snip(CHUNK[d.id].body)}”</span></div>
     </div>`;
   }).join("");
   // legend
