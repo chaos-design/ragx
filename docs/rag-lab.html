@@ -154,6 +154,11 @@ body.drill-on{padding-bottom:132px}
 .ans-block .u{color:var(--accent);font-weight:700}
 .ans-block .a{color:var(--green)}
 .ans-block .c{color:var(--gold);font-weight:700}
+.ans-block .miss{color:var(--red)}
+.ans-status{font-size:11.5px;font-weight:600;border-radius:99px;padding:3px 12px;display:inline-block;margin-bottom:8px}
+.ans-status.ok{background:var(--green-bg);color:var(--green)}
+.ans-status.bad{background:var(--red-bg);color:var(--red)}
+.ans-ctx{font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:8px}
 .sec.flash{animation:flashpulse 1.2s ease-out 1}
 @keyframes flashpulse{0%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
 
@@ -335,7 +340,7 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
       <button data-r="colbert">colbert</button>
     </div>
     <span class="tb-spacer"></span>
-    <button class="ibtn" id="guide-btn" title="底部演练台：4 类场景按步骤模拟（全链路 / 定位 / 纠正）">🧭 阶段演练</button>
+    <button class="ibtn" id="guide-btn" title="底部演练台：5 类场景按步骤模拟（全链路 / 定位 / 纠正 / 答案修复）">🧭 阶段演练</button>
     <button class="ibtn" id="theme-btn" title="切换主题">🌙</button>
   </div>
 </div>
@@ -371,7 +376,7 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">调参之前先看东西从哪来。原始文档 → 分块 → 双索引（向量 + BM25）→ query → 各路召回 → RRF → 重排 → prompt → 生成。下面三块是这条链的「前后两端」（静态 mock），①②③ 是中间的「可交互中段」。</p>
+      <p class="sec-desc">调参之前先看东西从哪来。原始文档 → 分块 → 双索引（向量 + BM25）→ query → 各路召回 → RRF → 重排 → prompt → 生成。下面三块是这条链的「前后两端」：分块与双索引是静态 mock，第四块（生成）与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用。</p>
       <div class="pipe-grid" id="pipe-grid"></div>
     </section>
 
@@ -425,7 +430,7 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⑤ 使用手册 -->
     <section class="sec">
       <div class="sec-head"><span class="sec-num">⑤</span><h2>使用手册</h2></div>
-      <p class="sec-desc">按下面的顺序走一遍，把整条链路摸熟。每步写清「你会看到什么」；预期数值均为 mock 环境实测值（对应该 query 的默认参数组）。不想自己拖？点工具栏「🧭 阶段演练」，底部出现演练台：4 类场景（全链路正常 / 定位·头部偏置 / 定位·候选截断 / 纠正·词法盲区）按步骤模拟，上一步/下一步/自动播放，每步自动改参数并定位到对应区块。</p>
+      <p class="sec-desc">按下面的顺序走一遍，把整条链路摸熟。每步写清「你会看到什么」；预期数值均为 mock 环境实测值（对应该 query 的默认参数组）。不想自己拖？点工具栏「🧭 阶段演练」，底部出现演练台：5 类场景（全链路正常 / 定位·头部偏置 / 答案修复·候选截断 / 纠正·词法盲区 / 关键证据缺失）按步骤模拟，上一步/下一步/自动播放，每步自动改参数并定位到对应区块。⓪ 第 4 块是「参数 → 上下文 → 答案」因果链的终点：上下文缺一块证据，答案就缺一句并标红。</p>
       <div class="manual">
         <div class="ms"><span class="n">1</span><div><b>选 query</b> —— 顶部 4 条预设 query 各带一类特征（口语 / 编号 / 术语 / 半精确），标题下的提示栏会给出本 query 的操作建议与预期结果。</div></div>
         <div class="ms"><span class="n">2</span><div><b>读 ① 各路召回</b> —— 每路列 Top-6：名次、原始分（只在本路内可比）、chunk 标题与内容摘录。金色 ★ 是本 query 的主证据；某一路没命中主证据，就是「单通道偏差」的直观例子。</div></div>
@@ -492,6 +497,29 @@ const CHUNKS = [
   { id:"c12", title:"报销政策 FAQ",     src:"qa", body:"Q：出差期间聚餐发票？A：招待类发票不入差旅报销，走招待费流程并关联客户/项目。" },
 ];
 const CHUNK = Object.fromEntries(CHUNKS.map(c=>[c.id,c]));
+
+/* 每类 query 的 mock 答案 = 若干「答案句」，每句绑定它引用的 chunk。
+   答案句能否被引用，取决于该 chunk 是否在当前 top-K 上下文里（状态联动）。 */
+const ANSWER_PARTS = {
+  q1:[
+    { c:"c01", t:"返程后 5 个工作日内提交报销单，附发票原件、行程单与出差申请" },
+    { c:"c03", t:"住宿一线 500 元/晚、二线 350 元/晚，餐饮补贴 80 元/天，超标自理" },
+    { c:"c08", t:"市内因公打车实报实销，附行程说明" },
+  ],
+  q2:[
+    { c:"c04", t:"验收三条：提交成功率 ≥ 99.5% · 审批 P95 ≤ 48h · OCR 准确率 ≥ 98%" },
+    { c:"c06", t:"top_k 是进 prompt 的上下文条数，与 candidate_k 解耦" },
+  ],
+  q3:[
+    { c:"c07", t:"K 越大 1/(K+rank) 差距越小、排序越平滑；K 越小头部名次被放大" },
+    { c:"c06", t:"分数不可跨通道相加，只能按排名融合（量纲不同）" },
+  ],
+  q4:[
+    { c:"c09", t:"增值税发票须在查验平台核验，单笔 ≥ 500 元必须查验，截图随单" },
+    { c:"c11", t:"按财务术语口径：普票 / 专票按开票方税务身份选择" },
+    { c:"c01", t:"发票原件须随报销单在时限内提交" },
+  ],
+};
 
 const CHANNELS = [
   { key:"vector",  name:"向量召回",  sub:"embedding · cosine",  color:"var(--ch-vector)" },
@@ -953,6 +981,7 @@ function renderAll(){
   renderRrf(all);
   renderMetrics(all.m);
   renderRerank(all);
+  renderAnswer(all);
   // 更新公式实时值
   const wv=state.vector_weight,wl=state.lexical_weight;
   $("#formula-live").textContent=
@@ -988,11 +1017,36 @@ function renderPipe(){
     <div class="pc-chips"><span class="pc">metadata_filter 两路同口径</span><span class="pc">is_latest=True</span></div>
   </div>
   <div class="pipe-card wide" id="pipe-ans">
-    <div class="pc-kick">4 · prompt → 生成（mock 的 LLM 答案）</div>
-    <div class="ans-block"><span class="u"># user: 出差回来怎么报销？</span>
-<span class="a"># assistant:</span> 出差返程后 5 个工作日内提交报销单，附发票原件、行程单与出差申请<span class="c"> [1]</span>；住宿按一线 500 元/晚、二线 350 元/晚标准报销，餐饮补贴 80 元/天，超标自理<span class="c"> [2]</span>；市内交通因公打车实报实销，附行程说明<span class="c"> [3]</span>。
-<span style="color:var(--text3)"># 引注号 = ③ 上下文中 chunk 的顺序：「3 路 + cross-encoder」状态下 [1]=c01 [2]=c03 [3]=c08（即全链路场景第 6/7 步的状态）。</span></div>
+    <div class="pc-kick">4 · prompt → 生成（mock，与参数状态联动）</div>
+    <div id="ans-body"></div>
   </div>`;
+}
+
+/* 状态联动：答案句能否引用，取决于对应 chunk 是否在当前 top-K 上下文里。
+   参数一变 → 上下文变 → 这里的答案立刻变（参数 → 排序 → 上下文 → 结果 的因果链）。 */
+function renderAnswer(all){
+  const q=activeQuery();
+  const K=state.prompt_top_k;
+  const ctx=all.final.slice(0,K);
+  const pos=id=>ctx.findIndex(d=>d.id===id);
+  const parts=ANSWER_PARTS[q.id];
+  const maxRel=Math.max(...Object.values(q.rel));
+  const lines=parts.map(p=>{
+    const i=pos(p.c);
+    return i>=0
+      ? `  · ${p.t}<span class="c"> [${i+1}]</span>`
+      : `  <span class="miss">✗ ${p.t} —— ${p.c} 不在上下文，无法引用</span>`;
+  }).join("\n");
+  const present=parts.filter(p=>pos(p.c)>=0).length;
+  const essMissing=parts.filter(p=>(q.rel[p.c]||0)===maxRel && pos(p.c)<0).length;
+  const status=essMissing===0
+    ? `<span class="ans-status ok">✓ 答案完整（${present}/${parts.length} 句有引注${parts.length>present?"，可选句缺失":""}）</span>`
+    : `<span class="ans-status bad">✗ 答案不完整：${essMissing} 个关键证据缺失，LLM 只能靠「未进上下文的 c…」硬答（生产上 = 答错/拒答风险）</span>`;
+  const ctxLine="本轮上下文："+(ctx.length?ctx.map(d=>d.id).join("、"):"（空）")+" · 引注号 [n] = 上下文中第 n 条 chunk";
+  $("#ans-body").innerHTML=
+    status+
+    `<div class="ans-ctx">${ctxLine}</div>
+     <div class="ans-block"><span class="u"># user: ${q.text}</span>\n<span class="a"># assistant:</span>\n${lines}</div>`;
 }
 
 /* ================= 底部演练台（多场景步骤模拟） ================= */
@@ -1016,7 +1070,7 @@ const SCENARIOS=[
     { t:"重排", focus:"sec-rk", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
       narr:"③ cross-encoder 按 query-document 交互重打分：Top-3 变 c01、c03、c08，NDCG→1.00。" },
     { t:"prompt → 生成", focus:"pipe-ans", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
-      narr:"Top-K 上下文进 prompt，LLM 生成带引注的答案（mock，见 ⓪ 第三块）。引注号就是 ③ 里 chunk 的顺序。" },
+      narr:"Top-K 上下文进 prompt，LLM 生成带引注的答案（mock）。⓪ 第三块的答案面板是状态联动的：你改任何参数，答案立刻跟着变。" },
   ]},
   { name:"定位 · 头部偏置", steps:[
     { t:"现象", focus:"sec-rrf", state:S("q1",{rrf_k:10}),
@@ -1030,19 +1084,21 @@ const SCENARIOS=[
     { t:"纠正 · 再上重排", focus:"sec-rk", state:S("q1",{rerank:"cross"}),
       narr:"Top-1 对了但 Top-3 仍有 c12/c10 噪声 → 重排切 cross-encoder：NDCG→1.00。" },
     { t:"复验", focus:"sec-rk", state:S("q1",{rerank:"cross"}),
-      narr:"MRR / Hit / NDCG 全部回到 1.0。真实系统里这一步要在标注集上验证，不能只看一条 query。" },
+      narr:"MRR / Hit / NDCG 回到 1.0，⓪ 答案 3 句全部有引注。真实系统里这一步要在标注集上验证，不能只看一条 query。" },
   ]},
-  { name:"定位 · 候选截断", steps:[
-    { t:"现象", focus:"sec-rk", state:S("q4",{candidate_k:2}),
-      narr:"「发票要开什么类型？」：c01（rel 2）不在上下文，NDCG 0.86，答案缺一块。" },
+  { name:"答案修复 · 候选截断", steps:[
+    { t:"现象 · 用户投诉答错", focus:"pipe-ans", state:S("q4",{candidate_k:2}),
+      narr:"⓪ 答案面板：c09 / c11 有引注，但 c01 不在上下文，「发票原件随单」那句红色缺失（状态条 2/3 · 可选缺失）。用户体验 = 答案不全。" },
+    { t:"定位 · 先看上下文别先怪模型", focus:"sec-rk", state:S("q4",{candidate_k:2}),
+      narr:"开发者第一步：看 ③ 上下文——只有 2 条（c09/c11），NDCG 0.86。问题在 LLM 的上游，不用动 prompt 和模型。" },
     { t:"定位 · 候选池", focus:"sec-rrf", state:S("q4",{candidate_k:2}),
-      narr:"② 只有 2 条候选：candidate_k=2 意味着每路只交 Top-2（q4 里恰好都是 c09/c11），c01 在召回阶段就被截断。" },
+      narr:"② 只有 2 条候选：candidate_k=2，每路只交 Top-2（q4 两路恰好都是 c09/c11），c01 在召回阶段就被截断。" },
     { t:"定位 · 找 c01 的位置", focus:"sec-ch", state:S("q4",{candidate_k:2}),
-      narr:"① c01 在向量通道排 #4（.46）——证据存在，只是被 candidate_k 挡在池外。" },
+      narr:"① c01 在向量通道排 #4（.46）——证据在库里，只是被 candidate_k 挡在池外。" },
     { t:"纠正 · 扩大候选池", focus:"sec-rrf", state:S("q4"),
       narr:"candidate_k 2→12：c01 回到候选池并进入 Top-3，NDCG→1.00。" },
-    { t:"复验", focus:"sec-rk", state:S("q4"),
-      narr:"指标恢复。记住调参顺序：「正确证据不在候选里」先查分块/metadata，再查 candidate_k。" },
+    { t:"复验 · 答案恢复", focus:"pipe-ans", state:S("q4"),
+      narr:"⓪ 答案面板：3/3 全有引注，红色缺失句消失，NDCG→1.00。因果链走通：参数 → 候选池 → 上下文 → 答案。" },
   ]},
   { name:"纠正 · 词法盲区", steps:[
     { t:"现象", focus:"sec-rrf", state:S("q2",{lexical_weight:0}),
@@ -1053,6 +1109,18 @@ const SCENARIOS=[
       narr:"词法权重 0→1.5：Top-1 回到 c04，NDCG→1.00。" },
     { t:"复验", focus:"sec-rk", state:S("q2"),
       narr:"编号 / 短语 / 专有名词类 query 依赖词法通道，RAGX 默认 lexical_weight=1.5 略高就是保护这类。" },
+  ]},
+  { name:"关键证据缺失", steps:[
+    { t:"现象 · 答案不完整（红）", focus:"pipe-ans", state:S("q1",{active:{vector:true,lexical:false,rewrite:false},candidate_k:2}),
+      narr:"⓪ 答案面板：c03（主证据）不在上下文，「差旅补贴标准」那句引用不了，状态条直接变红「答案不完整」。NDCG 0.65。" },
+    { t:"定位 · 候选池", focus:"sec-rrf", state:S("q1",{active:{vector:true,lexical:false,rewrite:false},candidate_k:2}),
+      narr:"② 候选池只有 2 条（c01/c08）：词法通道被关 + candidate_k=2，双管齐下把 c03 挡在池外。" },
+    { t:"定位 · c03 在哪", focus:"sec-ch", state:S("q1",{active:{vector:true,lexical:false,rewrite:false},candidate_k:2}),
+      narr:"① c03 在向量通道排 #3（.80）——证据在库里，是 candidate_k 截断 + 少一路通道把它挤掉了。" },
+    { t:"纠正 · 扩池 + 开词法", focus:"sec-rrf", state:S("q1"),
+      narr:"candidate_k 2→12、词法通道打开：c03 回到 Top-4，NDCG 0.89，⓪ 答案恢复完整。" },
+    { t:"复验", focus:"pipe-ans", state:S("q1"),
+      narr:"⓪ 状态条回到 ✓：3 句全有引注。开发者记住：红色 = 主证据缺失，先查候选池与通道开关，再谈调参。" },
   ]},
 ];
 let curS=0, curI=0, dbTimer=null;
