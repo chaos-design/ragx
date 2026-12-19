@@ -437,7 +437,7 @@ ans:`
 <tr><td>错别字</td><td>强</td><td>弱</td><td>向量</td></tr>
 </table>
 <div class="co ok"><b>根因：embedding 对罕见 token 不敏感，BM25 的 IDF 恰好相反。</b><br><br>
-Embedding 在海量通用语料上训练，「PRD-1024」这类字符串在训练分布里极稀疏，向量区分度很低。而 BM25 的 IDF 对罕见词给出极高权重（df 越小 idf 越大）——<b>这是 BM25 在专有名词上碾压向量的数学原因</b>，不是工程实现问题。<br><br>
+Embedding 在海量通用语料上训练，「PRD-1024」这类字符串在训练分布里极稀疏，向量区分度很低。而 BM25 的 IDF 对罕见词给出极高权重（df 越小 IDF 越大）——<b>这是 BM25 在专有名词上碾压向量的数学原因</b>，不是工程实现问题。<br><br>
 反过来，BM25 是 bag-of-words，「这玩意」「提上去」在文档里几乎不出现（文档写的是「功能上线流程」），<b>得分接近 0 是必然的</b>。<br><br>
 <b>所以这不是「谁更强」，是「覆盖不同 query 分布」。任何单路方案都在另一半 query 上系统性失败。</b></div>
 <h4>什么时候<b>不</b>需要混合检索</h4>
@@ -720,7 +720,7 @@ q:"Cross-Encoder、ColBERT、向量重排该怎么选？什么情况下值得付
 think:["是否理解三者的能力-延迟-成本权衡结构","能否给出量化的「值不值得上重排」判断标准","是否考虑索引存储成本与工程复杂度"],
 ans:`
 <h4>三种方案的能力-延迟-成本结构</h4>
-<table><tr><th></th><th>向量（bi-encoder）</th><th>Cross-Encoder</th><th>ColBERT</th></tr>
+<table><tr><th></th><th>向量（Bi-Encoder）</th><th>Cross-Encoder</th><th>ColBERT</th></tr>
 <tr><td>文档表示</td><td>1 个向量</td><td>无（运行时算）</td><td>M 个 token 向量</td></tr>
 <tr><td>交互</td><td>1 次</td><td>全层 attention</td><td>M 次 MaxSim</td></tr>
 <tr><td>文档侧预计算</td><td><b>可</b></td><td><b>不可</b></td><td><b>可</b></td></tr>
@@ -2026,7 +2026,7 @@ class FusionConfig:
 <tr><td>代码标识符</td><td>弱</td><td><b>强</b></td><td><code>HybridRetriever.retrieve</code> 的 top_k 规则</td></tr>
 <tr><td>口语化/错别字</td><td><b>强</b></td><td>弱</td><td>错别字查询</td></tr>
 <tr><td>跨语言</td><td><b>强</b></td><td>无</td><td>中文 query → 英文文档</td></tr></table>
-<p><b>关键问题：向量模型对「罕见 token」天然不利。</b>Embedding 模型训练时见过大量通用语料，「PRD-1024」「merchant-assistant」这类字符串在训练分布里极稀疏，给出的向量区分度很低。而 BM25 对罕见词的 IDF 值很高（<code>log(1 + (N - df + 0.5)/(df + 0.5))</code>，df 越小 idf 越大），天然给罕见词高权重。</p>
+<p><b>关键问题：向量模型对「罕见 token」天然不利。</b>Embedding 模型训练时见过大量通用语料，「PRD-1024」「merchant-assistant」这类字符串在训练分布里极稀疏，给出的向量区分度很低。而 BM25 对罕见词的 IDF 值很高（<code>log(1 + (N - df + 0.5)/(df + 0.5))</code>，df 越小 IDF 越大），天然给罕见词高权重。</p>
 <div class="co ok"><b>为什么企业知识库场景词法更重要：</b>企业文档里大量是<b>专有名词、编号、产品名、系统名、接口名</b>。这些恰恰是向量的弱项、词法的强项。本项目目标是「面向企业知识库的专业问答助手」（system prompt 原话），语料特性决定了词法通道应该被保护。<br><br>
 所以 1.5 : 1.0 <b>不是拍脑袋，而是语料特性驱动的业务选择</b>。面试时应这样表述——强调它是可配置项且可通过评估集验证，而不是断言它是普适最优。</div>
 <h4>什么时候这个权重会失效</h4>
@@ -2812,22 +2812,22 @@ CREATE VIRTUAL TABLE chunks_fts USING fts5(content, tokenize='trigram');</code><
 <p>这是<b>明确的、有意识的取舍</b>，文档里也如实标注了边界。答面试题时应把它定位为「示例实现 + 生产替换点」，而不是「我们用了 BM25 索引」。</p>
 <p><b>代码定位：</b><code>rag/app.py:135-149</code>（装配）、<code>rag/retrieval/lexical.py:282-302</code>（数据结构）、<code>docs/multi-recall.md</code>「建库阶段」约束表</p>
 `,
-fu:["<b>追问：</b>如果把词法索引换成 ES，RRF 融合还能用吗？ES 自带的 RRF 和本项目的 reciprocal_rank_fusion 有什么区别？\n<div class='fu-a'><b>解题思路</b><p>RRF 只依赖「各通道输出有序排名」，与后端无关——能继续用。区别在融合位置（ES 内 vs 应用层）与可融合通道的数量/自定义性。</p><b>参考答案</b><pre><code>能否继续用：<b>能</b>。RRF 输入是「各通道的有序文档列表」，\n  词法路换成 ES 后仍输出有序结果 → 融合层不变\nES 自带 RRF vs 本项目融合的区别：\n  1. 融合位置：\n     • ES 的 rrf retriever 在<b>引擎内</b>融合（向量+词法同库）\n     • 本项目在<b>应用层</b>融合（可混多引擎、多通道）\n  2. 可融合通道：\n     • ES 主要融<b>同库内</b>检索器（向量+全文）\n     • 本项目可融 <b>任意 Retriever</b>（图谱/规则/改写/ES）\n  3. 自定义性：\n     • ES 的 rrf 参数固定（rank_constant）\n     • 本项目可加 raw_score_weight、source_diversity、\n       <b>去重</b>（ES RRF 不处理跨通道去重/多样性）\n  4. 分数：ES 返回 rrf rank score，本项目的 0.05 tie-break\n     + best_raw_score 诊断是 ES 没有的\n结论：换 ES 后<b>应用层融合仍必要</b>（ES 只负责词法路）</code></pre></div>", "<b>追问：</b>从 SQLite chunks 表重建词法索引，chunk 的 content 能完全还原吗？heading_path 前缀会重复注入吗？\n<div class='fu-a'><b>解题思路</b><p>SQLite 存的 content 是 chunker 注入 heading_path 后的 body（前缀已并入）。重建词法索引用这个 content，前缀已在其中——不会「再注入一次」，但要注意词法索引与向量库用的是同一份注入后文本。</p><b>参考答案</b><pre class=\"mm-src\"><code>flowchart TD\n  S1[\"content 还原：SQLite content = <b>注入 heading_path 后的 body</b>（chunker 生成时已把 [标题路径] 前缀拼进去）<br/>→ 从 chunks 表读 content = <b>完整可还原</b>（含前缀）<br/>→ 重建词法索引时<b>不会再注入一次</b>（前缀已在 content）\"] --> R1[\"风险：若词法索引<b>自己又拼 heading_path</b>（从 metadata 取）<br/>→ 前缀出现两次 → <b>n-gram 膨胀 + 词项重复计分</b>\"]\n  R1 --> F1[\"正确做法 1：词法索引<b>只</b>用 content（已含前缀），不再从 metadata 拼 heading\"]\n  R1 --> F2[\"正确做法 2：统一约定 content 存<b>纯正文</b>，前缀由消费方注入<br/>→ 词法/向量<b>必须同口径</b>（否则两路分词不一致，<b>匹配为 0</b>，见 30 题）\"]\n  F1 --> J1[\"判据：<b>向量路与词法路分词的输入必须逐字一致</b>，重建时先验证 content 与原始 chunk 一致（sha1 比对）\"]\n</code></pre></div>"]},
+fu:["<b>追问：</b>如果把词法索引换成 ES，RRF 融合还能用吗？ES 自带的 RRF 和本项目的 reciprocal_rank_fusion 有什么区别？\n<div class='fu-a'><b>解题思路</b><p>RRF 只依赖「各通道输出有序排名」，与后端无关——能继续用。区别在融合位置（ES 内 vs 应用层）与可融合通道的数量/自定义性。</p><b>参考答案</b><pre><code>能否继续用：<b>能</b>。RRF 输入是「各通道的有序文档列表」，\n  词法路换成 ES 后仍输出有序结果 → 融合层不变\nES 自带 RRF vs 本项目融合的区别：\n  1. 融合位置：\n     • ES 的 RRF retriever 在<b>引擎内</b>融合（向量+词法同库）\n     • 本项目在<b>应用层</b>融合（可混多引擎、多通道）\n  2. 可融合通道：\n     • ES 主要融<b>同库内</b>检索器（向量+全文）\n     • 本项目可融 <b>任意 Retriever</b>（图谱/规则/改写/ES）\n  3. 自定义性：\n     • ES 的 RRF 参数固定（rank_constant）\n     • 本项目可加 raw_score_weight、source_diversity、\n       <b>去重</b>（ES RRF 不处理跨通道去重/多样性）\n  4. 分数：ES 返回 RRF rank score，本项目的 0.05 tie-break\n     + best_raw_score 诊断是 ES 没有的\n结论：换 ES 后<b>应用层融合仍必要</b>（ES 只负责词法路）</code></pre></div>", "<b>追问：</b>从 SQLite chunks 表重建词法索引，chunk 的 content 能完全还原吗？heading_path 前缀会重复注入吗？\n<div class='fu-a'><b>解题思路</b><p>SQLite 存的 content 是 chunker 注入 heading_path 后的 body（前缀已并入）。重建词法索引用这个 content，前缀已在其中——不会「再注入一次」，但要注意词法索引与向量库用的是同一份注入后文本。</p><b>参考答案</b><pre class=\"mm-src\"><code>flowchart TD\n  S1[\"content 还原：SQLite content = <b>注入 heading_path 后的 body</b>（chunker 生成时已把 [标题路径] 前缀拼进去）<br/>→ 从 chunks 表读 content = <b>完整可还原</b>（含前缀）<br/>→ 重建词法索引时<b>不会再注入一次</b>（前缀已在 content）\"] --> R1[\"风险：若词法索引<b>自己又拼 heading_path</b>（从 metadata 取）<br/>→ 前缀出现两次 → <b>n-gram 膨胀 + 词项重复计分</b>\"]\n  R1 --> F1[\"正确做法 1：词法索引<b>只</b>用 content（已含前缀），不再从 metadata 拼 heading\"]\n  R1 --> F2[\"正确做法 2：统一约定 content 存<b>纯正文</b>，前缀由消费方注入<br/>→ 词法/向量<b>必须同口径</b>（否则两路分词不一致，<b>匹配为 0</b>，见 30 题）\"]\n  F1 --> J1[\"判据：<b>向量路与词法路分词的输入必须逐字一致</b>，重建时先验证 content 与原始 chunk 一致（sha1 比对）\"]\n</code></pre></div>"]},
 
 {
-id:34,tier:"P0",core:"bi-encoder 文档侧可预计算、查询时只有一次向量级交互；Cross-Encoder 全程 token 级交互但文档侧不可复用。关键在于：Cross-Encoder 再精确也只能重排喂给它的候选，召回覆盖仍必须靠 BM25 兜底。",cat:"rerank",lv:2,tags:["bi-encoder","Cross-Encoder","联合编码"],
-q:"bi-encoder 和 Cross-Encoder 的本质区别是什么？为什么召回用前者、精排用后者？",
+id:34,tier:"P0",core:"Bi-Encoder 文档侧可预计算、查询时只有一次向量级交互；Cross-Encoder 全程 token 级交互但文档侧不可复用。关键在于：Cross-Encoder 再精确也只能重排喂给它的候选，召回覆盖仍必须靠 BM25 兜底。",cat:"rerank",lv:2,tags:["Bi-Encoder","Cross-Encoder","联合编码"],
+q:"Bi-Encoder 和 Cross-Encoder 的本质区别是什么？为什么召回用前者、精排用后者？",
 think:["是否理解核心差异是 query 与 document 是否在同一模型前向中交互","能否说清由此派生的三个差异：预计算能力、延迟模式、精度","是否理解这决定了它们各自的适用位置"],
 ans:`
 <h4>核心差异：编码方式</h4>
-<table><tr><th></th><th>bi-encoder（本项目的向量通道）</th><th>Cross-Encoder（本项目的 CE 重排）</th></tr>
+<table><tr><th></th><th>Bi-Encoder（本项目的向量通道）</th><th>Cross-Encoder（本项目的 CE 重排）</th></tr>
 <tr><td>编码方式</td><td>query 和 document <b>分别</b>编码成单个向量</td><td>query 和 document <b>拼接</b>后联合编码</td></tr>
 <tr><td>交互粒度</td><td>只有最终向量之间的一次点积</td><td><b>每一层 attention 的 token 级交互</b></td></tr>
 <tr><td>文档侧</td><td><b>可预计算</b>，一次编码永久复用</td><td><b>不可预计算</b>，每个 query 都要重算</td></tr>
 <tr><td>计算量</td><td>N 个文档向量 + 1 次 query 编码 + N 次点积</td><td>N 次联合前向</td></tr>
 <tr><td>缓存友好</td><td>极高（embedding 可缓存数月）</td><td>无</td></tr>
 <tr><td>精度</td><td>较低（信息在编码时被压缩成一个向量）</td><td><b>高</b>（细粒度匹配）</td></tr></table>
-<pre><code># bi-encoder：query 与 doc 在编码时互不知情
+<pre><code># Bi-Encoder：query 与 doc 在编码时互不知情
 q_vec = encode("报销时限")                            # ← 单独编码
 d_vec = encode("员工应在收到发票后 5 个工作日内提交")  # ← 单独编码
 score = cosine(q_vec, d_vec)                         # ← 唯一一次交互，信息已丢失
@@ -2837,8 +2837,8 @@ score = cosine(q_vec, d_vec)                         # ← 唯一一次交互，
    ↓ 12 层 Transformer，每层 self-attention + cross-attention
    ↓ 最后取 [CLS] 向量过一个分类头
 score = sigmoid(Linear(CLS_hidden))</code></pre>
-<h4>bi-encoder 丢失了什么</h4>
-<table><tr><th>信号</th><th>bi-encoder</th><th>Cross-Encoder</th></tr>
+<h4>Bi-Encoder 丢失了什么</h4>
+<table><tr><th>信号</th><th>Bi-Encoder</th><th>Cross-Encoder</th></tr>
 <tr><td><b>词序</b></td><td>「A 报销 B」≈「B 报销 A」</td><td>能区分</td></tr>
 <tr><td><b>否定</b></td><td>「不需要审批」和「需要审批」向量可能接近</td><td>能区分</td></tr>
 <tr><td><b>条件从句</b></td><td>「超过 5000 元需总经理审批」，查询「5000 元以下呢」——向量会认为高度相关（主题相同）</td><td>能识别条件不匹配</td></tr>
@@ -2847,22 +2847,22 @@ score = sigmoid(Linear(CLS_hidden))</code></pre>
 <tr><td><b>部分匹配陷阱</b></td><td>查询「哪些费用不能报销」可能匹配到大量「可以报销」的段落</td><td>能识别「不能」的否定信号</td></tr></table>
 <div class="co"><b>一个具体的 RAG 失败案例：</b>query 是「差旅费超过 5000 元需要谁审批？」，chunk A 是「差旅费超过 5000 元须由 <b>分管副总</b>审批」，chunk B 是「差旅费<b>不需要</b>总监审批的情形包括……」。
 <br><br>
-• <b>bi-encoder</b>：两个 chunk 主题完全相同（差旅费、5000、审批），向量相似度都很高，无法区分。<br>
+• <b>Bi-Encoder</b>：两个 chunk 主题完全相同（差旅费、5000、审批），向量相似度都很高，无法区分。<br>
 • <b>Cross-Encoder</b>：能识别 query 的「需要谁」与 A 的「分管副总」的对应关系，以及 B 的「不需要」与 query 的「需要」的矛盾，<b>把 A 排在 B 前面</b>。
 <br><br>
 <b>这类「主题相同但答案不同」的区分，正是 Cross-Encoder 精排的核心价值。</b></div>
 <h4>为什么必须分工</h4>
-<table><tr><th>用 bi-encoder 做精排</th><th>用 Cross-Encoder 做召回</th></tr>
+<table><tr><th>用 Bi-Encoder 做精排</th><th>用 Cross-Encoder 做召回</th></tr>
 <tr><td>10 万 chunk 全部打分 = 10 万次点积（可并行、可缓存）</td><td>10 万次联合前向</td></tr>
 <tr><td>延迟 ~ms（索引常驻）</td><td>延迟 ~10~30 分钟</td></tr>
 <tr><td>精度不足：正确证据排在 50 名</td><td>精度够但完全无法在线服务</td></tr></table>
-<p>所以必须<b>分工</b>：bi-encoder 负责「快速从 10 万里选出 100 个可能相关的」，Cross-Encoder 负责「在 100 个里精准排出前 20」。</p>
+<p>所以必须<b>分工</b>：Bi-Encoder 负责「快速从 10 万里选出 100 个可能相关的」，Cross-Encoder 负责「在 100 个里精准排出前 20」。</p>
 <h4>ColBERT：第三条路（late interaction）</h4>
-<pre><code># bi-encoder:   1 个文档向量，查询时 1 次交互
+<pre><code># Bi-Encoder:   1 个文档向量，查询时 1 次交互
 # Cross-Encoder: 每对 1 次完整联合前向
 # ColBERT: 每个文档保留 M 个 token 向量
 score(q, d) = Σ_i max_j cosine(q_i, d_j)      # M 次交互，文档侧 token 向量可预计算</code></pre>
-<table><tr><th></th><th>bi-encoder</th><th>ColBERT</th><th>Cross-Encoder</th></tr>
+<table><tr><th></th><th>Bi-Encoder</th><th>ColBERT</th><th>Cross-Encoder</th></tr>
 <tr><td>文档表示</td><td>1 个向量</td><td>M 个 token 向量</td><td>无（运行时计算）</td></tr>
 <tr><td>交互</td><td>1 次</td><td><b>M 次（MaxSim）</b></td><td>全层 attention</td></tr>
 <tr><td>延迟</td><td>最低</td><td><b>中等</b></td><td>最高</td></tr>
@@ -2877,7 +2877,7 @@ score(q, d) = Σ_i max_j cosine(q_i, d_j)      # M 次交互，文档侧 token �
   S1 -- "RRF 融合（100 候选）" --> S2
   S2 --> S3
 </code></pre>
-<div class="co ok"><b>为什么还必须有 BM25 而不是直接 bi-encoder → Cross-Encoder？</b><br><br>
+<div class="co ok"><b>为什么还必须有 BM25 而不是直接 Bi-Encoder → Cross-Encoder？</b><br><br>
 Cross-Encoder 再精确，也只能对<b>喂给它的候选</b>重新排序。如果正确证据根本没进候选池（比如精确编号查询被向量通道漏掉），Cross-Encoder 无能为力。<b>BM25 保证候选池的覆盖面</b>，Cross-Encoder 保证排序精度。<b>两者解决不同问题，缺一不可。</b></div>
 <p><b>代码定位：</b><code>rag/retrieval/retriever.py</code>（向量召回）、<code>rag/retrieval/cross_encoder.py</code>、<code>rag/retrieval/colbert.py</code>、<code>docs/reranking-strategies.md</code></p>
 `,
@@ -3274,7 +3274,7 @@ def normalize_reranker_backend(value: str | None) -&gt; str:
 <h4>两个别名的巧妙之处</h4>
 <pre><code>"bi_encoder" → "none"       # ← 语义等价
 "no_rerank"   → "none"</code></pre>
-<p><b>「bi_encoder 等价于不做二阶段重排」</b>是准确的：使用 bi_encoder 意味着只用 bi-encoder 排序（即纯召回顺序），没有额外的重排。所以如果有人配置 <code>RAG_RERANKER_BACKEND=bi_encoder</code>（一个直觉上合理的写法），系统正确地理解为「不做重排」而不是报错。</p>
+<p><b>「bi_encoder 等价于不做二阶段重排」</b>是准确的：使用 bi_encoder 意味着只用 Bi-Encoder 排序（即纯召回顺序），没有额外的重排。所以如果有人配置 <code>RAG_RERANKER_BACKEND=bi_encoder</code>（一个直觉上合理的写法），系统正确地理解为「不做重排」而不是报错。</p>
 <div class="co ok"><b>归一化必须在装配期做，不能在使用期做。</b>看 <code>RagApplication.__init__</code>：
 <pre><code>self._reranker_backend = normalize_reranker_backend(self.cfg.reranker_backend)
 self._reranker = build_reranker(self.cfg)</code></pre>
@@ -5687,7 +5687,7 @@ function bind(){
     {t:'RRF · Reciprocal Rank Fusion',d:'多路召回排名融合：只看排名不看分数，量纲天然可比',pts:['k=60：越大排名衰减越平缓','Top-10 相对分差 14.7%，头部仍可比','权重：词法 1.5 / 向量 1.0','低排名翻盘 → 只能调该路权重'],q:21},
     {t:'BM25 · Okapi BM25（Best Match 25）',d:'词法打分函数（TF-IDF 改进版）：TF 饱和 × IDF',pts:['k1 控制词频饱和，越大越奖励高频','IDF：越罕见的词权重越高','强项：精确编号 / 生僻词 / 近似词','与向量路互补，混合检索缺一不可'],q:102},
     {t:'IDF · Inverse Document Frequency',d:'逆文档频率：词越罕见，区分度/权重越高',pts:['打分 = TF × IDF：常见词 IDF 近 0','稀有词/专有名词 IDF 高才有区分度','lexical 1.5 > vector 1.0：押注词法命中更可信','该取舍要用消融实验验证，不是拍脑袋'],q:23},
-    {t:'bi-encoder · 双塔独立编码',d:'query 与文档分别编码，点积即得分',pts:['文档侧可离线预计算 → 适合大规模召回','Cross-Encoder 联合编码 (query,doc)','CE 每对都要前向 → 只配候选少的精排'],q:34},
+    {t:'Bi-Encoder · 双塔独立编码',d:'query 与文档分别编码，点积即得分',pts:['文档侧可离线预计算 → 适合大规模召回','Cross-Encoder 联合编码 (query,doc)','CE 每对都要前向 → 只配候选少的精排'],q:34},
     {t:'ColBERT · token 级 late-interaction 模型',d:'MaxSim 逐 token 取 max 再求和的打分方式',pts:['交互粒度介于无交互(bi)与全交互(CE)之间','文档侧可预计算：比 CE 快、精度接近','代价：token 级向量存储（万文档约百 MB）'],q:36},
     {t:'source_diversity · 来源多样性',d:'候选池去重 source 数 ÷ 候选总数（0~1）',pts:['≈0：Top-K 高度集中，上下文在复读','与融合层 penalty 构成写/读闭环','低了 → 提高 penalty 再回归 Hit@K'],q:107},
     {t:'hard_max · 分块硬上限',d:'chunk 大小硬上限：保证装进模型上下文',pts:['超限被 embedding 静默截断（无报错）','被截掉的恰是 chunk 末尾证据','经验值：模型上限的 85~90%（512→448）','给 heading_path + source 前缀留余量'],q:104},
