@@ -48,7 +48,19 @@ a{color:var(--accent)}
 .hero-tag{display:inline-flex;gap:7px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#9fc0ff;border:1px solid rgba(159,192,255,.36);padding:4px 11px;border-radius:99px;background:rgba(159,192,255,.09);margin-bottom:14px;font-weight:600}
 .hero h1{margin:0 0 10px;font-size:clamp(24px,3.6vw,36px);line-height:1.2;letter-spacing:-.5px}
 .hero p{margin:0;max-width:900px;color:#c2cee0;font-size:14.5px}
-.hero .formula-line{margin-top:14px;font-family:var(--mono);font-size:12.5px;color:#8ba3c7;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);padding:8px 13px;border-radius:var(--rs);display:inline-block}
+.hero .formula-card{margin-top:18px;max-width:820px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);border-radius:var(--r);padding:14px 18px}
+.fm-kick{font-family:var(--mono);font-size:11px;color:#8ba3c7;margin-bottom:8px;letter-spacing:.04em}
+.fm-math{font-family:Georgia,"Times New Roman","Songti SC",serif;font-size:19px;color:#eaf1ff;line-height:1.6;letter-spacing:.02em}
+.fm-math .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:13.5px;line-height:1.25;margin:0 3px}
+.fm-math .frac .num{padding:0 5px}
+.fm-math .frac .den{border-top:1.5px solid #9fc0ff;padding:0 5px}
+.fm-math sub{font-size:.62em}
+.fm-math .op{margin:0 4px}
+.fm-math .sym{font-style:italic}
+.fm-vars{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:12px}
+.fm-vars .fv{font-size:11.5px;color:#c2cee0;white-space:nowrap}
+.fm-vars .fv b{display:inline-block;min-width:74px;color:#eaf1ff;font-family:Georgia,serif;font-style:italic;font-weight:600;margin-right:6px}
+.fm-vars .fv b sub{font-size:.62em}
 .hero .mock-note{margin-top:12px;font-size:12px;color:#8ba3c7}
 
 /* ===== toolbar ===== */
@@ -105,7 +117,12 @@ a{color:var(--accent)}
 .slider .sl-val{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600}
 .slider input[type=range]{width:100%;height:22px;margin:0;cursor:pointer;accent-color:var(--accent)}
 .slider .sl-desc{font-size:11px;color:var(--text3);margin-top:1px;line-height:1.5}
-.formula-box{font-family:var(--mono);font-size:11px;color:var(--text2);background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--rs);padding:10px 12px;line-height:1.9;white-space:pre-wrap}
+.formula-box{font-family:var(--mono);font-size:11px;color:var(--text2);background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--rs);padding:10px 12px;line-height:1.9}
+.formula-box .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.92em;line-height:1.2;margin:0 3px}
+.formula-box .frac .den{border-top:1px solid currentColor;padding:0 4px}
+.formula-box .fl-math{font-size:13px;margin-bottom:6px;color:var(--text)}
+.formula-box .fl-live{font-size:10.5px;color:var(--text3)}
+.formula-box .fl-live sub{font-size:.75em}
 
 /* reset button */
 .btn{border:1px solid var(--border2);background:var(--panel2);color:var(--text2);padding:8px 14px;border-radius:9px;font-size:12.5px;cursor:pointer;font-family:inherit;transition:.15s}
@@ -324,7 +341,29 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
       多样性惩罚，右侧的通道命中、融合排序、重排结果与 MRR / Hit / NDCG 指标会<b>实时重算</b>。
       融合公式与默认参数对齐 <code>rag/retrieval/fusion.py</code>，但所有分数与排名均为手工构造，仅用于教学。
     </p>
-    <div class="formula-line">fused(d) = Σ<sub>通道</sub> w<sub>c</sub> / (rrf_k + rank<sub>c</sub>)  ＋  Σ<sub>通道</sub> w<sub>c</sub> · raw_score_weight · (raw<sub>c</sub>/max<sub>c</sub>)</div>
+    <div class="formula-card">
+      <div class="fm-kick">RRF 融合公式 · 与 <code>rag/retrieval/fusion.py</code> 一致</div>
+      <div class="fm-math">
+        <span class="sym">f<sub>fused</sub>(d)</span><span class="op">=</span>
+        <span class="op">Σ<sub>c∈C</sub></span>
+        <span class="sym">w<sub>c</sub></span><span class="op">·</span>(
+        <span class="frac"><span class="num">1</span><span class="den"><span class="sym">k</span> + <span class="sym">r<sub>c</sub>(d)</span></span></span>
+        <span class="op">+</span>
+        <span class="sym">β</span>·
+        <span class="frac"><span class="num"><span class="sym">s<sub>c</sub>(d)</span></span><span class="den"><span class="sym">max<sub>c</sub></span></span></span>
+        )
+      </div>
+      <div class="fm-vars">
+        <span class="fv"><b>d</b>候选 chunk</span>
+        <span class="fv"><b>c ∈ C</b>召回通道 / 启用的通道集合</span>
+        <span class="fv"><b>r<sub>c</sub>(d)</b>d 在通道 c 内的排名（1 = 最前）</span>
+        <span class="fv"><b>w<sub>c</sub></b>通道权重（vector 1.0 · lexical 1.5 · rewrite 1.2）</span>
+        <span class="fv"><b>k</b>rrf_k 平滑常数（默认 60）</span>
+        <span class="fv"><b>s<sub>c</sub>(d)</b>d 在通道 c 的原始分</span>
+        <span class="fv"><b>max<sub>c</sub></b>通道 c 内最大原始分</span>
+        <span class="fv"><b>β</b>raw_score_weight（默认 0.05）</span>
+      </div>
+    </div>
     <div class="mock-note">⚠ 本页为交互演示，不代表生产数据；分数、排名、指标均为 mock，公式与默认值与真实系统一致。</div>
   </div>
 </header>
@@ -337,7 +376,7 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <div class="seg" id="rerank-seg">
       <button data-r="none">none</button>
       <button data-r="cross">cross-encoder</button>
-      <button data-r="colbert">colbert</button>
+      <button data-r="colbert">ColBERT</button>
     </div>
     <span class="tb-spacer"></span>
     <button class="ibtn" id="guide-btn" title="底部演练台：5 类场景按步骤模拟（全链路 / 定位 / 纠正 / 答案修复）">🧭 阶段演练</button>
@@ -358,7 +397,8 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
       <h3>RRF 融合参数</h3>
       <p class="sub">直接驱动右侧「② RRF 融合」与指标。</p>
       <div id="rrf-ctrl"></div>
-      <div class="formula-box" id="formula-live">fused(d) = Σ w/(k+r) + Σ w·β·(s/max)</div>
+      <div class="formula-box" id="formula-live"></div>
+      <div class="sub" style="margin:8px 0 0">变量含义见顶部公式卡；下方数值随滑杆实时更新。</div>
     </div>
 
     <div class="card card-pad">
@@ -397,8 +437,8 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 
     <!-- ③ 重排与 prompt -->
     <section class="sec" id="sec-rk">
-      <div class="sec-head"><span class="sec-num">③</span><h2>重排与 Prompt 上下文</h2></div>
-      <p class="sec-desc">融合候选交给重排器再精排，只取前 <code>top_k</code> 条进 prompt。cross-encoder / colbert 会按 query-document 交互重新打分（mock：偏向真实相关性）；none 则保持 RRF 顺序。</p>
+      <div class="sec-head"><span class="sec-num">③</span><h2>重排与 prompt 上下文</h2></div>
+      <p class="sec-desc">融合候选交给重排器再精排，只取前 <code>top_k</code> 条进 prompt。cross-encoder / ColBERT 会按 query-document 交互重新打分（mock：偏向真实相关性）；none 则保持 RRF 顺序。</p>
       <div class="two-col">
         <div>
           <div class="rk-list" id="rk-list"></div>
@@ -421,7 +461,7 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
           <li><b>candidate_k</b> —— 正确证据在 Top-N 之外才扩大召回候选。</li>
           <li><b>lexical_weight / vector_weight</b> —— 能召回但融合后靠后，再调通道权重。</li>
           <li><b>rrf_k</b> —— 头部波动大就调大，头部强命中不够突出就调小。</li>
-          <li><b>reranker backend</b> —— 融合候选含正确证据但最终排序错，优先切 cross-encoder / colbert。</li>
+          <li><b>reranker backend</b> —— 融合候选含正确证据但最终排序错，优先切 cross-encoder / ColBERT。</li>
           <li><b>prompt top_k</b> —— 重排 Top-N 已足够准、但答案仍缺上下文时，再调进入 prompt 的数量。</li>
         </ol>
       </div>
@@ -436,7 +476,7 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
         <div class="ms"><span class="n">2</span><div><b>读 ① 各路召回</b> —— 每路列 Top-6：名次、原始分（只在本路内可比）、chunk 标题与内容摘录。金色 ★ 是本 query 的主证据；某一路没命中主证据，就是「单通道偏差」的直观例子。</div></div>
         <div class="ms"><span class="n">3</span><div><b>读 ② RRF 融合</b> —— 堆叠条 = 各通道对融合分的贡献（深色段 <code>1/(k+rank)</code> 项、浅色段 raw 补偿）；每行下方小字是该 chunk 的内容摘录；「div −x」是 source 多样性惩罚。</div></div>
         <div class="ms"><span class="n">4</span><div><b>拖参数</b> —— 左侧：通道开关 + 权重、<code>rrf_k</code>、<code>raw_score_weight</code>、多样性惩罚、<code>candidate_k</code>、<code>prompt_top_k</code>。每个参数卡（④）都写了「越大越……」的单调方向。</div></div>
-        <div class="ms"><span class="n">5</span><div><b>切重排</b> —— 顶部重排控制：<code>none</code> 保持 RRF 顺序；<code>cross-encoder</code> / <code>colbert</code> 按 query-document 交互重打分（mock：偏向真实相关性，colbert 带轻微抖动）。</div></div>
+        <div class="ms"><span class="n">5</span><div><b>切重排</b> —— 顶部重排控制：<code>none</code> 保持 RRF 顺序；<code>cross-encoder</code> / <code>ColBERT</code> 按 query-document 交互重打分（mock：偏向真实相关性，ColBERT 带轻微抖动）。</div></div>
         <div class="ms"><span class="n">6</span><div><b>读 ③ 与指标</b> —— ③ 展示真正进 prompt 的 Top-K 与 prompt 预览（含内容摘录）；上方 4 张指标卡（主证据名次 / MRR / Hit@K / NDCG@K）与 Top-1 判定徽章随操作即时刷新。</div></div>
       </div>
       <div class="order">
@@ -530,7 +570,7 @@ const CHANNELS = [
 const QUERIES = [
   {
     id:"q1", text:"出差回来怎么报销？", tag:"口语化 · 语义",
-    hint:"语义类 query：向量与改写擅长，BM25 弱（关键词重叠少）。试试：① 打开「改写召回」——主证据 c03 进 Top-3（NDCG 0.89→0.94）；② 重排切 cross-encoder（NDCG→1.00）；③ rrf_k 从 60 拖到 10——Top-1 翻到 c12（头部偏置）；④ 向量权重拉到 0——排序崩（NDCG 0.64）。",
+    hint:"语义类 query：向量与改写擅长，BM25 弱（关键词重叠少）。试试：① 打开「改写召回」——主证据 c03 进 Top-3（NDCG@8 0.89→0.94）；② 重排切 cross-encoder（NDCG@8→1.00）；③ rrf_k 从 60 拖到 10——Top-1 翻到 c12（头部偏置）；④ 向量权重拉到 0——排序崩（NDCG@8 0.64）。",
     rel:{ c01:4, c03:4, c08:3, c12:2, c02:1, c09:1 },
     channels:{
       vector:[["c01",.92],["c08",.86],["c03",.80],["c12",.73],["c02",.58],["c09",.55],["c11",.40],["c10",.33],["c05",.25],["c06",.18],["c07",.12],["c04",.08]],
@@ -550,7 +590,7 @@ const QUERIES = [
   },
   {
     id:"q3", text:"RRF 融合里的 rrf_k 越大意味着什么？", tag:"术语 · 技术",
-    hint:"术语类 query：两路都命中「RRF / 融合」。试试：① rrf_k 拖到 10——#2/#3（c05/c06）互换，越小的 k 越「头部即头部」；② 词法权重拉到 0——Top-1 翻到 c06（NDCG 0.54）；③ 打开第 3 路 rewrite——主证据 c07 稳定 Top-1（三路互证）。",
+    hint:"术语类 query：两路都命中「RRF / 融合」。试试：① rrf_k 拖到 10——#2/#3（c05/c06）互换，越小的 k 越「头部即头部」；② 词法权重拉到 0——Top-1 翻到 c06（NDCG@8 0.54）；③ 打开第 3 路 rewrite——主证据 c07 稳定 Top-1（三路互证）。",
     rel:{ c07:4, c06:1 },
     channels:{
       vector:[["c06",.70],["c05",.62],["c07",.58],["c10",.20],["c04",.10],["c01",.08],["c02",.06],["c08",.05],["c09",.04],["c11",.03],["c03",.02],["c12",.02]],
@@ -661,7 +701,7 @@ function fuse(){
   return { ordered, maxFused: base.length? base[0].fused : 0 };
 }
 
-/* 重排（mock：cross-encoder 强偏真实相关性，colbert 略噪声） */
+/* 重排（mock：cross-encoder 强偏真实相关性，ColBERT 略噪声） */
 function rerank(ordered){
   if(state.rerank==="none") return ordered.map(d=>({...d, rrf_score:d.fused, final_score:d.fused}));
   const q = activeQuery();
@@ -876,9 +916,9 @@ function renderMetrics(m){
   const hitTxt=m.hitK? "命中 ✓" : "未命中 ✗";
   $("#metrics").innerHTML = `
     <div class="metric"><div class="mk">主证据名次 (Top${m.K})</div><div class="mv ${pk===0?"good":(pk>0&&pk<m.K?"mid":"bad")}">${pkTxt}</div><div class="mm">最高 rel 文档名次</div></div>
-    <div class="metric"><div class="mk">MRR @${m.K}</div><div class="mv ${cls(m.mrr,.9,.4)}">${fmt(m.mrr,3)}</div><div class="mm">1 / 主证据名次</div></div>
-    <div class="metric"><div class="mk">Hit @${m.K}</div><div class="mv ${m.hitK?"good":"bad"}">${hitTxt}</div><div class="mm">Top${m.K} 是否含相关</div></div>
-    <div class="metric"><div class="mk">NDCG @${m.K}</div><div class="mv ${cls(m.ndcg,.85,.5)}">${fmt(m.ndcg,3)}</div><div class="mm">归一化折损累计增益</div></div>`;
+    <div class="metric"><div class="mk">MRR@${m.K}</div><div class="mv ${cls(m.mrr,.9,.4)}">${fmt(m.mrr,3)}</div><div class="mm">1 / 主证据名次</div></div>
+    <div class="metric"><div class="mk">Hit@${m.K}</div><div class="mv ${m.hitK?"good":"bad"}">${hitTxt}</div><div class="mm">Top${m.K} 是否含相关</div></div>
+    <div class="metric"><div class="mk">NDCG@${m.K}</div><div class="mv ${cls(m.ndcg,.85,.5)}">${fmt(m.ndcg,3)}</div><div class="mm">归一化折损累计增益</div></div>`;
 }
 
 function renderRerank(all){
@@ -911,7 +951,7 @@ function renderRerank(all){
     `<span class="li"><span class="sw" style="background:var(--gold)"></span>主证据</span>
      <span class="li"><span class="sw" style="background:var(--green)"></span>相关</span>
      <span class="li"><span class="sw" style="background:var(--border2)"></span>不相关</span>
-     <span class="li" style="margin-left:auto">重排 backend：<b style="color:var(--text);font-family:var(--mono)">${backend}</b></span>`;
+     <span class="li" style="margin-left:auto">重排 backend：<b style="color:var(--text);font-family:var(--mono)">${backend==="colbert"?"ColBERT":backend}</b></span>`;
   // prompt 预览
   const p=$("#prompt");
   const ctxLines=top.map((d,i)=>{
@@ -982,13 +1022,16 @@ function renderAll(){
   renderMetrics(all.m);
   renderRerank(all);
   renderAnswer(all);
-  // 更新公式实时值
+  // 更新公式实时值（与 hero 公式卡同符号）
   const wv=state.vector_weight,wl=state.lexical_weight;
-  $("#formula-live").textContent=
-    `fused(d) = Σ w/(k+r) + Σ w·β·(s/max)\n`+
-    `  k=${state.rrf_k}  β=${fmt(state.raw_score_weight,2)}  div=${fmt(state.source_diversity_penalty,3)}\n`+
-    `  w_vector=${fmt(wv,1)}  w_lexical=${fmt(wl,1)}${state.active.rewrite?"  w_rewrite="+fmt(state.rewrite_weight,1):""}\n`+
-    `  candidate_k=${state.candidate_k}  prompt_top_k=${state.prompt_top_k}  rerank=${state.rerank}`;
+  const rerankLabel=state.rerank==="colbert"?"ColBERT":state.rerank;
+  $("#formula-live").innerHTML=
+    `<div class="fl-math">f<sub>fused</sub>(d) = Σ<sub>c</sub> w<sub>c</sub>·( `+
+    `<span class="frac"><span>1</span><span class="den">k + r<sub>c</sub>(d)</span></span>`+
+    ` + β·<span class="frac"><span>s<sub>c</sub>(d)</span><span class="den">max<sub>c</sub></span></span> )</div>`+
+    `<div class="fl-live">k=${state.rrf_k} · β=${fmt(state.raw_score_weight,2)} · div=${fmt(state.source_diversity_penalty,3)}</div>`+
+    `<div class="fl-live">w<sub>vec</sub>=${fmt(wv,1)} · w<sub>lex</sub>=${fmt(wl,1)}${state.active.rewrite?" · w<sub>rw</sub>="+fmt(state.rewrite_weight,1):""}</div>`+
+    `<div class="fl-live">candidate_k=${state.candidate_k} · prompt_top_k=${state.prompt_top_k} · rerank=${rerankLabel}</div>`;
 }
 
 /* ================= ⓪ 全链路静态面板 ================= */
@@ -1064,11 +1107,11 @@ const SCENARIOS=[
     { t:"各路命中", focus:"sec-ch", state:S("q1"),
       narr:"「出差回来怎么报销？」被 embed 成向量，同时切词进入词法通道。① 每路只按本路相关性排序：向量擅长口语语义，BM25 因关键词重叠少，c12 冲到 #1。" },
     { t:"加第 3 路", focus:"sec-rrf", state:S("q1",{active:{vector:true,lexical:true,rewrite:true}}),
-      narr:"打开「改写召回」（口语 query 被改写成关键词再检索）：主证据 c03 进 Top-3，NDCG 0.89→0.94。" },
+      narr:"打开「改写召回」（口语 query 被改写成关键词再检索）：主证据 c03 进 Top-3，NDCG@8 0.89→0.94。" },
     { t:"RRF 融合", focus:"sec-rrf", state:S("q1",{active:{vector:true,lexical:true,rewrite:true}}),
       narr:"② 每路的排名换算成 1/(k+rank) 再按通道权重加权求和；堆叠条 = 各通道贡献。分数不可跨路相加，排名可以。" },
     { t:"重排", focus:"sec-rk", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
-      narr:"③ cross-encoder 按 query-document 交互重打分：Top-3 变 c01、c03、c08，NDCG→1.00。" },
+      narr:"③ cross-encoder 按 query-document 交互重打分：Top-3 变 c01、c03、c08，NDCG@8→1.00。" },
     { t:"prompt → 生成", focus:"pipe-ans", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
       narr:"Top-K 上下文进 prompt，LLM 生成带引注的答案（mock）。⓪ 第三块的答案面板是状态联动的：你改任何参数，答案立刻跟着变。" },
   ]},
@@ -1080,9 +1123,9 @@ const SCENARIOS=[
     { t:"定位 · 排除 chunk/索引问题", focus:"sec-ch", state:S("q1",{rrf_k:10}),
       narr:"① 两路 Top-6 里 c01 / c03（主证据）都在 → 不是分块/索引问题（调参顺序第 1、2 步过关），问题出在融合参数。" },
     { t:"纠正 · 先调 rrf_k", focus:"sec-rrf", state:S("q1"),
-      narr:"按调参顺序：rrf_k 10→60，头部分差收窄，Top-1 回到 c01（NDCG 0.89）。" },
+      narr:"按调参顺序：rrf_k 10→60，头部分差收窄，Top-1 回到 c01（NDCG@8 0.89）。" },
     { t:"纠正 · 再上重排", focus:"sec-rk", state:S("q1",{rerank:"cross"}),
-      narr:"Top-1 对了但 Top-3 仍有 c12/c10 噪声 → 重排切 cross-encoder：NDCG→1.00。" },
+      narr:"Top-1 对了但 Top-3 仍有 c12/c10 噪声 → 重排切 cross-encoder：NDCG@8→1.00。" },
     { t:"复验", focus:"sec-rk", state:S("q1",{rerank:"cross"}),
       narr:"MRR / Hit / NDCG 回到 1.0，⓪ 答案 3 句全部有引注。真实系统里这一步要在标注集上验证，不能只看一条 query。" },
   ]},
@@ -1090,35 +1133,35 @@ const SCENARIOS=[
     { t:"现象 · 用户投诉答错", focus:"pipe-ans", state:S("q4",{candidate_k:2}),
       narr:"⓪ 答案面板：c09 / c11 有引注，但 c01 不在上下文，「发票原件随单」那句红色缺失（状态条 2/3 · 可选缺失）。用户体验 = 答案不全。" },
     { t:"定位 · 先看上下文别先怪模型", focus:"sec-rk", state:S("q4",{candidate_k:2}),
-      narr:"开发者第一步：看 ③ 上下文——只有 2 条（c09/c11），NDCG 0.86。问题在 LLM 的上游，不用动 prompt 和模型。" },
+      narr:"开发者第一步：看 ③ 上下文——只有 2 条（c09/c11），NDCG@8 0.86。问题在 LLM 的上游，不用动 prompt 和模型。" },
     { t:"定位 · 候选池", focus:"sec-rrf", state:S("q4",{candidate_k:2}),
       narr:"② 只有 2 条候选：candidate_k=2，每路只交 Top-2（q4 两路恰好都是 c09/c11），c01 在召回阶段就被截断。" },
     { t:"定位 · 找 c01 的位置", focus:"sec-ch", state:S("q4",{candidate_k:2}),
       narr:"① c01 在向量通道排 #4（.46）——证据在库里，只是被 candidate_k 挡在池外。" },
     { t:"纠正 · 扩大候选池", focus:"sec-rrf", state:S("q4"),
-      narr:"candidate_k 2→12：c01 回到候选池并进入 Top-3，NDCG→1.00。" },
+      narr:"candidate_k 2→12：c01 回到候选池并进入 Top-3，NDCG@8→1.00。" },
     { t:"复验 · 答案恢复", focus:"pipe-ans", state:S("q4"),
-      narr:"⓪ 答案面板：3/3 全有引注，红色缺失句消失，NDCG→1.00。因果链走通：参数 → 候选池 → 上下文 → 答案。" },
+      narr:"⓪ 答案面板：3/3 全有引注，红色缺失句消失，NDCG@8→1.00。因果链走通：参数 → 候选池 → 上下文 → 答案。" },
   ]},
   { name:"纠正 · 词法盲区", steps:[
     { t:"现象", focus:"sec-rrf", state:S("q2",{lexical_weight:0}),
-      narr:"「PRD-1024 的验收条件」：Top-1 是 c05（rel 0），主证据 c04 掉到 #2，NDCG 0.64。" },
+      narr:"「PRD-1024 的验收条件」：Top-1 是 c05（rel 0），主证据 c04 掉到 #2，NDCG@8 0.64。" },
     { t:"定位 · 哪一路扛锚点", focus:"sec-ch", state:S("q2",{lexical_weight:0}),
       narr:"① 「PRD-1024」只有词法通道能精确命中（.95，#1），向量里 c04 才 .30（#2）。词法权重 = 0 等于把这路关掉。" },
     { t:"纠正 · 恢复通道权重", focus:"sec-rrf", state:S("q2"),
-      narr:"词法权重 0→1.5：Top-1 回到 c04，NDCG→1.00。" },
+      narr:"词法权重 0→1.5：Top-1 回到 c04，NDCG@8→1.00。" },
     { t:"复验", focus:"sec-rk", state:S("q2"),
       narr:"编号 / 短语 / 专有名词类 query 依赖词法通道，RAGX 默认 lexical_weight=1.5 略高就是保护这类。" },
   ]},
   { name:"关键证据缺失", steps:[
     { t:"现象 · 答案不完整（红）", focus:"pipe-ans", state:S("q1",{active:{vector:true,lexical:false,rewrite:false},candidate_k:2}),
-      narr:"⓪ 答案面板：c03（主证据）不在上下文，「差旅补贴标准」那句引用不了，状态条直接变红「答案不完整」。NDCG 0.65。" },
+      narr:"⓪ 答案面板：c03（主证据）不在上下文，「差旅补贴标准」那句引用不了，状态条直接变红「答案不完整」。NDCG@8 0.65。" },
     { t:"定位 · 候选池", focus:"sec-rrf", state:S("q1",{active:{vector:true,lexical:false,rewrite:false},candidate_k:2}),
       narr:"② 候选池只有 2 条（c01/c08）：词法通道被关 + candidate_k=2，双管齐下把 c03 挡在池外。" },
     { t:"定位 · c03 在哪", focus:"sec-ch", state:S("q1",{active:{vector:true,lexical:false,rewrite:false},candidate_k:2}),
       narr:"① c03 在向量通道排 #3（.80）——证据在库里，是 candidate_k 截断 + 少一路通道把它挤掉了。" },
     { t:"纠正 · 扩池 + 开词法", focus:"sec-rrf", state:S("q1"),
-      narr:"candidate_k 2→12、词法通道打开：c03 回到 Top-4，NDCG 0.89，⓪ 答案恢复完整。" },
+      narr:"candidate_k 2→12、词法通道打开：c03 回到 Top-4，NDCG@8 0.89，⓪ 答案恢复完整。" },
     { t:"复验", focus:"pipe-ans", state:S("q1"),
       narr:"⓪ 状态条回到 ✓：3 句全有引注。开发者记住：红色 = 主证据缺失，先查候选池与通道开关，再谈调参。" },
   ]},
