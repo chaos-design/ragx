@@ -203,9 +203,22 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 .tm-item{display:block;padding:7px 10px;border-radius:6px;font-size:12.5px;color:var(--text2);cursor:pointer;line-height:1.55;overflow-wrap:anywhere}
 .tm-item b{display:block;color:var(--text);font-size:13px}
 .tm-item .tm-d{display:block;color:var(--text3);font-size:12px;margin-top:2px;line-height:1.6}
-/* 块级公式（非内联）：独立成块、居中、等宽、浅色底框；
-   长式自动换行（overflow-wrap 兜底超长记号），面板内不出现横向滚动条 */
-.tm-item .tm-fx{display:block;margin:6px 0 5px;padding:7px 10px;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:6px;font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--code-text);text-align:center;white-space:normal;overflow-wrap:anywhere}
+/* 数学排版公式：纯 HTML/CSS（离线不依赖 MathJax/KaTeX）——分式上下叠加、
+   ∑ 带求和下标、变量斜体 / 函数正体；排版内敛（不着色块，仅注释分隔线） */
+.tm-mx{display:block;margin:4px 0 2px;padding:8px 10px;font-size:15px;line-height:1.6;color:var(--text);text-align:center}
+.tm-mx .v{font-family:Georgia,'Times New Roman',serif;font-style:italic}
+.tm-mx .fn{font-family:Georgia,'Times New Roman',serif}
+.tm-mx sub{font-size:10px}
+.tm-mx .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;line-height:1.2}
+.tm-mx .frac .fr-n{padding:0 6px;border-bottom:1px solid var(--text2)}
+.tm-mx .frac .fr-d{padding:0 6px}
+.tm-mx .sum{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 5px;line-height:1}
+.tm-mx .sum .s-g{font-size:22px;line-height:.9}
+.tm-mx .sum .s-l{font-family:Georgia,serif;font-style:italic;font-size:10px;margin-top:1px}
+/* 公式内的符号速注（逐行：符号 + 一句话） */
+.tm-mx .symb{display:block;margin-top:8px;padding-top:7px;border-top:1px dashed var(--border);font-size:10.5px;line-height:1.7;color:var(--text3);text-align:left}
+.tm-mx .symb span{display:block}
+.tm-mx .symb b{font-family:Georgia,serif;font-style:italic;font-weight:600;color:var(--text2);margin-right:6px;display:inline-block;min-width:36px}
 /* 参数含义表：紧凑两列（参数 | 含义），样式呼应文档表格；面板加宽后
    第一列收窄到 30%，释义列更宽 */
 .tm-params{width:100%;border-collapse:collapse;table-layout:fixed;margin:5px 0 1px;font-size:11.5px}
@@ -218,7 +231,7 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 /* hover 只提亮、不改色相：accent-bd 在深色主题下对比度过低（看不清），主行保持墨色、次行提亮一档 */
 .tm-item:hover b{color:var(--text)}
 .tm-item:hover .tm-d{color:var(--text2)}
-.tm-item:hover .tm-fx{border-color:var(--accent-bd)}
+.tm-item:hover .tm-mx .symb{border-top-color:var(--accent-bd)}
 /* 面板展开后（body.pop-open，由 ⌖ 按钮点击切换）：内容区右侧只稍微收窄 100px，
    保持内容区仍然宽大；菜单浮层允许覆盖右下角一小块内容。
    窄屏（≤1080px）不预留，面板按浮层处理 */
@@ -5671,30 +5684,47 @@ function bind(){
     {t:'token · 词表基本单位',d:'LLM 词表的基本单位（BPE 子词）：中文约 1 字 ≈ 1~2 token，英文 1 token ≈ 0.75 词。chunk 预算、embedding 上限、上下文窗口、截断全部按 token 而非字符计：embedding 超限是静默截断，被截掉的恰是末尾证据；本仓库按 1 token ≈ 1 字符粗估中文，估算偏差靠 hard_max 兜底。',q:14},
   ];
   // 公式条目：f 为块级公式，p 为 [参数, 含义] 表（渲染成 参数/含义 小表格，呼应站点文档表格样式）
+  // mx = 数学排版（纯 HTML/CSS：.frac 分式上下叠加、.sum ∑带求和下标、.v 变量斜体/.fn 函数正体）
+  // lg = 公式内符号速注（逐行一句话，排在公式下方）；p = 详细参数表（下方表格）
   const FORMULAS=[
-    {t:'RRF 融合分',f:'fused(d) = Σ_c w_c / (k + rank_c)',p:[
+    {t:'RRF 融合分',
+     mx:'<span class="fn">fused</span>(<span class="v">d</span>) = <span class="sum"><span class="s-g">∑</span><span class="s-l">c</span></span> <span class="frac"><span class="fr-n"><span class="v">w</span><sub><span class="v">c</span></sub></span><span class="fr-d"><span class="v">k</span> + <span class="v">rank</span><sub><span class="v">c</span></sub></span></span>',
+     lg:[['k','融合常数，默认 60：越大排名衰减越平缓'],['w_c','第 c 路召回权重（词法 1.5 / 向量 1.0）'],['rank_c','文档 d 在第 c 路的排名（1 = 第一）'],['d','候选文档（出现在并集候选池中）']],
+     p:[
       ['d','候选文档：出现在各路候选池并集中的任一文档'],
       ['k','融合常数，默认 60（RRF 原论文经验值）：越大排名衰减越平缓；Top-10 相对分差约 14.7%，10 名后逐渐拉平'],
       ['w_c','第 c 路召回权重，默认词法 1.5 / 向量 1.0；单路低排名想翻盘，调该路权重是唯一合法手段'],
       ['rank_c','文档 d 在第 c 路的排名（1 = 第一）；未出现在该路则该路贡献 0'],
     ],q:21},
-    {t:'重排融合分',f:'score = 0.95 × s_model + 0.05 × s_recall',p:[
+    {t:'重排融合分',
+     mx:'<span class="fn">score</span> = 0.95 · <span class="v">s</span><sub><span class="v">model</span></sub> + 0.05 · <span class="v">s</span><sub><span class="v">recall</span></sub>',
+     lg:[['s_model','重排器模型分（0~1）'],['s_recall','召回侧分数，归一化到同量纲'],['0.95/0.05','召回序保留少量兜底权重']],
+     p:[
       ['s_model','Cross-Encoder / ColBERT 重排器打分（0~1，经归一化/ sigmoid 压缩）'],
       ['s_recall','召回侧分数归一化到同量纲（RRF 分或 0~1 召回分）；防止重排器单方面压过召回层'],
       ['0.95 / 0.05','召回序保留少量话语权：重排器失准/超域时召回序兜底；若 0.05 归零，重排器误差会直接全暴露给生成层'],
     ],q:35},
-    {t:'MRR',f:'MRR = (1/n) × Σ_i 1 / rank_i',p:[
+    {t:'MRR',
+     mx:'MRR = <span class="frac"><span class="fr-n">1</span><span class="fr-d"><span class="v">n</span></span></span> · <span class="sum"><span class="s-g">∑</span><span class="s-l">i</span></span> <span class="frac"><span class="fr-n">1</span><span class="fr-d"><span class="v">rank</span><sub><span class="v">i</span></sub></span></span>',
+     lg:[['n','评测 query 总数'],['rank_i','第 i 个 query 首个正确答案排名（未命中记 0）']],
+     p:[
       ['n','评测标注集中的 query 总数'],
       ['rank_i','第 i 个 query 首个正确答案的排名；未命中记 0（对求和无贡献）'],
       ['解读','MRR=1.0 表示正确答案全部排第一；0.5 ≈「平均排第 2」。对头部位置敏感，用于诊断「召回到了但排序没排上去」'],
     ],q:44},
-    {t:'MaxSim（ColBERT）',f:'MaxSim(q,d) = Σ_t max cos(q_t, d_≤t)',p:[
+    {t:'MaxSim（ColBERT）',
+     mx:'<span class="fn">MaxSim</span>(<span class="v">q</span>, <span class="v">d</span>) = <span class="sum"><span class="s-g">∑</span><span class="s-l">t</span></span> max <span class="fn">cos</span>(<span class="v">q</span><sub><span class="v">t</span></sub>, <span class="v">d</span><sub>≤<span class="v">t</span></sub>)',
+     lg:[['q_t','第 t 个 query token 向量'],['d_≤t','文档 token 前缀累积向量（max 遍历全部文档 token）'],['cos','余弦相似度（L2 归一化后等价点积）']],
+     p:[
       ['q_t','query 第 t 个 token 的编码向量'],
       ['d_≤t','文档侧到第 t 位的累积 token 向量（max 遍历全部文档 token，即 late interaction）'],
       ['cos','余弦相似度；向量 L2 归一化后等价于点积，可省一次除法'],
       ['语义','每个 query token 独立找「最匹配的文档 token」再求和 → 捕捉局部关键证据匹配，对词序/措辞不敏感'],
     ],q:36},
-    {t:'source_diversity',f:'src_div = n_unique / n_candidates',p:[
+    {t:'source_diversity',
+     mx:'<span class="fn">src</span><sub>div</sub> = <span class="frac"><span class="fr-n"><span class="v">n</span><sub><span class="v">unique</span></sub></span><span class="fr-d"><span class="v">n</span><sub><span class="v">candidates</span></sub></span></span>',
+     lg:[['n_unique','候选池去重 source（文件）数'],['n_candidates','候选总数'],['取值','0~1；≈0 上下文高度集中']],
+     p:[
       ['n_unique','候选池中 distinct source（文件）数'],
       ['n_candidates','候选总数'],
       ['取值','0~1；=1 表示每个候选来自不同文件（也警惕候选池过小）；≈0 说明上下文高度集中，融合层降权 penalty 可能失效，应提高 penalty 并回归 Hit@K'],
@@ -5705,7 +5735,7 @@ function bind(){
     `<div class="tm-group">专业名词<span class="n">${TERMS.length}</span></div>`+
     TERMS.map(x=>`<div class="tm-item" data-q="${x.q}"><b>${x.t}</b><span class="tm-d">${x.d}</span></div>`).join('')+
     `<div class="tm-group">计算公式<span class="n">${FORMULAS.length}</span></div>`+
-    FORMULAS.map(x=>`<div class="tm-item" data-q="${x.q}"><b>${x.t}</b><span class="tm-fx">${x.f}</span><table class="tm-params"><tr><th>参数</th><th>含义</th></tr>${x.p.map(y=>`<tr><td><code>${y[0]}</code></td><td>${y[1]}</td></tr>`).join('')}</table></div>`).join('');
+    FORMULAS.map(x=>`<div class="tm-item" data-q="${x.q}"><b>${x.t}</b><span class="tm-mx">${x.mx}<span class="symb">${x.lg.map(g=>`<span><b>${g[0]}</b>${g[1]}</span>`).join('')}</span></span><table class="tm-params"><tr><th>参数</th><th>含义</th></tr>${x.p.map(y=>`<tr><td><code>${y[0]}</code></td><td>${y[1]}</td></tr>`).join('')}</table></div>`).join('');
   const tToggle=()=>{
     const open=!tpop.classList.contains('open');
     // 右侧功能区互斥展开：打开 § 时收起 ⌖（最多同时展示一个面板）
