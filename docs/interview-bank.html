@@ -202,7 +202,11 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 .tm-group .n{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--text3);font-weight:400}
 .tm-item{display:block;padding:7px 10px;border-radius:6px;font-size:12.5px;color:var(--text2);cursor:pointer;line-height:1.55;overflow-wrap:anywhere}
 .tm-item b{display:block;color:var(--text);font-size:13px}
-.tm-item .tm-d{display:block;color:var(--text3);font-size:12px;margin-top:2px;line-height:1.6}
+/* 名词注释形态：短定义（一行）+ 逐条要点（每点一行，扫读友好，替代整段纯文字） */
+.tm-item .tm-d{display:block;color:var(--text2);font-size:12px;margin-top:2px;line-height:1.55}
+.tm-item .tm-pts{margin:4px 0 0;padding:0;list-style:none}
+.tm-item .tm-pts li{position:relative;margin:2px 0;padding-left:12px;color:var(--text3);font-size:11.5px;line-height:1.55}
+.tm-item .tm-pts li::before{content:'·';position:absolute;left:2px;color:var(--accent)}
 /* 数学排版公式：纯 HTML/CSS（离线不依赖 MathJax/KaTeX）——分式上下叠加、
    ∑ 带求和下标、变量斜体 / 函数正体；排版内敛（不着色块，仅注释分隔线） */
 .tm-mx{display:block;margin:4px 0 2px;padding:8px 10px;font-size:15px;line-height:1.6;color:var(--text);text-align:center}
@@ -5670,18 +5674,19 @@ function bind(){
   // § 专业名词/公式浮窗：§ 按钮点击展开、再点 ✕ 收起（与 ⌖ 同规约，不自动关闭）；
   // 点击条目跳转到对应题目并自动收窗（跳转的落点是题目本身，留着浮窗反而挡阅读）。
   // q = 目标题目编号（点击后按 .an-q 同款方式直达并展开该题）
+  // 名词注释形态：t 标题 / d 一句话短定义 / pts 逐条要点（每点一行，扫读友好）
   const TERMS=[
-    {t:'RRF · Reciprocal Rank Fusion',d:'多路召回的排名融合方法：对文档 d 累加各路「1/(k+排名)」再加权求和。只用排名不用原始分，各量纲（cosine 0~1 与 BM25 几十~几百）天然可比；k 为融合常数（默认 60，取自 RRF 原论文经验值），越大排名衰减越平缓、头部独大效应越弱，Top-10 内相对分差约 14.7%。',q:21},
-    {t:'BM25 · Okapi BM25（Best Match 25）',d:'经典词法（bag-of-words）打分函数，TF-IDF 的改进版：TF 用饱和函数 f·(k1+1)/(f+k1·(0.25+0.75·l/avgdl))，k1 控制词频饱和；IDF 让稀有词权重更高。对「精确编号、罕见专有名词、近似词」类 query 强于向量路，两者失败模式互补，混合检索两路都不可缺。',q:102},
-    {t:'IDF · Inverse Document Frequency',d:'逆文档频率：含某词的文档数（df）越小，该词区分度越高、权重越大。词法打分 = TF × IDF：常见词 TF 高但 IDF 近 0，罕见词/专有名词 IDF 高才产生区分度。默认 lexical_weight=1.5 高于 vector_weight=1.0，正是押注「精确词法命中通常更可信」——但要用消融实验验证，而非拍脑袋。',q:23},
-    {t:'bi-encoder · 双塔独立编码',d:'query 与文档由两个独立编码器分别编码成向量，检索时点积/余弦即得分；文档侧可离线预计算建索引，适合大规模召回。Cross-Encoder 把 (query,doc) 拼接后联合编码、交叉注意力逐 token 交互，精度显著更高，但每对都要跑一次前向，只能用于候选少（几十条）的二阶段重排。',q:34},
-    {t:'ColBERT · token 级 late-interaction 模型',d:'late-interaction 系列：query 与文档各自编码成 token 级向量序列，打分用 MaxSim 逐 token 取 max 再求和。交互粒度介于「无交互」（bi-encoder，O(1)）与「全交互」（Cross-Encoder，O(n·m)）之间：文档侧可预计算，比 CE 快且精度接近；代价是存储 token 级向量（万文档约百 MB 量级）。',q:36},
-    {t:'source_diversity · 来源多样性',d:'上下文健康度指标：候选池去重 source（文件）数 ÷ 候选总数，0~1。≈0 说明 Top-K 高度集中在少数文件（同一文档多 chunk 连坐），生成器看到的是重复证据，RAG 退化成复读机。与融合层 source_diversity_penalty 构成写/读闭环：penalty 控制「同一 source 连续占位时降权」（写），本指标观测降权后是否达标（读），低了就提高 penalty 再回归 Hit@K。',q:107},
-    {t:'hard_max · 分块硬上限',d:'chunk 大小的硬上限，设计目标是「保证装进模型上下文窗口」：分块策略可建议大小，超过 hard_max 一律拒绝/截断。embedding 模型对超限输入是静默截断（无报错），被截掉的恰是 chunk 末尾的证据。经验取值为模型上限的 85~90%（如 512 上限取 448），给 heading_path + source 注入前缀与 tokenizer 估算误差留余量。',q:104},
-    {t:'metadata_filter · 统一过滤契约',d:'多路召回的过滤契约：所有召回通道（向量、BM25、图谱…）必须使用同一份 metadata_filter。某一路不支持某 filter 时不允许「静默忽略」，必须显式报错或降级——否则各路候选池口径不一致，RRF 融合的其实是两个不同世界的排名，分数失去意义。契约 + 启动期校验是多路一致性的工程底线。',q:5},
-    {t:'评估指标 · MRR / NDCG / Hit@K …',d:'MRR（Mean Reciprocal Rank，均值倒数排名）只看首个正确答案位置，适合答案唯一类问题；NDCG（Normalized Discounted Cumulative Gain，归一化折损累积增益）考虑相关度分级与位置折损，适合多级相关；Hit@K 是 K 内是否命中的二值指标；Precision@K 看 K 条中多少相关；Recall@K 看相关文档被召回的比例。五者各回答不同问题，需固定同一标注集一起看，只看总均值会掩盖按 query 类型分组后的差异。',q:44},
-    {t:'Query Rewriting · 查询改写',d:'把用户 query 改写成多种措辞再分别召回：原 query 与改写 query 都检索，用 RRF 融合对冲「改写本身出错」的风险。只在「含指代词且有对话历史」时才调 LLM 改写，可把调用率压到总量的 10~20%，控制改写成本。',q:49},
-    {t:'token · 词表基本单位',d:'LLM 词表的基本单位（BPE 子词）：中文约 1 字 ≈ 1~2 token，英文 1 token ≈ 0.75 词。chunk 预算、embedding 上限、上下文窗口、截断全部按 token 而非字符计：embedding 超限是静默截断，被截掉的恰是末尾证据；本仓库按 1 token ≈ 1 字符粗估中文，估算偏差靠 hard_max 兜底。',q:14},
+    {t:'RRF · Reciprocal Rank Fusion',d:'多路召回排名融合：只看排名不看分数，量纲天然可比',pts:['k=60：越大排名衰减越平缓','Top-10 相对分差 14.7%，头部仍可比','权重：词法 1.5 / 向量 1.0','低排名翻盘 → 只能调该路权重'],q:21},
+    {t:'BM25 · Okapi BM25（Best Match 25）',d:'词法打分函数（TF-IDF 改进版）：TF 饱和 × IDF',pts:['k1 控制词频饱和，越大越奖励高频','IDF：越罕见的词权重越高','强项：精确编号 / 生僻词 / 近似词','与向量路互补，混合检索缺一不可'],q:102},
+    {t:'IDF · Inverse Document Frequency',d:'逆文档频率：词越罕见，区分度/权重越高',pts:['打分 = TF × IDF：常见词 IDF 近 0','稀有词/专有名词 IDF 高才有区分度','lexical 1.5 > vector 1.0：押注词法命中更可信','该取舍要用消融实验验证，不是拍脑袋'],q:23},
+    {t:'bi-encoder · 双塔独立编码',d:'query 与文档分别编码，点积即得分',pts:['文档侧可离线预计算 → 适合大规模召回','Cross-Encoder 联合编码 (query,doc)','CE 每对都要前向 → 只配候选少的精排'],q:34},
+    {t:'ColBERT · token 级 late-interaction 模型',d:'MaxSim 逐 token 取 max 再求和的打分方式',pts:['交互粒度介于无交互(bi)与全交互(CE)之间','文档侧可预计算：比 CE 快、精度接近','代价：token 级向量存储（万文档约百 MB）'],q:36},
+    {t:'source_diversity · 来源多样性',d:'候选池去重 source 数 ÷ 候选总数（0~1）',pts:['≈0：Top-K 高度集中，上下文在复读','与融合层 penalty 构成写/读闭环','低了 → 提高 penalty 再回归 Hit@K'],q:107},
+    {t:'hard_max · 分块硬上限',d:'chunk 大小硬上限：保证装进模型上下文',pts:['超限被 embedding 静默截断（无报错）','被截掉的恰是 chunk 末尾证据','经验值：模型上限的 85~90%（512→448）','给 heading_path + source 前缀留余量'],q:104},
+    {t:'metadata_filter · 统一过滤契约',d:'多路召回必须使用同一份过滤条件',pts:['某路不支持 filter → 显式报错/降级','禁止静默忽略：候选池口径必须一致','否则 RRF 融合的是两个世界的排名'],q:5},
+    {t:'评估指标 · MRR / NDCG / Hit@K …',d:'各回答不同问题，需固定同一标注集一起看',pts:['MRR：首个正确答案的位置','NDCG：相关度分级 + 位置折损','Hit@K：K 内是否命中（二值）','Precision@K / Recall@K：K 条内质量/覆盖'],q:44},
+    {t:'Query Rewriting · 查询改写',d:'把 query 改写成多种措辞再分别召回',pts:['原 query 与改写都检索，RRF 对冲改写风险','只在「含指代词且有历史」时调 LLM','调用率压到总量 10~20%，控制成本'],q:49},
+    {t:'token · 词表基本单位',d:'LLM 词表基本单位（BPE 子词）',pts:['中文 1 字 ≈ 1~2 token，英文 1 token ≈ 0.75 词','chunk 预算 / 上限 / 截断都按 token 计','本仓库按 1 token ≈ 1 字符粗估，偏差靠 hard_max 兜底'],q:14},
   ];
   // 公式条目：f 为块级公式，p 为 [参数, 含义] 表（渲染成 参数/含义 小表格，呼应站点文档表格样式）
   // mx = 数学排版（纯 HTML/CSS：.frac 分式上下叠加、.sum ∑带求和下标、.v 变量斜体/.fn 函数正体）
@@ -5733,7 +5738,7 @@ function bind(){
   const tpop=document.querySelector('.term-pop'),tbtn=document.querySelector('#terms');
   $('#term-list').innerHTML=
     `<div class="tm-group">专业名词<span class="n">${TERMS.length}</span></div>`+
-    TERMS.map(x=>`<div class="tm-item" data-q="${x.q}"><b>${x.t}</b><span class="tm-d">${x.d}</span></div>`).join('')+
+    TERMS.map(x=>`<div class="tm-item" data-q="${x.q}"><b>${x.t}</b><span class="tm-d">${x.d}</span><ul class="tm-pts">${(x.pts||[]).map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join('')+
     `<div class="tm-group">计算公式<span class="n">${FORMULAS.length}</span></div>`+
     FORMULAS.map(x=>`<div class="tm-item" data-q="${x.q}"><b>${x.t}</b><span class="tm-mx">${x.mx}<span class="symb">${x.lg.map(g=>`<span><b>${g[0]}</b>${g[1]}</span>`).join('')}</span></span><table class="tm-params"><tr><th>参数</th><th>含义</th></tr>${x.p.map(y=>`<tr><td><code>${y[0]}</code></td><td>${y[1]}</td></tr>`).join('')}</table></div>`).join('');
   const tToggle=()=>{
