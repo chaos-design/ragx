@@ -241,9 +241,8 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 .tm-params th:first-child,.tm-params td:first-child{width:30%}
 .tm-params td{color:var(--text2);line-height:1.5}
 .tm-params td code{font-family:var(--mono);font-size:11px;color:var(--text);background:none}
-.tm-item:hover{background:var(--accent-bg)}
-/* hover 只提亮底色：标题/要点保持各自色彩（accent 标题在 hover 下不回落） */
-.tm-item:hover .tm-mx .symb{border-top-color:var(--accent-bd)}
+/* 名词条目 hover 提亮底色；公式条目（.tm-fm）无 hover 效果（排版内容多，悬停变色干扰阅读） */
+.tm-item:hover:not(.tm-fm){background:var(--accent-bg)}
 /* 面板展开后（body.pop-open，由 ⌖ 按钮点击切换）：内容区右侧只稍微收窄 100px，
    保持内容区仍然宽大；菜单浮层允许覆盖右下角一小块内容。
    窄屏（≤1080px）不预留，面板按浮层处理 */
@@ -5748,7 +5747,7 @@ function bind(){
     `<div class="tm-group">专业名词<span class="n">${TERMS.length}</span></div>`+
     TERMS.map(x=>`<div class="tm-item" data-q="${x.q}"><b>${x.t}</b><span class="tm-d">${x.d}</span><ul class="tm-pts">${(x.pts||[]).map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join('')+
     `<div class="tm-group">计算公式<span class="n">${FORMULAS.length}</span></div>`+
-    FORMULAS.map(x=>`<div class="tm-item" data-q="${x.q}"><b>${x.t}</b><span class="tm-mx">${x.mx}<span class="symb">${x.lg.map(g=>`<span><b>${g[0]}</b>${g[1]}</span>`).join('')}</span></span><table class="tm-params"><tr><th>参数</th><th>含义</th></tr>${x.p.map(y=>`<tr><td><code>${y[0]}</code></td><td>${y[1]}</td></tr>`).join('')}</table></div>`).join('');
+    FORMULAS.map(x=>`<div class="tm-item tm-fm" data-q="${x.q}"><b>${x.t}</b><span class="tm-mx">${x.mx}<span class="symb">${x.lg.map(g=>`<span><b>${g[0]}</b>${g[1]}</span>`).join('')}</span></span><table class="tm-params"><tr><th>参数</th><th>含义</th></tr>${x.p.map(y=>`<tr><td><code>${y[0]}</code></td><td>${y[1]}</td></tr>`).join('')}</table></div>`).join('');
   const tToggle=()=>{
     const open=!tpop.classList.contains('open');
     // 右侧功能区互斥展开：打开 § 时收起 ⌖（最多同时展示一个面板）
