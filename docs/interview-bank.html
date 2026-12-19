@@ -200,7 +200,8 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 .legend-pop .lp-dot.l1{background:var(--l1)}
 .legend-pop .lp-dot.l2{background:var(--l2)}
 .legend-pop .lp-dot.l3{background:var(--l3)}
-.fabs-item:hover .legend-pop{display:block}
+/* ⓘ 等级/难度说明：与 ⌖/§ 同款点击开关（.open 由 togglePanel 切换），三面板互斥展开 */
+.legend-pop.open{display:block}
 .anchor-pop{position:absolute;right:52px;bottom:-6px;width:264px;max-height:min(68vh,520px);overflow-y:auto;background:var(--panel);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:1}
 .anchor-pop.open{display:block}
 /* § 专业名词/公式浮窗：与 ⌖ 同构（right:52px 面板 + 点击开关），条目两行式
@@ -5665,18 +5666,8 @@ function bind(){
     x:svgOf('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'),
   };
   // 题目锚点面板：点击 ⌖ 展开、再点 ✕ 收起；不随鼠标移出/点外部自动关闭。
-  // 展开时按钮图标换成 ✕、title 换成「收起题目锚点」，body 加 pop-open
-  // （≥1081px 时 .wrap 右侧预留面板宽度，面板不挡内容）
+  // apToggle/tToggle/lToggle 由下方统一的「互斥展开管理器」定义（ⓘ/⌖/§ 三面板最多同时开一个）
   const apop=document.querySelector('.anchor-pop'),abtn=document.querySelector('#anchor');
-  const apToggle=()=>{
-    const open=!apop.classList.contains('open');
-    // 右侧功能区互斥展开：打开 ⌖ 时收起 §（最多同时展示一个面板）
-    if(open&&tpop.classList.contains('open')){tpop.classList.remove('open');tbtn.innerHTML=IC.book;tbtn.title='专业名词 · 公式';}
-    apop.classList.toggle('open',open);
-    abtn.innerHTML=open?IC.x:IC.cross;
-    abtn.title=open?'收起题目锚点':'题目锚点';
-    document.body.classList.toggle('pop-open',open||tpop.classList.contains('open'));
-  };
   abtn.addEventListener('click',e=>{e.stopPropagation();apToggle();});
   // § 专业名词/公式浮窗：§ 按钮点击展开、再点 ✕ 收起（与 ⌖ 同规约，不自动关闭）；
   // 点击条目跳转到对应题目并自动收窗（跳转的落点是题目本身，留着浮窗反而挡阅读）。
@@ -5748,21 +5739,35 @@ function bind(){
     TERMS.map(x=>`<div class="tm-item" data-q="${x.q}"><b>${x.t}</b><span class="tm-d">${x.d}</span><ul class="tm-pts">${(x.pts||[]).map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join('')+
     `<div class="tm-group">计算公式<span class="n">${FORMULAS.length}</span></div>`+
     FORMULAS.map(x=>`<div class="tm-item tm-fm" data-q="${x.q}"><b>${x.t}</b><span class="tm-mx">${x.mx}<span class="symb">${x.lg.map(g=>`<span><b>${g[0]}</b>${g[1]}</span>`).join('')}</span></span><table class="tm-params"><tr><th>参数</th><th>含义</th></tr>${x.p.map(y=>`<tr><td><code>${y[0]}</code></td><td>${y[1]}</td></tr>`).join('')}</table></div>`).join('');
-  const tToggle=()=>{
-    const open=!tpop.classList.contains('open');
-    // 右侧功能区互斥展开：打开 § 时收起 ⌖（最多同时展示一个面板）
-    if(open&&apop.classList.contains('open')){apop.classList.remove('open');abtn.innerHTML=IC.cross;abtn.title='题目锚点';}
-    tpop.classList.toggle('open',open);
-    tbtn.innerHTML=open?IC.x:IC.book;
-    tbtn.title=open?'收起名词与公式':'专业名词 · 公式';
-    document.body.classList.toggle('pop-open',open||apop.classList.contains('open'));
+  // 右侧功能区互斥展开：ⓘ/⌖/§ 三面板最多同时开一个；打开任一个自动收起其余
+  // （图标/title 同步复位），body.pop-open 只要有任一面板展开就保持
+  const lpop=document.querySelector('.legend-pop'),lb=document.querySelector('#legend');
+  const ICI=svgOf('<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>');
+  const PNL=[
+    [apop,abtn,IC.x,IC.cross,'收起题目锚点','题目锚点'],
+    [tpop,tbtn,IC.x,IC.book,'收起名词与公式','专业名词 · 公式'],
+    [lpop,lb,IC.x,ICI,'收起等级说明','等级与难度说明'],
+  ];
+  const closeOthers=(keep)=>PNL.forEach(p=>{
+    if(p[0]!==keep&&p[0].classList.contains('open')){p[0].classList.remove('open');p[1].innerHTML=p[3];p[1].title=p[5];}
+  });
+  const syncPopOpen=()=>document.body.classList.toggle('pop-open',PNL.some(p=>p[0].classList.contains('open')));
+  const togglePanel=(pop,btn,openI,closeI,tO,tC)=>{
+    const open=!pop.classList.contains('open');
+    if(open)closeOthers(pop);
+    pop.classList.toggle('open',open);
+    btn.innerHTML=open?openI:closeI;
+    btn.title=open?tO:tC;
+    syncPopOpen();
   };
+  const apToggle=()=>togglePanel(apop,abtn,IC.x,IC.cross,'收起题目锚点','题目锚点');
+  const tToggle=()=>togglePanel(tpop,tbtn,IC.x,IC.book,'收起名词与公式','专业名词 · 公式');
+  const lToggle=()=>togglePanel(lpop,lb,IC.x,ICI,'收起等级说明','等级与难度说明');
+  lb.addEventListener('click',e=>{e.stopPropagation();lToggle();});
   tbtn.addEventListener('click',e=>{e.stopPropagation();tToggle();});
+  // 点击名词/公式条目：跳转到对应题目，面板保持展开（不折叠，方便连续查多个词条）
   $$('#term-list .tm-item').forEach(a=>a.addEventListener('click',()=>{
     const qid=Number(a.dataset.q);
-    tpop.classList.remove('open');
-    tbtn.innerHTML=IC.book;tbtn.title='专业名词 · 公式';
-    document.body.classList.toggle('pop-open',apop.classList.contains('open'));
     resetFiltersToAll();
     const el=[...document.querySelectorAll('#main .q')].find(x=>Number(x.querySelector('.q-num').textContent)===qid);
     if(!el)return;
