@@ -130,22 +130,26 @@ a{color:var(--accent)}
 .sec-desc{margin:-4px 0 14px;font-size:12.5px;color:var(--text3)}
 
 /* channel cards row */
-.ch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .ch-card{border:1px solid var(--border);border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
 .ch-card.off{opacity:.5}
 .ch-card .chc-head{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700}
 .ch-card .chc-head .ch-sub{font-weight:400;font-family:var(--mono);font-size:10.5px;color:var(--text3)}
 .chc-body{padding:10px 14px}
-.bar-row{display:grid;grid-template-columns:18px minmax(0,1fr) 52px;gap:8px;align-items:center;padding:3.5px 0;font-size:12px}
-.bar-row .rk{font-family:var(--mono);font-size:11px;color:var(--text3);text-align:right}
-.bar-row .rk.primary{color:var(--gold);font-weight:700}
-.bar-track{height:16px;background:var(--panel2);border-radius:4px;overflow:hidden;position:relative}
+/* 行 = 两条：上条 rank + 进度条 + 原始分；下条 标题 + 内容摘录（词在条下方） */
+.bar-row{padding:7px 0;border-bottom:1px dashed var(--border)}
+.bar-row:last-child{border-bottom:0;padding-bottom:0}
+.bar-top{display:grid;grid-template-columns:18px minmax(0,1fr) 46px;gap:8px;align-items:center}
+.bar-track{height:9px;background:var(--panel2);border-radius:4px;overflow:hidden}
 .bar-fill{height:100%;border-radius:4px;min-width:2px;transition:width .25s ease}
-.bar-lbl{display:flex;align-items:center;gap:5px;min-width:0}
-.bar-lbl .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:var(--text2)}
+.bar-top .rk{font-family:var(--mono);font-size:11px;color:var(--text3);text-align:right}
+.bar-top .rk.primary{color:var(--gold);font-weight:700}
+.bar-top .raw{font-family:var(--mono);font-size:10.5px;color:var(--text3);text-align:right}
+.bar-lbl{display:flex;gap:6px;align-items:baseline;margin:4px 0 0 26px;min-width:0}
+.bar-lbl .t{font-size:12px;font-weight:600;color:var(--text2);white-space:nowrap}
 .bar-lbl .star{color:var(--gold);font-size:11px}
-.bar-row .raw{font-family:var(--mono);font-size:11px;color:var(--text3);text-align:right}
-.bar-row.is-primary .t{font-weight:700;color:var(--text)}
+.bar-lbl .sn{flex:1;min-width:0;font-size:10.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-row.is-primary .bar-lbl .t{color:var(--text);font-weight:700}
 
 /* src chip */
 .src{font-family:var(--mono);font-size:9.5px;padding:0 5px;border-radius:4px;border:1px solid;flex-shrink:0;line-height:1.6}
@@ -170,6 +174,7 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 .rrf-doc .rel{font-size:10.5px;font-family:var(--mono);color:var(--text3);margin-top:1px}
 .rrf-doc .rel .p{color:var(--gold);font-weight:700}
 .rrf-doc .rel .r{color:var(--green)}
+.rrf-doc .sn{font-size:10.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .stack{display:flex;height:18px;border-radius:4px;overflow:hidden;background:var(--panel2)}
 .stack .seg{height:100%;min-width:1px}
 .stack .seg.raw{opacity:.55}
@@ -192,12 +197,18 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 /* rerank list + prompt */
 .two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .rk-list{border:1px solid var(--border);border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
-.rk-row{display:grid;grid-template-columns:26px minmax(0,1fr) 74px;gap:8px;align-items:center;padding:7px 13px;border-bottom:1px solid var(--border);font-size:12px}
+/* 重排行 = 两条：上条 名次 + 进度条 + 分数；下条 标签放在进度条下方 */
+.rk-row{padding:9px 13px;border-bottom:1px solid var(--border);font-size:12px}
 .rk-row:last-child{border-bottom:0}
-.rk-row .rrk2{font-family:var(--mono);font-size:11px;color:var(--text3);text-align:right}
-.rk-row .rt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2)}
-.rk-row .rscore{font-family:var(--mono);font-size:11px;color:var(--text3);text-align:right}
-.rk-row.top1 .rt{font-weight:700;color:var(--text)}
+.rk-top{display:grid;grid-template-columns:28px minmax(0,1fr) 64px;gap:8px;align-items:center}
+.rk-top .rrk2{font-family:var(--mono);font-size:11px;color:var(--text3);text-align:right}
+.rk-bar{height:9px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.rk-bar>div{height:100%;border-radius:4px;min-width:3px;transition:width .25s ease}
+.rk-top .rscore{font-family:var(--mono);font-size:11px;color:var(--text3);text-align:right}
+.rk-lbl{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;margin:4px 0 0 36px;min-width:0}
+.rk-lbl .t{font-size:12px;color:var(--text2)}
+.rk-lbl .sn{flex:1;min-width:120px;font-size:10.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-row.top1 .rk-lbl .t{font-weight:700;color:var(--text)}
 .prompt{font-family:var(--mono);font-size:11.5px;line-height:1.8;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--r);padding:14px 16px;color:var(--text2);overflow:auto;max-height:420px;white-space:pre-wrap;word-break:break-word}
 .prompt .psys{color:var(--text3)}
 .prompt .pctx{color:var(--text2)}
@@ -219,6 +230,26 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 .order h4{margin:0 0 8px;font-size:12.5px;font-weight:700}
 .order ol{margin:0;padding-left:20px;font-size:12px;color:var(--text2)}
 .order li{margin:4px 0}
+
+/* manual + scenario table */
+.manual{border:1px solid var(--border);border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:14px}
+.manual .ms{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border);font-size:12.5px;color:var(--text2);line-height:1.7}
+.manual .ms:last-child{border-bottom:0}
+.manual .ms .n{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent);flex-shrink:0}
+.manual .ms b{color:var(--text)}
+.stable{width:100%;border-collapse:collapse;font-size:12px;color:var(--text2)}
+.stable th,.stable td{border-top:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top;line-height:1.6}
+.stable th{background:var(--panel2);font-size:11px;font-weight:700;color:var(--text);white-space:nowrap}
+.stable td code{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.stable .op{white-space:nowrap}
+
+/* corpus table */
+.ctable{width:100%;border-collapse:collapse;font-size:12px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.ctable th,.ctable td{border-top:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top;line-height:1.6}
+.ctable th{background:var(--panel2);font-size:11px;font-weight:700;color:var(--text);white-space:nowrap}
+.ctable .cid{font-family:var(--mono);font-size:11px;color:var(--text3);white-space:nowrap}
+.ctable .ct{font-weight:600;color:var(--text);white-space:nowrap}
+.ctable .cbody{color:var(--text2)}
 
 footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--text3);font-size:11.5px;border-top:1px solid var(--border)}
 
@@ -338,6 +369,34 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
         </ol>
       </div>
     </section>
+
+    <!-- ⑤ 使用手册 -->
+    <section class="sec">
+      <div class="sec-head"><span class="sec-num">⑤</span><h2>使用手册</h2></div>
+      <p class="sec-desc">按下面的顺序走一遍，把整条链路摸熟。每步写清「你会看到什么」；预期数值均为 mock 环境实测值（对应该 query 的默认参数组）。</p>
+      <div class="manual">
+        <div class="ms"><span class="n">1</span><div><b>选 query</b> —— 顶部 4 条预设 query 各带一类特征（口语 / 编号 / 术语 / 半精确），标题下的提示栏会给出本 query 的操作建议与预期结果。</div></div>
+        <div class="ms"><span class="n">2</span><div><b>读 ① 各路召回</b> —— 每路列 Top-6：名次、原始分（只在本路内可比）、chunk 标题与内容摘录。金色 ★ 是本 query 的主证据；某一路没命中主证据，就是「单通道偏差」的直观例子。</div></div>
+        <div class="ms"><span class="n">3</span><div><b>读 ② RRF 融合</b> —— 堆叠条 = 各通道对融合分的贡献（深色段 <code>1/(k+rank)</code> 项、浅色段 raw 补偿）；每行下方小字是该 chunk 的内容摘录；「div −x」是 source 多样性惩罚。</div></div>
+        <div class="ms"><span class="n">4</span><div><b>拖参数</b> —— 左侧：通道开关 + 权重、<code>rrf_k</code>、<code>raw_score_weight</code>、多样性惩罚、<code>candidate_k</code>、<code>prompt_top_k</code>。每个参数卡（④）都写了「越大越……」的单调方向。</div></div>
+        <div class="ms"><span class="n">5</span><div><b>切重排</b> —— 顶部重排控制：<code>none</code> 保持 RRF 顺序；<code>cross-encoder</code> / <code>colbert</code> 按 query-document 交互重打分（mock：偏向真实相关性，colbert 带轻微抖动）。</div></div>
+        <div class="ms"><span class="n">6</span><div><b>读 ③ 与指标</b> —— ③ 展示真正进 prompt 的 Top-K 与 prompt 预览（含内容摘录）；上方 4 张指标卡（主证据名次 / MRR / Hit@K / NDCG@K）与 Top-1 判定徽章随操作即时刷新。</div></div>
+      </div>
+      <div class="order">
+        <h4>推荐演练场景（预期值均为 mock 实测）</h4>
+        <table class="stable">
+          <thead><tr><th>#</th><th>观察什么</th><th>操作</th><th>你会看到</th></tr></thead>
+          <tbody id="scenario-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ⑥ Mock 语料表 -->
+    <section class="sec">
+      <div class="sec-head"><span class="sec-num">⑥</span><h2>Mock 语料表</h2></div>
+      <p class="sec-desc">①②③ 出现的每个「chunk」都来自这张表（4 类 source × 12 条，手工构造）。每条 query 的 ★/● 相关性标注在 ①② 行内给出；语料内容与分数均为教学用 mock。</p>
+      <table class="ctable" id="corpus"></table>
+    </section>
   </main>
 </div>
 
@@ -349,19 +408,21 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 "use strict";
 
 /* ================= 模拟数据（手工构造，仅用于教学） ================= */
+/* 每个 chunk 的 body 是 mock 语料摘录：真实系统的 chunk 是一段文档片段，
+   这里为让 ①②③ 的命中「看得见内容」而补上短摘录，非生产数据。 */
 const CHUNKS = [
-  { id:"c01", title:"报销材料提交时限", src:"policy" },
-  { id:"c02", title:"报销流程审批链",   src:"policy" },
-  { id:"c03", title:"差旅补贴标准",     src:"policy" },
-  { id:"c04", title:"PRD-1024 验收条件", src:"prd" },
-  { id:"c05", title:"HybridRetriever.retrieve 说明", src:"code" },
-  { id:"c06", title:"top_k 参数规则",   src:"code" },
-  { id:"c07", title:"RRF 融合原理",     src:"code" },
-  { id:"c08", title:"报销常见问答",     src:"qa" },
-  { id:"c09", title:"发票真伪核验",     src:"qa" },
-  { id:"c10", title:"报销系统接口",     src:"code" },
-  { id:"c11", title:"财务术语表",       src:"policy" },
-  { id:"c12", title:"报销政策 FAQ",     src:"qa" },
+  { id:"c01", title:"报销材料提交时限", src:"policy", body:"出差人员须于返程后 5 个工作日内提交报销单，附发票原件、行程单与出差申请；逾期 30 天未提交视为放弃。" },
+  { id:"c02", title:"报销流程审批链",   src:"policy", body:"报销单依次经直属主管 → 财务初审 → 财务总监三级审批；单笔金额 ≥ 5000 元增加总经理签批。" },
+  { id:"c03", title:"差旅补贴标准",     src:"policy", body:"市内交通实报实销；住宿一线 500 元/晚、二线 350 元/晚；餐饮补贴 80 元/天，超标部分自理。" },
+  { id:"c04", title:"PRD-1024 验收条件", src:"prd", body:"验收条件：① 报销单提交成功率 ≥ 99.5%；② 审批耗时 P95 ≤ 48h；③ 发票 OCR 识别准确率 ≥ 98%。" },
+  { id:"c05", title:"HybridRetriever.retrieve 说明", src:"code", body:"HybridRetriever.retrieve(query, top_k=4, metadata_filter) 依次调用各通道；通道失败直接抛出，不生成 mock 候选。" },
+  { id:"c06", title:"top_k 参数规则",   src:"code", body:"top_k 为最终进入 prompt 的上下文条数；candidate_k 为每路召回候选下限，两者解耦、分段控制。" },
+  { id:"c07", title:"RRF 融合原理",     src:"code", body:"fused(d) = Σ w_c/(K + rank_c) + raw 补偿，K 默认 60；各通道分数量纲不同，只能按排名融合，不可跨路相加。" },
+  { id:"c08", title:"报销常见问答",     src:"qa", body:"Q：打车票能报销吗？A：因公市内交通实报实销，附行程说明；私事用车不予报销。" },
+  { id:"c09", title:"发票真伪核验",     src:"qa", body:"增值税发票须在全国增值税发票查验平台核验；单笔 ≥ 500 元必须查验，截图随单提交。" },
+  { id:"c10", title:"报销系统接口",     src:"code", body:"POST /api/v1/expense/submit 创建报销单；GET /api/v1/expense/{id} 查询审批状态。" },
+  { id:"c11", title:"财务术语表",       src:"policy", body:"OCR=光学字符识别；AP=应付账款；PR=采购申请；PO=采购订单；GR=收货入库。" },
+  { id:"c12", title:"报销政策 FAQ",     src:"qa", body:"Q：出差期间聚餐发票？A：招待类发票不入差旅报销，走招待费流程并关联客户/项目。" },
 ];
 const CHUNK = Object.fromEntries(CHUNKS.map(c=>[c.id,c]));
 
@@ -648,15 +709,17 @@ function renderChannels(all){
   grid.innerHTML = active.map(ch=>{
     const { out, maxRaw } = channelEntries(ch.key);
     const showN=Math.min(6, out.length);
+    const maxRel=Math.max(...Object.values(q.rel));
     const rows=out.slice(0,showN).map(e=>{
-      const isPrimary=(e.rel>0 && e.rel===Math.max(...Object.values(q.rel)));
+      const isPrimary=(e.rel>0 && e.rel===maxRel);
       const w=Math.round((e.raw/Math.max(maxRaw,.0001))*100);
       return `<div class="bar-row ${isPrimary?"is-primary":""}">
-        <span class="rk ${isPrimary?"primary":""}">${e.rank}</span>
-        <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${ch.color}"></div>
-          <div class="bar-lbl"><span class="t">${CHUNK[e.id].title}</span>${isPrimary?'<span class="star">★</span>':""}</div>
+        <div class="bar-top">
+          <span class="rk ${isPrimary?"primary":""}">${e.rank}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${ch.color}"></div></div>
+          <span class="raw">${e.raw.toFixed(2)}</span>
         </div>
-        <span class="raw">${e.raw.toFixed(2)}</span>
+        <div class="bar-lbl"><span class="t">${CHUNK[e.id].title}</span>${isPrimary?'<span class="star">★</span>':""}<span class="sn">${CHUNK[e.id].body}</span></div>
       </div>`;
     }).join("");
     return `<div class="ch-card">
@@ -669,6 +732,7 @@ function renderChannels(all){
 
 function renderRrf(all){
   const q=activeQuery();
+  const maxRel=Math.max(...Object.values(q.rel));
   const list=$("#rrf-list");
   const active=CHANNELS.filter(c=>state.active[c.key]);
   const top10=all.ordered.slice(0,10);
@@ -677,9 +741,8 @@ function renderRrf(all){
   list.innerHTML=top10.map((d,i)=>{
     const src=CHUNK[d.id].src;
     const rel=q.rel[d.id]||0;
-    const isPrimary=rel===q.maxRel;
+    const isPrimary=rel===maxRel;
     // 分段条
-    let pctSum=0;
     const segs=active.map(ch=>{
       const pc=d.perChannel[ch.key];
       const total=pc? (pc.rrf+pc.raw):0;
@@ -699,6 +762,7 @@ function renderRrf(all){
       <div class="rrk">#${i+1}</div>
       <div class="rrf-doc">
         <div class="dt">${isPrimary?'<span class="star">★</span>':""}${CHUNK[d.id].title} ${srcChip(src)}</div>
+        <div class="sn">${CHUNK[d.id].body}</div>
         <div class="rel">rel ${rel}${isPrimary?' <span class="p">主证据</span>':(rel>0?' <span class="r">相关</span>':"")} · div −${fmt(d.divPen,3)}</div>
       </div>
       <div>
@@ -724,21 +788,27 @@ function renderMetrics(m){
 
 function renderRerank(all){
   const q=activeQuery();
+  const maxRel=Math.max(...Object.values(q.rel));
   const K=state.prompt_top_k;
   const top=all.final.slice(0,K);
   const backend = state.rerank;
   const scoreOf = backend==="none"? d=>d.rrf_score : d=>d.final_score;
   const maxS=Math.max(...top.map(scoreOf),0.0001);
+  const snip=t=>t.length>24?t.slice(0,24)+"…":t;
   const rk=$("#rk-list");
   rk.innerHTML = top.map((d,i)=>{
     const s=scoreOf(d);
-    const w=Math.round(s/maxS*100);
+    const w=Math.max(Math.round(s/maxS*100),3);
     const rel=q.rel[d.id]||0;
-    const isPrimary=rel===q.maxRel;
+    const isPrimary=rel===maxRel;
+    const barColor=isPrimary?"var(--gold)":(rel>0?"var(--green)":"var(--border2)");
     return `<div class="rk-row ${i===0?"top1":""}">
-      <span class="rrk2">#${i+1}</span>
-      <span class="rt"><span style="display:inline-block;width:${Math.max(w,3)}%;min-width:14px;height:8px;border-radius:3px;background:${isPrimary?"var(--gold)":(rel>0?"var(--green)":"var(--border2)")};opacity:.9;vertical-align:middle;margin-right:6px"></span>${CHUNK[d.id].title} ${srcChip(CHUNK[d.id].src)}</span>
-      <span class="rscore">${fmt(s,3)}</span>
+      <div class="rk-top">
+        <span class="rrk2">#${i+1}</span>
+        <div class="rk-bar"><div style="width:${w}%;background:${barColor}"></div></div>
+        <span class="rscore">${fmt(s,3)}</span>
+      </div>
+      <div class="rk-lbl"><span class="t">${CHUNK[d.id].title}</span>${srcChip(CHUNK[d.id].src)}${isPrimary?'<span style="color:var(--gold);font-size:10.5px;white-space:nowrap">★ 主证据</span>':(rel>0?'<span style="color:var(--green);font-size:10.5px;white-space:nowrap">● 相关</span>':"")}<span class="sn">“${snip(CHUNK[d.id].body)}”</span></div>
     </div>`;
   }).join("");
   // legend
@@ -751,7 +821,7 @@ function renderRerank(all){
   const p=$("#prompt");
   const ctxLines=top.map((d,i)=>{
     const rel=q.rel[d.id]||0;
-    return `  [${i+1}] ${d.id} · ${CHUNK[d.id].title} (${CHUNK[d.id].src}) ${rel>0?(rel===q.maxRel?"★":"●"):""}  ${backend!=="none"?"re "+fmt(d.final_score,3):"fused "+fmt(d.rrf_score,3)}`;
+    return `  [${i+1}] ${d.id} · ${CHUNK[d.id].title} (${CHUNK[d.id].src}) ${rel>0?(rel===maxRel?"★":"●"):""} “${snip(CHUNK[d.id].body)}”  ${backend!=="none"?"re "+fmt(d.final_score,3):"fused "+fmt(d.rrf_score,3)}`;
   }).join("\n");
   p.innerHTML =
     `<span class="psys"># system: 你是 RAG 助手，仅依据下方 context 作答，缺失则说明未知。</span>\n`+
@@ -769,6 +839,44 @@ function renderCheat(){
     ["candidate_k","召回候选池","每路先取前 N 进融合池。N 太小会漏掉靠后的强证据；太大则噪声与成本上升。"],
     ["prompt_top_k","上下文条数","重排后只取前 K 条进 prompt。K 大 = 上下文全但噪声 / 成本高；K 小 = 省 token 但可能漏证据。"],
   ].map(([n,f,d])=>`<div class="cc"><h4>${n}</h4><div class="cf">${f}</div><p>${d}</p></div>`).join("");
+}
+
+/* 使用手册的场景表：不写死数值，每条都现场跑一遍 computeAll 实测后渲染，
+   保证「预期值」与页面实际行为永远一致（改 mock 数据也自动跟随）。 */
+function measure(qid, over){
+  const saved = JSON.parse(JSON.stringify(state));
+  Object.assign(state, over); state.query = qid;
+  const all = computeAll();
+  Object.assign(state, saved);
+  return { top: all.final.slice(0,3).map(d=>d.id).join("、"), nd: all.m.ndcg.toFixed(2) };
+}
+function renderScenarios(){
+  const D = { rerank:"none", active:{vector:true,lexical:true,rewrite:false}, rrf_k:60,
+    lexical_weight:1.5, vector_weight:1.0, rewrite_weight:1.2, raw_score_weight:0.05,
+    source_diversity_penalty:0.01, candidate_k:12, prompt_top_k:8 };
+  const A3 = { ...D, active:{vector:true,lexical:true,rewrite:true} };
+  const rows = [
+    ["加多路召回", "单通道偏差如何被第三路补上", "q1", D, A3, "主证据 c03（差旅补贴标准）进 Top-3", "打开「改写召回」"],
+    ["重排救援", "RRF 之后精排能修正多少", "q1", D, { ...D, rerank:"cross" }, "Top-3 变为 c01、c03、c08", "重排切 cross-encoder"],
+    ["通道权重", "某路权重清零的后果", "q2", D, { ...D, lexical_weight:0 }, "Top-1 翻到 c05，主证据 c04 掉位", "词法权重 → 0"],
+    ["平滑常数", "rrf_k 变小 = 头部更突出", "q1", D, { ...D, rrf_k:10 }, "Top-1 翻到 c12（词法头部偏置）", "rrf_k 60 → 10"],
+    ["候选池", "candidate_k 收缩的截断效应", "q4", D, { ...D, candidate_k:2 }, "候选池只剩 2 条，c01 出局", "candidate_k 12 → 2"],
+    ["多样性惩罚", "同 source 连坐降权", "q1", D, { ...D, source_diversity_penalty:0.10 }, "c03（policy）由 #4 降到 #5，异 source 的 c04 上位", "div 0.01 → 0.10"],
+  ];
+  $("#scenario-tbody").innerHTML = rows.map(([what,goal,qid,base,alt,note,op],i)=>{
+    const b=measure(qid,base), a=measure(qid,alt);
+    return `<tr><td>${i+1}</td><td><b>${what}</b><br><span style="color:var(--text3);font-size:11px">${goal}</span></td>
+      <td class="op">${qid} · ${op}</td>
+      <td>NDCG@8 <code>${b.nd} → ${a.nd}</code><br><span style="font-family:var(--mono);font-size:10.5px;color:var(--text3)">Top-3 ${b.top} ⇒ ${a.top}</span><br>${note}</td></tr>`;
+  }).join("");
+}
+
+/* ⑥ mock 语料表 */
+function renderCorpus(){
+  $("#corpus").innerHTML =
+    `<thead><tr><th>id</th><th>标题</th><th>source</th><th>内容（mock 摘录）</th></tr></thead><tbody>` +
+    CHUNKS.map(c=>`<tr><td class="cid">${c.id}</td><td class="ct">${c.title}</td><td>${srcChip(c.src)}</td><td class="cbody">${c.body}</td></tr>`).join("") +
+    `</tbody>`;
 }
 
 function renderAll(){
@@ -818,6 +926,8 @@ renderChannelCtrl();
 renderRrfCtrl();
 renderScaleCtrl();
 renderCheat();
+renderCorpus();
+renderScenarios();
 renderAll();
 </script>
 </body>
