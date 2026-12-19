@@ -202,8 +202,9 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 .tm-item{display:block;padding:6px 9px;border-radius:6px;font-size:12.5px;color:var(--text2);cursor:pointer;line-height:1.5}
 .tm-item b{display:block;color:var(--text);font-size:12.5px}
 .tm-item .tm-d{display:block;color:var(--text3);font-size:11.5px;margin-top:1px}
-/* 块级公式（非内联）：独立成块、居中、等宽，长式在面板内横向滚动 */
-.tm-item .tm-fx{display:block;margin:5px 0 4px;padding:7px 8px;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:6px;font-family:var(--mono);font-size:12px;line-height:1.5;color:var(--code-text);text-align:center;white-space:nowrap;overflow-x:auto}
+/* 块级公式（非内联）：独立成块、居中、等宽、浅色底框；
+   长式自动换行（overflow-wrap 兜底超长记号），面板内不出现横向滚动条 */
+.tm-item .tm-fx{display:block;margin:5px 0 4px;padding:7px 8px;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:6px;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:var(--code-text);text-align:center;white-space:normal;overflow-wrap:anywhere}
 /* 参数含义表：紧凑两列（参数 | 含义），样式呼应文档表格 */
 .tm-params{width:100%;border-collapse:collapse;margin:5px 0 1px;font-size:11px}
 .tm-params th,.tm-params td{border-top:1px solid var(--border);padding:4px 6px;text-align:left;vertical-align:top}
