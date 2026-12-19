@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RAGX 面试题库 · 检索增强生成工程实践</title>
+<!-- 页面图标：与主站一致（site/public/chaos.png 的同目录副本），单独以 file:// 打开或拷贝分发时浏览器标签也有图标 -->
+<link rel="icon" type="image/png" href="./chaos.png">
 <style>
 :root{
   --bg:#f6f7f9;--panel:#fff;--panel2:#fafbfc;--border:#e3e6ea;--border2:#cfd4da;
@@ -177,7 +179,7 @@ mark{background:#ffe58a;color:inherit;border-radius:2px}
 .empty{text-align:center;padding:70px 20px;color:var(--text3)}
 footer{border-top:1px solid var(--border);background:var(--panel);padding:26px 32px;text-align:center;color:var(--text3);font-size:12.5px}
 footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1px solid var(--code-bd)}
-.fabs{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:10px}
+.fabs{position:fixed;right:12px;bottom:22px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:10px}
 .fabs-item{position:relative}
 /* 桥接按钮与弹出面板之间的空隙：指针移动全程不脱离 hover 区域，面板不会「闪没」 */
 .fabs-item::before{content:'';position:absolute;right:40px;bottom:0;width:12px;height:40px}
@@ -188,10 +190,64 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 .legend-pop .lp-h{font-size:11px;letter-spacing:.09em;color:var(--text3);font-weight:700;margin:0 0 5px}
 .legend-pop .lp-h:not(:first-child){margin-top:10px}
 .legend-pop .lp-tip{margin:8px 0 0;color:var(--text3);font-size:11.5px}
-.fabs-item:hover .legend-pop{display:block}
+/* 等级/难度条目：与 § 词表同款「彩色标记 + 短标题 + 一句话」结构 */
+.legend-pop .lp-item{display:flex;gap:8px;align-items:flex-start;margin:0 0 6px}
+.legend-pop .lp-item .tier{flex:none;margin-top:1px}
+.legend-pop .lp-t{flex:1;min-width:0}
+.legend-pop .lp-t b{display:block;color:var(--text);font-size:12px;line-height:1.5}
+.legend-pop .lp-t span{display:block;color:var(--text3);font-size:11.5px;margin-top:1px}
+.legend-pop .lp-dot{flex:none;width:9px;height:9px;border-radius:50%;margin-top:4px}
+.legend-pop .lp-dot.l1{background:var(--l1)}
+.legend-pop .lp-dot.l2{background:var(--l2)}
+.legend-pop .lp-dot.l3{background:var(--l3)}
+/* ⓘ 等级/难度说明：与 ⌖/§ 同款点击开关（.open 由 togglePanel 切换），三面板互斥展开 */
+.legend-pop.open{display:block}
 .anchor-pop{position:absolute;right:52px;bottom:-6px;width:264px;max-height:min(68vh,520px);overflow-y:auto;background:var(--panel);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:1}
-.fabs-item:hover .anchor-pop{display:block}
 .anchor-pop.open{display:block}
+/* § 专业名词/公式浮窗：与 ⌖ 同构（right:52px 面板 + 点击开关），条目两行式
+   ——术语/公式为主行、释义为次行，点击跳到对应题目。面板加宽到 380px，
+   注释字号同步放大、参数表放宽第一列，一屏可容纳更多信息（面板互斥展开） */
+.term-pop{position:absolute;right:52px;bottom:-6px;width:380px;max-height:min(72vh,560px);overflow-y:auto;overflow-x:hidden;background:var(--panel);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:1}
+.term-pop.open{display:block}
+.tm-group{display:flex;align-items:center;gap:6px;padding:9px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--text2)}
+.tm-group .n{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--text3);font-weight:400}
+.tm-item{display:block;padding:7px 10px;border-radius:6px;font-size:12.5px;color:var(--text2);cursor:pointer;line-height:1.55;overflow-wrap:anywhere}
+.tm-item b{display:block;color:var(--accent);font-size:13px;font-weight:700}
+/* 名词注释形态：短定义（一行，墨色）+ 逐条要点（每点一行 accent 圆点，扫读友好，替代整段纯文字） */
+.tm-item .tm-d{display:block;color:var(--text);font-size:12px;margin-top:2px;line-height:1.55}
+.tm-item .tm-pts{margin:4px 0 0;padding:0;list-style:none}
+.tm-item .tm-pts li{position:relative;margin:2px 0;padding-left:12px;color:var(--text3);font-size:11.5px;line-height:1.55}
+.tm-item .tm-pts li::before{content:'·';position:absolute;left:2px;color:var(--accent)}
+/* 数学排版公式：纯 HTML/CSS（离线不依赖 MathJax/KaTeX）——分式上下叠加、
+   ∑ 带求和下标、变量斜体 / 函数正体；排版内敛（不着色块，仅注释分隔线） */
+.tm-mx{display:block;margin:4px 0 2px;padding:8px 10px;font-size:15px;line-height:1.6;color:var(--text);text-align:center}
+.tm-mx .v{font-family:Georgia,'Times New Roman',serif;font-style:italic}
+.tm-mx .fn{font-family:Georgia,'Times New Roman',serif}
+.tm-mx sub{font-size:10px}
+.tm-mx .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;line-height:1.2}
+.tm-mx .frac .fr-n{padding:0 6px;border-bottom:1px solid var(--text2)}
+.tm-mx .frac .fr-d{padding:0 6px}
+.tm-mx .sum{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 5px;line-height:1}
+.tm-mx .sum .s-g{font-size:22px;line-height:.9}
+.tm-mx .sum .s-l{font-family:Georgia,serif;font-style:italic;font-size:10px;margin-top:1px}
+/* 公式内的符号速注（逐行：符号 + 一句话） */
+.tm-mx .symb{display:block;margin-top:8px;padding-top:7px;border-top:1px dashed var(--border);font-size:10.5px;line-height:1.7;color:var(--text3);text-align:left}
+.tm-mx .symb span{display:block}
+.tm-mx .symb b{font-family:Georgia,serif;font-style:italic;font-weight:600;color:var(--text2);margin-right:6px;display:inline-block;min-width:36px}
+/* 参数含义表：紧凑两列（参数 | 含义），样式呼应文档表格；面板加宽后
+   第一列收窄到 30%，释义列更宽 */
+.tm-params{width:100%;border-collapse:collapse;table-layout:fixed;margin:5px 0 1px;font-size:11.5px}
+.tm-params th,.tm-params td{border-top:1px solid var(--border);padding:4px 7px;text-align:left;vertical-align:top}
+.tm-params th{background:var(--panel2);font-size:10.5px;font-weight:700;color:var(--text);white-space:nowrap}
+.tm-params th:first-child,.tm-params td:first-child{width:30%}
+.tm-params td{color:var(--text2);line-height:1.5}
+.tm-params td code{font-family:var(--mono);font-size:11px;color:var(--text);background:none}
+/* 名词条目 hover 提亮底色；公式条目（.tm-fm）无 hover 效果（排版内容多，悬停变色干扰阅读） */
+.tm-item:hover:not(.tm-fm){background:var(--accent-bg)}
+/* 面板展开后（body.pop-open，由 ⌖ 按钮点击切换）：内容区右侧只稍微收窄 100px，
+   保持内容区仍然宽大；菜单浮层允许覆盖右下角一小块内容。
+   窄屏（≤1080px）不预留，面板按浮层处理 */
+@media(min-width:1081px){body.pop-open .wrap{padding-right:132px}}
 .an-item{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:6px;font-size:12.5px;color:var(--text2);cursor:pointer;white-space:nowrap}
 .an-item:hover{background:var(--accent-bg);color:var(--accent)}
 .an-item .n{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--text3)}
@@ -202,6 +258,8 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 .an-q:hover{background:var(--accent-bg);color:var(--accent)}
 .an-q .an-qno{flex:none;font-family:var(--mono);font-size:10px;color:var(--text3)}
 .an-q:hover .an-qno{color:var(--accent)}
+.an-q.cur{background:var(--accent-bg);color:var(--accent)}
+.an-q.cur .an-qno{color:var(--accent);font-weight:700}
 .an-q .an-qt{overflow:hidden;text-overflow:ellipsis}
 .totop{width:40px;height:40px;border-radius:50%;background:var(--panel);border:1px solid var(--border2);color:var(--text2);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:16px;box-shadow:var(--shadow);transition:.13s}
 .totop.show{display:flex}
@@ -271,24 +329,28 @@ footer code{background:var(--code-bg);padding:2px 6px;border-radius:4px;border:1
 </footer>
 <div class="fabs">
   <div class="fabs-item">
-    <button class="fab" id="legend" title="等级与难度说明">ⓘ</button>
+    <button class="fab" id="legend" title="等级与难度说明"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
     <div class="legend-pop">
       <div class="lp-h">等级说明</div>
-      <p><span class="tier P0">P0 必读</span> 答不出会显得没懂 RAG 核心</p>
-      <p><span class="tier P1">P1 重要</span> 答好能体现工程深度</p>
-      <p><span class="tier P2">P2 进阶</span> 细节与边界，深度加分</p>
-      <p class="lp-tip">每题折叠时显示<b style="color:var(--accent)">核心结论</b>，点击展开完整答案。</p>
+      <div class="lp-item"><span class="tier P0">P0</span><div class="lp-t"><b>必读</b><span>答不出会显得没懂 RAG 核心</span></div></div>
+      <div class="lp-item"><span class="tier P1">P1</span><div class="lp-t"><b>重要</b><span>答好能体现工程深度</span></div></div>
+      <div class="lp-item"><span class="tier P2">P2</span><div class="lp-t"><b>进阶</b><span>细节与边界，深度加分</span></div></div>
       <div class="lp-h">难度说明</div>
-      <p><b style="color:var(--l1)">初级</b>：能说清「是什么、为什么」。</p>
-      <p><b style="color:var(--l2)">中级</b>：能讲清「怎么做、代码在哪」。</p>
-      <p><b style="color:var(--l3)">高级</b>：能讲清「代价、边界、怎么改」。</p>
+      <div class="lp-item"><i class="lp-dot l1"></i><div class="lp-t"><b>初级</b><span>能说清「是什么、为什么」</span></div></div>
+      <div class="lp-item"><i class="lp-dot l2"></i><div class="lp-t"><b>中级</b><span>能讲清「怎么做、代码在哪」</span></div></div>
+      <div class="lp-item"><i class="lp-dot l3"></i><div class="lp-t"><b>高级</b><span>能讲清「代价、边界、怎么改」</span></div></div>
+      <p class="lp-tip">每题折叠时显示<b style="color:var(--accent)">核心结论</b>，点击展开完整答案。</p>
     </div>
   </div>
   <div class="fabs-item">
-    <button class="fab" id="anchor" title="题目锚点">⌖</button>
+    <button class="fab" id="anchor" title="题目锚点"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg></button>
     <div class="anchor-pop"><div id="anchor-list"></div></div>
   </div>
-  <button class="totop" id="totop" title="回到顶部">↑</button>
+  <div class="fabs-item">
+    <button class="fab" id="terms" title="专业名词 · 公式"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></button>
+    <div class="term-pop"><div id="term-list"></div></div>
+  </div>
+  <button class="totop" id="totop" title="回到顶部"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
 </div>
 
 <script>
@@ -375,7 +437,7 @@ ans:`
 <tr><td>错别字</td><td>强</td><td>弱</td><td>向量</td></tr>
 </table>
 <div class="co ok"><b>根因：embedding 对罕见 token 不敏感，BM25 的 IDF 恰好相反。</b><br><br>
-Embedding 在海量通用语料上训练，「PRD-1024」这类字符串在训练分布里极稀疏，向量区分度很低。而 BM25 的 IDF 对罕见词给出极高权重（df 越小 idf 越大）——<b>这是 BM25 在专有名词上碾压向量的数学原因</b>，不是工程实现问题。<br><br>
+Embedding 在海量通用语料上训练，「PRD-1024」这类字符串在训练分布里极稀疏，向量区分度很低。而 BM25 的 IDF 对罕见词给出极高权重（df 越小 IDF 越大）——<b>这是 BM25 在专有名词上碾压向量的数学原因</b>，不是工程实现问题。<br><br>
 反过来，BM25 是 bag-of-words，「这玩意」「提上去」在文档里几乎不出现（文档写的是「功能上线流程」），<b>得分接近 0 是必然的</b>。<br><br>
 <b>所以这不是「谁更强」，是「覆盖不同 query 分布」。任何单路方案都在另一半 query 上系统性失败。</b></div>
 <h4>什么时候<b>不</b>需要混合检索</h4>
@@ -658,7 +720,7 @@ q:"Cross-Encoder、ColBERT、向量重排该怎么选？什么情况下值得付
 think:["是否理解三者的能力-延迟-成本权衡结构","能否给出量化的「值不值得上重排」判断标准","是否考虑索引存储成本与工程复杂度"],
 ans:`
 <h4>三种方案的能力-延迟-成本结构</h4>
-<table><tr><th></th><th>向量（bi-encoder）</th><th>Cross-Encoder</th><th>ColBERT</th></tr>
+<table><tr><th></th><th>向量（Bi-Encoder）</th><th>Cross-Encoder</th><th>ColBERT</th></tr>
 <tr><td>文档表示</td><td>1 个向量</td><td>无（运行时算）</td><td>M 个 token 向量</td></tr>
 <tr><td>交互</td><td>1 次</td><td>全层 attention</td><td>M 次 MaxSim</td></tr>
 <tr><td>文档侧预计算</td><td><b>可</b></td><td><b>不可</b></td><td><b>可</b></td></tr>
@@ -1964,7 +2026,7 @@ class FusionConfig:
 <tr><td>代码标识符</td><td>弱</td><td><b>强</b></td><td><code>HybridRetriever.retrieve</code> 的 top_k 规则</td></tr>
 <tr><td>口语化/错别字</td><td><b>强</b></td><td>弱</td><td>错别字查询</td></tr>
 <tr><td>跨语言</td><td><b>强</b></td><td>无</td><td>中文 query → 英文文档</td></tr></table>
-<p><b>关键问题：向量模型对「罕见 token」天然不利。</b>Embedding 模型训练时见过大量通用语料，「PRD-1024」「merchant-assistant」这类字符串在训练分布里极稀疏，给出的向量区分度很低。而 BM25 对罕见词的 IDF 值很高（<code>log(1 + (N - df + 0.5)/(df + 0.5))</code>，df 越小 idf 越大），天然给罕见词高权重。</p>
+<p><b>关键问题：向量模型对「罕见 token」天然不利。</b>Embedding 模型训练时见过大量通用语料，「PRD-1024」「merchant-assistant」这类字符串在训练分布里极稀疏，给出的向量区分度很低。而 BM25 对罕见词的 IDF 值很高（<code>log(1 + (N - df + 0.5)/(df + 0.5))</code>，df 越小 IDF 越大），天然给罕见词高权重。</p>
 <div class="co ok"><b>为什么企业知识库场景词法更重要：</b>企业文档里大量是<b>专有名词、编号、产品名、系统名、接口名</b>。这些恰恰是向量的弱项、词法的强项。本项目目标是「面向企业知识库的专业问答助手」（system prompt 原话），语料特性决定了词法通道应该被保护。<br><br>
 所以 1.5 : 1.0 <b>不是拍脑袋，而是语料特性驱动的业务选择</b>。面试时应这样表述——强调它是可配置项且可通过评估集验证，而不是断言它是普适最优。</div>
 <h4>什么时候这个权重会失效</h4>
@@ -2750,22 +2812,22 @@ CREATE VIRTUAL TABLE chunks_fts USING fts5(content, tokenize='trigram');</code><
 <p>这是<b>明确的、有意识的取舍</b>，文档里也如实标注了边界。答面试题时应把它定位为「示例实现 + 生产替换点」，而不是「我们用了 BM25 索引」。</p>
 <p><b>代码定位：</b><code>rag/app.py:135-149</code>（装配）、<code>rag/retrieval/lexical.py:282-302</code>（数据结构）、<code>docs/multi-recall.md</code>「建库阶段」约束表</p>
 `,
-fu:["<b>追问：</b>如果把词法索引换成 ES，RRF 融合还能用吗？ES 自带的 RRF 和本项目的 reciprocal_rank_fusion 有什么区别？\n<div class='fu-a'><b>解题思路</b><p>RRF 只依赖「各通道输出有序排名」，与后端无关——能继续用。区别在融合位置（ES 内 vs 应用层）与可融合通道的数量/自定义性。</p><b>参考答案</b><pre><code>能否继续用：<b>能</b>。RRF 输入是「各通道的有序文档列表」，\n  词法路换成 ES 后仍输出有序结果 → 融合层不变\nES 自带 RRF vs 本项目融合的区别：\n  1. 融合位置：\n     • ES 的 rrf retriever 在<b>引擎内</b>融合（向量+词法同库）\n     • 本项目在<b>应用层</b>融合（可混多引擎、多通道）\n  2. 可融合通道：\n     • ES 主要融<b>同库内</b>检索器（向量+全文）\n     • 本项目可融 <b>任意 Retriever</b>（图谱/规则/改写/ES）\n  3. 自定义性：\n     • ES 的 rrf 参数固定（rank_constant）\n     • 本项目可加 raw_score_weight、source_diversity、\n       <b>去重</b>（ES RRF 不处理跨通道去重/多样性）\n  4. 分数：ES 返回 rrf rank score，本项目的 0.05 tie-break\n     + best_raw_score 诊断是 ES 没有的\n结论：换 ES 后<b>应用层融合仍必要</b>（ES 只负责词法路）</code></pre></div>", "<b>追问：</b>从 SQLite chunks 表重建词法索引，chunk 的 content 能完全还原吗？heading_path 前缀会重复注入吗？\n<div class='fu-a'><b>解题思路</b><p>SQLite 存的 content 是 chunker 注入 heading_path 后的 body（前缀已并入）。重建词法索引用这个 content，前缀已在其中——不会「再注入一次」，但要注意词法索引与向量库用的是同一份注入后文本。</p><b>参考答案</b><pre class=\"mm-src\"><code>flowchart TD\n  S1[\"content 还原：SQLite content = <b>注入 heading_path 后的 body</b>（chunker 生成时已把 [标题路径] 前缀拼进去）<br/>→ 从 chunks 表读 content = <b>完整可还原</b>（含前缀）<br/>→ 重建词法索引时<b>不会再注入一次</b>（前缀已在 content）\"] --> R1[\"风险：若词法索引<b>自己又拼 heading_path</b>（从 metadata 取）<br/>→ 前缀出现两次 → <b>n-gram 膨胀 + 词项重复计分</b>\"]\n  R1 --> F1[\"正确做法 1：词法索引<b>只</b>用 content（已含前缀），不再从 metadata 拼 heading\"]\n  R1 --> F2[\"正确做法 2：统一约定 content 存<b>纯正文</b>，前缀由消费方注入<br/>→ 词法/向量<b>必须同口径</b>（否则两路分词不一致，<b>匹配为 0</b>，见 30 题）\"]\n  F1 --> J1[\"判据：<b>向量路与词法路分词的输入必须逐字一致</b>，重建时先验证 content 与原始 chunk 一致（sha1 比对）\"]\n</code></pre></div>"]},
+fu:["<b>追问：</b>如果把词法索引换成 ES，RRF 融合还能用吗？ES 自带的 RRF 和本项目的 reciprocal_rank_fusion 有什么区别？\n<div class='fu-a'><b>解题思路</b><p>RRF 只依赖「各通道输出有序排名」，与后端无关——能继续用。区别在融合位置（ES 内 vs 应用层）与可融合通道的数量/自定义性。</p><b>参考答案</b><pre><code>能否继续用：<b>能</b>。RRF 输入是「各通道的有序文档列表」，\n  词法路换成 ES 后仍输出有序结果 → 融合层不变\nES 自带 RRF vs 本项目融合的区别：\n  1. 融合位置：\n     • ES 的 RRF retriever 在<b>引擎内</b>融合（向量+词法同库）\n     • 本项目在<b>应用层</b>融合（可混多引擎、多通道）\n  2. 可融合通道：\n     • ES 主要融<b>同库内</b>检索器（向量+全文）\n     • 本项目可融 <b>任意 Retriever</b>（图谱/规则/改写/ES）\n  3. 自定义性：\n     • ES 的 RRF 参数固定（rank_constant）\n     • 本项目可加 raw_score_weight、source_diversity、\n       <b>去重</b>（ES RRF 不处理跨通道去重/多样性）\n  4. 分数：ES 返回 RRF rank score，本项目的 0.05 tie-break\n     + best_raw_score 诊断是 ES 没有的\n结论：换 ES 后<b>应用层融合仍必要</b>（ES 只负责词法路）</code></pre></div>", "<b>追问：</b>从 SQLite chunks 表重建词法索引，chunk 的 content 能完全还原吗？heading_path 前缀会重复注入吗？\n<div class='fu-a'><b>解题思路</b><p>SQLite 存的 content 是 chunker 注入 heading_path 后的 body（前缀已并入）。重建词法索引用这个 content，前缀已在其中——不会「再注入一次」，但要注意词法索引与向量库用的是同一份注入后文本。</p><b>参考答案</b><pre class=\"mm-src\"><code>flowchart TD\n  S1[\"content 还原：SQLite content = <b>注入 heading_path 后的 body</b>（chunker 生成时已把 [标题路径] 前缀拼进去）<br/>→ 从 chunks 表读 content = <b>完整可还原</b>（含前缀）<br/>→ 重建词法索引时<b>不会再注入一次</b>（前缀已在 content）\"] --> R1[\"风险：若词法索引<b>自己又拼 heading_path</b>（从 metadata 取）<br/>→ 前缀出现两次 → <b>n-gram 膨胀 + 词项重复计分</b>\"]\n  R1 --> F1[\"正确做法 1：词法索引<b>只</b>用 content（已含前缀），不再从 metadata 拼 heading\"]\n  R1 --> F2[\"正确做法 2：统一约定 content 存<b>纯正文</b>，前缀由消费方注入<br/>→ 词法/向量<b>必须同口径</b>（否则两路分词不一致，<b>匹配为 0</b>，见 30 题）\"]\n  F1 --> J1[\"判据：<b>向量路与词法路分词的输入必须逐字一致</b>，重建时先验证 content 与原始 chunk 一致（sha1 比对）\"]\n</code></pre></div>"]},
 
 {
-id:34,tier:"P0",core:"bi-encoder 文档侧可预计算、查询时只有一次向量级交互；Cross-Encoder 全程 token 级交互但文档侧不可复用。关键在于：Cross-Encoder 再精确也只能重排喂给它的候选，召回覆盖仍必须靠 BM25 兜底。",cat:"rerank",lv:2,tags:["bi-encoder","Cross-Encoder","联合编码"],
-q:"bi-encoder 和 Cross-Encoder 的本质区别是什么？为什么召回用前者、精排用后者？",
+id:34,tier:"P0",core:"Bi-Encoder 文档侧可预计算、查询时只有一次向量级交互；Cross-Encoder 全程 token 级交互但文档侧不可复用。关键在于：Cross-Encoder 再精确也只能重排喂给它的候选，召回覆盖仍必须靠 BM25 兜底。",cat:"rerank",lv:2,tags:["Bi-Encoder","Cross-Encoder","联合编码"],
+q:"Bi-Encoder 和 Cross-Encoder 的本质区别是什么？为什么召回用前者、精排用后者？",
 think:["是否理解核心差异是 query 与 document 是否在同一模型前向中交互","能否说清由此派生的三个差异：预计算能力、延迟模式、精度","是否理解这决定了它们各自的适用位置"],
 ans:`
 <h4>核心差异：编码方式</h4>
-<table><tr><th></th><th>bi-encoder（本项目的向量通道）</th><th>Cross-Encoder（本项目的 CE 重排）</th></tr>
+<table><tr><th></th><th>Bi-Encoder（本项目的向量通道）</th><th>Cross-Encoder（本项目的 CE 重排）</th></tr>
 <tr><td>编码方式</td><td>query 和 document <b>分别</b>编码成单个向量</td><td>query 和 document <b>拼接</b>后联合编码</td></tr>
 <tr><td>交互粒度</td><td>只有最终向量之间的一次点积</td><td><b>每一层 attention 的 token 级交互</b></td></tr>
 <tr><td>文档侧</td><td><b>可预计算</b>，一次编码永久复用</td><td><b>不可预计算</b>，每个 query 都要重算</td></tr>
 <tr><td>计算量</td><td>N 个文档向量 + 1 次 query 编码 + N 次点积</td><td>N 次联合前向</td></tr>
 <tr><td>缓存友好</td><td>极高（embedding 可缓存数月）</td><td>无</td></tr>
 <tr><td>精度</td><td>较低（信息在编码时被压缩成一个向量）</td><td><b>高</b>（细粒度匹配）</td></tr></table>
-<pre><code># bi-encoder：query 与 doc 在编码时互不知情
+<pre><code># Bi-Encoder：query 与 doc 在编码时互不知情
 q_vec = encode("报销时限")                            # ← 单独编码
 d_vec = encode("员工应在收到发票后 5 个工作日内提交")  # ← 单独编码
 score = cosine(q_vec, d_vec)                         # ← 唯一一次交互，信息已丢失
@@ -2775,8 +2837,8 @@ score = cosine(q_vec, d_vec)                         # ← 唯一一次交互，
    ↓ 12 层 Transformer，每层 self-attention + cross-attention
    ↓ 最后取 [CLS] 向量过一个分类头
 score = sigmoid(Linear(CLS_hidden))</code></pre>
-<h4>bi-encoder 丢失了什么</h4>
-<table><tr><th>信号</th><th>bi-encoder</th><th>Cross-Encoder</th></tr>
+<h4>Bi-Encoder 丢失了什么</h4>
+<table><tr><th>信号</th><th>Bi-Encoder</th><th>Cross-Encoder</th></tr>
 <tr><td><b>词序</b></td><td>「A 报销 B」≈「B 报销 A」</td><td>能区分</td></tr>
 <tr><td><b>否定</b></td><td>「不需要审批」和「需要审批」向量可能接近</td><td>能区分</td></tr>
 <tr><td><b>条件从句</b></td><td>「超过 5000 元需总经理审批」，查询「5000 元以下呢」——向量会认为高度相关（主题相同）</td><td>能识别条件不匹配</td></tr>
@@ -2785,22 +2847,22 @@ score = sigmoid(Linear(CLS_hidden))</code></pre>
 <tr><td><b>部分匹配陷阱</b></td><td>查询「哪些费用不能报销」可能匹配到大量「可以报销」的段落</td><td>能识别「不能」的否定信号</td></tr></table>
 <div class="co"><b>一个具体的 RAG 失败案例：</b>query 是「差旅费超过 5000 元需要谁审批？」，chunk A 是「差旅费超过 5000 元须由 <b>分管副总</b>审批」，chunk B 是「差旅费<b>不需要</b>总监审批的情形包括……」。
 <br><br>
-• <b>bi-encoder</b>：两个 chunk 主题完全相同（差旅费、5000、审批），向量相似度都很高，无法区分。<br>
+• <b>Bi-Encoder</b>：两个 chunk 主题完全相同（差旅费、5000、审批），向量相似度都很高，无法区分。<br>
 • <b>Cross-Encoder</b>：能识别 query 的「需要谁」与 A 的「分管副总」的对应关系，以及 B 的「不需要」与 query 的「需要」的矛盾，<b>把 A 排在 B 前面</b>。
 <br><br>
 <b>这类「主题相同但答案不同」的区分，正是 Cross-Encoder 精排的核心价值。</b></div>
 <h4>为什么必须分工</h4>
-<table><tr><th>用 bi-encoder 做精排</th><th>用 Cross-Encoder 做召回</th></tr>
+<table><tr><th>用 Bi-Encoder 做精排</th><th>用 Cross-Encoder 做召回</th></tr>
 <tr><td>10 万 chunk 全部打分 = 10 万次点积（可并行、可缓存）</td><td>10 万次联合前向</td></tr>
 <tr><td>延迟 ~ms（索引常驻）</td><td>延迟 ~10~30 分钟</td></tr>
 <tr><td>精度不足：正确证据排在 50 名</td><td>精度够但完全无法在线服务</td></tr></table>
-<p>所以必须<b>分工</b>：bi-encoder 负责「快速从 10 万里选出 100 个可能相关的」，Cross-Encoder 负责「在 100 个里精准排出前 20」。</p>
+<p>所以必须<b>分工</b>：Bi-Encoder 负责「快速从 10 万里选出 100 个可能相关的」，Cross-Encoder 负责「在 100 个里精准排出前 20」。</p>
 <h4>ColBERT：第三条路（late interaction）</h4>
-<pre><code># bi-encoder:   1 个文档向量，查询时 1 次交互
+<pre><code># Bi-Encoder:   1 个文档向量，查询时 1 次交互
 # Cross-Encoder: 每对 1 次完整联合前向
 # ColBERT: 每个文档保留 M 个 token 向量
 score(q, d) = Σ_i max_j cosine(q_i, d_j)      # M 次交互，文档侧 token 向量可预计算</code></pre>
-<table><tr><th></th><th>bi-encoder</th><th>ColBERT</th><th>Cross-Encoder</th></tr>
+<table><tr><th></th><th>Bi-Encoder</th><th>ColBERT</th><th>Cross-Encoder</th></tr>
 <tr><td>文档表示</td><td>1 个向量</td><td>M 个 token 向量</td><td>无（运行时计算）</td></tr>
 <tr><td>交互</td><td>1 次</td><td><b>M 次（MaxSim）</b></td><td>全层 attention</td></tr>
 <tr><td>延迟</td><td>最低</td><td><b>中等</b></td><td>最高</td></tr>
@@ -2815,7 +2877,7 @@ score(q, d) = Σ_i max_j cosine(q_i, d_j)      # M 次交互，文档侧 token �
   S1 -- "RRF 融合（100 候选）" --> S2
   S2 --> S3
 </code></pre>
-<div class="co ok"><b>为什么还必须有 BM25 而不是直接 bi-encoder → Cross-Encoder？</b><br><br>
+<div class="co ok"><b>为什么还必须有 BM25 而不是直接 Bi-Encoder → Cross-Encoder？</b><br><br>
 Cross-Encoder 再精确，也只能对<b>喂给它的候选</b>重新排序。如果正确证据根本没进候选池（比如精确编号查询被向量通道漏掉），Cross-Encoder 无能为力。<b>BM25 保证候选池的覆盖面</b>，Cross-Encoder 保证排序精度。<b>两者解决不同问题，缺一不可。</b></div>
 <p><b>代码定位：</b><code>rag/retrieval/retriever.py</code>（向量召回）、<code>rag/retrieval/cross_encoder.py</code>、<code>rag/retrieval/colbert.py</code>、<code>docs/reranking-strategies.md</code></p>
 `,
@@ -3212,7 +3274,7 @@ def normalize_reranker_backend(value: str | None) -&gt; str:
 <h4>两个别名的巧妙之处</h4>
 <pre><code>"bi_encoder" → "none"       # ← 语义等价
 "no_rerank"   → "none"</code></pre>
-<p><b>「bi_encoder 等价于不做二阶段重排」</b>是准确的：使用 bi_encoder 意味着只用 bi-encoder 排序（即纯召回顺序），没有额外的重排。所以如果有人配置 <code>RAG_RERANKER_BACKEND=bi_encoder</code>（一个直觉上合理的写法），系统正确地理解为「不做重排」而不是报错。</p>
+<p><b>「bi_encoder 等价于不做二阶段重排」</b>是准确的：使用 bi_encoder 意味着只用 Bi-Encoder 排序（即纯召回顺序），没有额外的重排。所以如果有人配置 <code>RAG_RERANKER_BACKEND=bi_encoder</code>（一个直觉上合理的写法），系统正确地理解为「不做重排」而不是报错。</p>
 <div class="co ok"><b>归一化必须在装配期做，不能在使用期做。</b>看 <code>RagApplication.__init__</code>：
 <pre><code>self._reranker_backend = normalize_reranker_backend(self.cfg.reranker_backend)
 self._reranker = build_reranker(self.cfg)</code></pre>
@@ -5591,21 +5653,140 @@ function bind(){
     const el=[...document.querySelectorAll('#main .q')].find(x=>Number(x.querySelector('.q-num').textContent)===qid);
     if(!el)return;
     el.classList.add('open');
+    markCurQ(qid);
     // 按清筛选后的最终布局计算目标位置（直接 scrollIntoView 会被滚动锚定带偏）
     const y=el.getBoundingClientRect().top+window.scrollY-88;
     smoothScrollTo(Math.max(0,y));
   }));
-  // 题目锚点面板：点击 ⌖ 钉住开关（方便点选），鼠标移出延迟 400ms 关闭，点外部关闭
+  // 展开态统一换 ✕ 图标（与按钮内 SVG 同规格：18px feather stroke 图标）
+  const svgOf=(body)=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  const IC={
+    cross:svgOf('<circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/>'),
+    book:svgOf('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'),
+    x:svgOf('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'),
+  };
+  // 题目锚点面板：点击 ⌖ 展开、再点 ✕ 收起；不随鼠标移出/点外部自动关闭。
+  // apToggle/tToggle/lToggle 由下方统一的「互斥展开管理器」定义（ⓘ/⌖/§ 三面板最多同时开一个）
   const apop=document.querySelector('.anchor-pop'),abtn=document.querySelector('#anchor');
-  let apHide=null;
-  const apShow=()=>{clearTimeout(apHide);apop.classList.add('open');};
-  const apLaterHide=()=>{clearTimeout(apHide);apHide=setTimeout(()=>apop.classList.remove('open'),400);};
-  abtn.addEventListener('click',e=>{e.stopPropagation();apop.classList.contains('open')?apop.classList.remove('open'):apShow();});
-  abtn.addEventListener('mouseenter',apShow);
-  abtn.addEventListener('mouseleave',apLaterHide);
-  apop.addEventListener('mouseenter',()=>clearTimeout(apHide));
-  apop.addEventListener('mouseleave',apLaterHide);
-  document.addEventListener('click',e=>{if(!apop.contains(e.target)&&!abtn.contains(e.target))apop.classList.remove('open');});
+  abtn.addEventListener('click',e=>{e.stopPropagation();apToggle();});
+  // § 专业名词/公式浮窗：§ 按钮点击展开、再点 ✕ 收起（与 ⌖ 同规约，不自动关闭）；
+  // 点击条目跳转到对应题目并自动收窗（跳转的落点是题目本身，留着浮窗反而挡阅读）。
+  // q = 目标题目编号（点击后按 .an-q 同款方式直达并展开该题）
+  // 名词注释形态：t 标题 / d 一句话短定义 / pts 逐条要点（每点一行，扫读友好）
+  const TERMS=[
+    {t:'RRF · Reciprocal Rank Fusion',d:'多路召回排名融合：只看排名不看分数，量纲天然可比',pts:['k=60：越大排名衰减越平缓','Top-10 相对分差 14.7%，头部仍可比','权重：词法 1.5 / 向量 1.0','低排名翻盘 → 只能调该路权重'],q:21},
+    {t:'BM25 · Okapi BM25（Best Match 25）',d:'词法打分函数（TF-IDF 改进版）：TF 饱和 × IDF',pts:['k1 控制词频饱和，越大越奖励高频','IDF：越罕见的词权重越高','强项：精确编号 / 生僻词 / 近似词','与向量路互补，混合检索缺一不可'],q:102},
+    {t:'IDF · Inverse Document Frequency',d:'逆文档频率：词越罕见，区分度/权重越高',pts:['打分 = TF × IDF：常见词 IDF 近 0','稀有词/专有名词 IDF 高才有区分度','lexical 1.5 > vector 1.0：押注词法命中更可信','该取舍要用消融实验验证，不是拍脑袋'],q:23},
+    {t:'Bi-Encoder · 双塔独立编码',d:'query 与文档分别编码，点积即得分',pts:['文档侧可离线预计算 → 适合大规模召回','Cross-Encoder 联合编码 (query,doc)','CE 每对都要前向 → 只配候选少的精排'],q:34},
+    {t:'ColBERT · token 级 late-interaction 模型',d:'MaxSim 逐 token 取 max 再求和的打分方式',pts:['交互粒度介于无交互(bi)与全交互(CE)之间','文档侧可预计算：比 CE 快、精度接近','代价：token 级向量存储（万文档约百 MB）'],q:36},
+    {t:'source_diversity · 来源多样性',d:'候选池去重 source 数 ÷ 候选总数（0~1）',pts:['≈0：Top-K 高度集中，上下文在复读','与融合层 penalty 构成写/读闭环','低了 → 提高 penalty 再回归 Hit@K'],q:107},
+    {t:'hard_max · 分块硬上限',d:'chunk 大小硬上限：保证装进模型上下文',pts:['超限被 embedding 静默截断（无报错）','被截掉的恰是 chunk 末尾证据','经验值：模型上限的 85~90%（512→448）','给 heading_path + source 前缀留余量'],q:104},
+    {t:'metadata_filter · 统一过滤契约',d:'多路召回必须使用同一份过滤条件',pts:['某路不支持 filter → 显式报错/降级','禁止静默忽略：候选池口径必须一致','否则 RRF 融合的是两个世界的排名'],q:5},
+    {t:'评估指标 · MRR / NDCG / Hit@K …',d:'各回答不同问题，需固定同一标注集一起看',pts:['MRR：首个正确答案的位置','NDCG：相关度分级 + 位置折损','Hit@K：K 内是否命中（二值）','Precision@K / Recall@K：K 条内质量/覆盖'],q:44},
+    {t:'Query Rewriting · 查询改写',d:'把 query 改写成多种措辞再分别召回',pts:['原 query 与改写都检索，RRF 对冲改写风险','只在「含指代词且有历史」时调 LLM','调用率压到总量 10~20%，控制成本'],q:49},
+    {t:'token · 词表基本单位',d:'LLM 词表基本单位（BPE 子词）',pts:['中文 1 字 ≈ 1~2 token，英文 1 token ≈ 0.75 词','chunk 预算 / 上限 / 截断都按 token 计','本仓库按 1 token ≈ 1 字符粗估，偏差靠 hard_max 兜底'],q:14},
+  ];
+  // 公式条目：f 为块级公式，p 为 [参数, 含义] 表（渲染成 参数/含义 小表格，呼应站点文档表格样式）
+  // mx = 数学排版（纯 HTML/CSS：.frac 分式上下叠加、.sum ∑带求和下标、.v 变量斜体/.fn 函数正体）
+  // lg = 公式内符号速注（逐行一句话，排在公式下方）；p = 详细参数表（下方表格）
+  const FORMULAS=[
+    {t:'RRF 融合分',
+     mx:'<span class="fn">fused</span>(<span class="v">d</span>) = <span class="sum"><span class="s-g">∑</span><span class="s-l">c</span></span> <span class="frac"><span class="fr-n"><span class="v">w</span><sub><span class="v">c</span></sub></span><span class="fr-d"><span class="v">k</span> + <span class="v">rank</span><sub><span class="v">c</span></sub></span></span>',
+     lg:[['k','融合常数，默认 60：越大排名衰减越平缓'],['w_c','第 c 路召回权重（词法 1.5 / 向量 1.0）'],['rank_c','文档 d 在第 c 路的排名（1 = 第一）'],['d','候选文档（出现在并集候选池中）']],
+     p:[
+      ['d','候选文档：出现在各路候选池并集中的任一文档'],
+      ['k','融合常数，默认 60（RRF 原论文经验值）：越大排名衰减越平缓；Top-10 相对分差约 14.7%，10 名后逐渐拉平'],
+      ['w_c','第 c 路召回权重，默认词法 1.5 / 向量 1.0；单路低排名想翻盘，调该路权重是唯一合法手段'],
+      ['rank_c','文档 d 在第 c 路的排名（1 = 第一）；未出现在该路则该路贡献 0'],
+    ],q:21},
+    {t:'重排融合分',
+     mx:'<span class="fn">score</span> = 0.95 · <span class="v">s</span><sub><span class="v">model</span></sub> + 0.05 · <span class="v">s</span><sub><span class="v">recall</span></sub>',
+     lg:[['s_model','重排器模型分（0~1）'],['s_recall','召回侧分数，归一化到同量纲'],['0.95/0.05','召回序保留少量兜底权重']],
+     p:[
+      ['s_model','Cross-Encoder / ColBERT 重排器打分（0~1，经归一化/ sigmoid 压缩）'],
+      ['s_recall','召回侧分数归一化到同量纲（RRF 分或 0~1 召回分）；防止重排器单方面压过召回层'],
+      ['0.95 / 0.05','召回序保留少量话语权：重排器失准/超域时召回序兜底；若 0.05 归零，重排器误差会直接全暴露给生成层'],
+    ],q:35},
+    {t:'MRR',
+     mx:'MRR = <span class="frac"><span class="fr-n">1</span><span class="fr-d"><span class="v">n</span></span></span> · <span class="sum"><span class="s-g">∑</span><span class="s-l">i</span></span> <span class="frac"><span class="fr-n">1</span><span class="fr-d"><span class="v">rank</span><sub><span class="v">i</span></sub></span></span>',
+     lg:[['n','评测 query 总数'],['rank_i','第 i 个 query 首个正确答案排名（未命中记 0）']],
+     p:[
+      ['n','评测标注集中的 query 总数'],
+      ['rank_i','第 i 个 query 首个正确答案的排名；未命中记 0（对求和无贡献）'],
+      ['解读','MRR=1.0 表示正确答案全部排第一；0.5 ≈「平均排第 2」。对头部位置敏感，用于诊断「召回到了但排序没排上去」'],
+    ],q:44},
+    {t:'MaxSim（ColBERT）',
+     mx:'<span class="fn">MaxSim</span>(<span class="v">q</span>, <span class="v">d</span>) = <span class="sum"><span class="s-g">∑</span><span class="s-l">t</span></span> max <span class="fn">cos</span>(<span class="v">q</span><sub><span class="v">t</span></sub>, <span class="v">d</span><sub>≤<span class="v">t</span></sub>)',
+     lg:[['q_t','第 t 个 query token 向量'],['d_≤t','文档 token 前缀累积向量（max 遍历全部文档 token）'],['cos','余弦相似度（L2 归一化后等价点积）']],
+     p:[
+      ['q_t','query 第 t 个 token 的编码向量'],
+      ['d_≤t','文档侧到第 t 位的累积 token 向量（max 遍历全部文档 token，即 late interaction）'],
+      ['cos','余弦相似度；向量 L2 归一化后等价于点积，可省一次除法'],
+      ['语义','每个 query token 独立找「最匹配的文档 token」再求和 → 捕捉局部关键证据匹配，对词序/措辞不敏感'],
+    ],q:36},
+    {t:'source_diversity',
+     mx:'<span class="fn">src</span><sub>div</sub> = <span class="frac"><span class="fr-n"><span class="v">n</span><sub><span class="v">unique</span></sub></span><span class="fr-d"><span class="v">n</span><sub><span class="v">candidates</span></sub></span></span>',
+     lg:[['n_unique','候选池去重 source（文件）数'],['n_candidates','候选总数'],['取值','0~1；≈0 上下文高度集中']],
+     p:[
+      ['n_unique','候选池中 distinct source（文件）数'],
+      ['n_candidates','候选总数'],
+      ['取值','0~1；=1 表示每个候选来自不同文件（也警惕候选池过小）；≈0 说明上下文高度集中，融合层降权 penalty 可能失效，应提高 penalty 并回归 Hit@K'],
+    ],q:107},
+  ];
+  const tpop=document.querySelector('.term-pop'),tbtn=document.querySelector('#terms');
+  $('#term-list').innerHTML=
+    `<div class="tm-group">专业名词<span class="n">${TERMS.length}</span></div>`+
+    TERMS.map(x=>`<div class="tm-item" data-q="${x.q}"><b>${x.t}</b><span class="tm-d">${x.d}</span><ul class="tm-pts">${(x.pts||[]).map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join('')+
+    `<div class="tm-group">计算公式<span class="n">${FORMULAS.length}</span></div>`+
+    FORMULAS.map(x=>`<div class="tm-item tm-fm" data-q="${x.q}"><b>${x.t}</b><span class="tm-mx">${x.mx}<span class="symb">${x.lg.map(g=>`<span><b>${g[0]}</b>${g[1]}</span>`).join('')}</span></span><table class="tm-params"><tr><th>参数</th><th>含义</th></tr>${x.p.map(y=>`<tr><td><code>${y[0]}</code></td><td>${y[1]}</td></tr>`).join('')}</table></div>`).join('');
+  // 右侧功能区互斥展开：ⓘ/⌖/§ 三面板最多同时开一个；打开任一个自动收起其余
+  // （图标/title 同步复位），body.pop-open 只要有任一面板展开就保持
+  const lpop=document.querySelector('.legend-pop'),lb=document.querySelector('#legend');
+  const ICI=svgOf('<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>');
+  const PNL=[
+    [apop,abtn,IC.x,IC.cross,'收起题目锚点','题目锚点'],
+    [tpop,tbtn,IC.x,IC.book,'收起名词与公式','专业名词 · 公式'],
+    [lpop,lb,IC.x,ICI,'收起等级说明','等级与难度说明'],
+  ];
+  const closeOthers=(keep)=>PNL.forEach(p=>{
+    if(p[0]!==keep&&p[0].classList.contains('open')){p[0].classList.remove('open');p[1].innerHTML=p[3];p[1].title=p[5];}
+  });
+  const syncPopOpen=()=>document.body.classList.toggle('pop-open',PNL.some(p=>p[0].classList.contains('open')));
+  const togglePanel=(pop,btn,openI,closeI,tO,tC)=>{
+    const open=!pop.classList.contains('open');
+    if(open)closeOthers(pop);
+    pop.classList.toggle('open',open);
+    btn.innerHTML=open?openI:closeI;
+    btn.title=open?tO:tC;
+    syncPopOpen();
+  };
+  const apToggle=()=>togglePanel(apop,abtn,IC.x,IC.cross,'收起题目锚点','题目锚点');
+  const tToggle=()=>togglePanel(tpop,tbtn,IC.x,IC.book,'收起名词与公式','专业名词 · 公式');
+  const lToggle=()=>togglePanel(lpop,lb,IC.x,ICI,'收起等级说明','等级与难度说明');
+  lb.addEventListener('click',e=>{e.stopPropagation();lToggle();});
+  tbtn.addEventListener('click',e=>{e.stopPropagation();tToggle();});
+  // 点击名词/公式条目：跳转到对应题目，面板保持展开（不折叠，方便连续查多个词条）
+  $$('#term-list .tm-item').forEach(a=>a.addEventListener('click',()=>{
+    const qid=Number(a.dataset.q);
+    resetFiltersToAll();
+    const el=[...document.querySelectorAll('#main .q')].find(x=>Number(x.querySelector('.q-num').textContent)===qid);
+    if(!el)return;
+    el.classList.add('open');
+    const y=el.getBoundingClientRect().top+window.scrollY-88;
+    smoothScrollTo(Math.max(0,y));
+  }));
+  // 当前题目高亮：滚动时标记阅读区（视口顶 +140px）内最近一题，右侧题目菜单同步 .cur；
+  // 面板展开时把高亮项滚入面板可视区（block:nearest 不移动页面滚动）
+  const qAll=$$('#main .q');
+  const anqMap=new Map($$('#anchor-list .an-q').map(a=>[Number(a.dataset.q),a]));
+  let curQid=null;
+  const markCurQ=(id)=>{
+    if(curQid===id)return;
+    if(curQid!=null){const p=anqMap.get(curQid);if(p)p.classList.remove('cur');}
+    curQid=id;
+    if(id!=null){const el=anqMap.get(id);if(!el)return;el.classList.add('cur');
+      if(apop.classList.contains('open'))el.scrollIntoView({block:'nearest'});}
+  };
   $('#expand').addEventListener('click',()=>$$('.q').forEach(q=>{if(q.style.display!=='none')q.classList.add('open');}));
   $('#collapse').addEventListener('click',()=>$$('.q').forEach(q=>q.classList.remove('open')));
   const saved=localStorage.getItem('ragx-theme');
@@ -5646,6 +5827,17 @@ function bind(){
       secs.forEach(s=>{if(s.offsetTop<=pos)cur=s.id;});
       const cid=cur.replace('cat-','');
       $$('.nav').forEach(n=>n.classList.toggle('on',n.dataset.cat===cid));
+    }
+    // 题目级：最近进入阅读区（视口顶 +140px）的题目 → 右侧菜单 .cur 高亮；
+    // offsetParent 为 null 的（被筛选隐藏）题目跳过，后续题目顺序更靠下即可 break
+    {
+      const pos=window.scrollY+140;let cq=null;
+      for(const q of qAll){
+        if(!q.offsetParent)continue;
+        if(q.getBoundingClientRect().top+window.scrollY<=pos)cq=Number(q.querySelector('.q-num').textContent);
+        else break;
+      }
+      markCurQ(cq);
     }
   };
   window.addEventListener('scroll',onScroll,{passive:true});

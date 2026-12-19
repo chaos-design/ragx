@@ -154,6 +154,44 @@ export async function renderMarkdown(markdown: string, fromSlug: string): Promis
             : escapeHtml(code);
         return `<pre><code class="${cls}">${body}</code></pre>`;
       },
+      // marked may pass the TableToken object ({ header: cells[],
+      // rows: cells[][] }, v15+) or, in older versions, the pre-rendered
+      // <table> HTML string. Handle both shapes.
+      table(tokenOrStr: unknown) {
+        let inner: string;
+        if (typeof tokenOrStr === "string") {
+          inner = tokenOrStr;
+        } else {
+          const token = tokenOrStr as {
+            header?: Array<{ text: string; align?: string | null }>;
+            rows?: Array<Array<{ text: string; align?: string | null }>>;
+          };
+          // The override is bound to the Renderer instance, so the default
+          // tablecell/tablerow helpers are available on `this`.
+          const r = this as unknown as {
+            tablecell: (cell: { text: string; align?: string | null }) => string;
+            tablerow: (row: { text: string }) => string;
+          };
+          let header = "";
+          let cell = "";
+          for (const c of token.header ?? []) cell += r.tablecell(c);
+          if (cell) header = `<thead>\n${r.tablerow({ text: cell })}\n</thead>\n`;
+          let body = "";
+          for (const row of token.rows ?? []) {
+            cell = "";
+            for (const c of row) cell += r.tablecell(c);
+            body += r.tablerow({ text: cell });
+          }
+          if (body) body = `<tbody>\n${body}\n</tbody>`;
+          inner = `<table>\n${header}${body}</table>\n`;
+        }
+        // Wrap in a scroll container: a bare <table> with display:block
+        // (the old CSS) shrank to content width inside its full-width card,
+        // leaving a big blank strip. The div carries the card chrome and the
+        // horizontal scroll, so narrow tables fill the pane and wide ones
+        // scroll inside it.
+        return `<div class="doc-tbl">${inner}</div>`;
+      },
       heading(tokenOrStr: string | HeadingToken, rawText?: string, rawDepth?: string) {
         const token: HeadingToken =
           typeof tokenOrStr === "string"
