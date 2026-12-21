@@ -161,6 +161,23 @@ body.drill-on{padding-bottom:132px}
 .db-narr .st{font-family:var(--mono);font-size:11px;color:var(--text3)}
 /* ⓪ 全链路静态面板 */
 .pipe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+/* ⓪ 双面板流程图（对齐参考图：预处理 + 运行时） */
+.pipe-diagram{border:1px solid var(--border);border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:14px}
+.pd-panel{padding:6px 0}
+.pd-panel+.pd-panel{border-top:1px dashed var(--border)}
+.pd-kick{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.04em;margin-bottom:9px}
+.pd-kick span{color:var(--text3);font-weight:400}
+.pd-flow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+.pd-box{border:1.5px solid var(--border2);border-radius:8px;background:var(--panel2);padding:7px 10px;font-size:12px;font-weight:600;color:var(--text);cursor:pointer;transition:.15s;line-height:1.35;max-width:200px}
+.pd-box i{display:block;font-style:normal;font-family:var(--mono);font-size:9.5px;color:var(--text3);font-weight:400;margin-top:2px}
+.pd-box:hover{border-color:var(--accent);color:var(--accent)}
+.pd-box.hot{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg);color:var(--accent)}
+.pd-box.pd-star{border-style:dashed;border-color:var(--gold)}
+.pd-a{align-self:center;color:var(--text3);font-weight:400;font-size:13px}
+.pd-metrics{margin-top:9px;font-family:var(--mono);font-size:10.5px;color:var(--text3);border:1px dashed var(--border2);border-radius:6px;padding:6px 10px;cursor:pointer;transition:.15s}
+.pd-metrics:hover{border-color:var(--accent);color:var(--accent)}
+.pd-metrics i{font-style:normal;color:var(--text3);margin-left:8px}
+.pd-metrics.hot{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
 .pipe-card{border:1px solid var(--border);border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);padding:14px 16px}
 .pipe-card.wide{grid-column:1/-1}
 .pc-kick{font-family:var(--mono);font-size:10.5px;color:var(--accent);font-weight:700;margin-bottom:8px}
@@ -168,6 +185,7 @@ body.drill-on{padding-bottom:132px}
 .pc-chunk{border:1px solid var(--border);border-radius:var(--rs);background:var(--panel2);padding:8px 10px;margin-top:8px;font-size:11.5px;line-height:1.6;color:var(--text2)}
 .pc-chunk .ch{font-family:var(--mono);font-size:10.5px;color:var(--text3);margin-bottom:2px}
 .pc-chunk .ch .cid{color:var(--accent);font-weight:700}
+.pc-chunk .ctxline{color:var(--gold);margin-top:3px}
 .pc-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .pc-chips .pc{font-family:var(--mono);font-size:10.5px;color:var(--text2);border:1px solid var(--border2);border-radius:99px;padding:2px 9px;background:var(--panel2)}
 .idx2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -389,7 +407,7 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
       <button data-r="colbert">ColBERT</button>
     </div>
     <span class="tb-spacer"></span>
-    <button class="ibtn" id="guide-btn" title="底部演练台：5 类场景按步骤模拟（全链路 / 定位 / 纠正 / 答案修复）">🧭 阶段演练</button>
+    <button class="ibtn" id="guide-btn" title="底部演练台：6 类场景按步骤模拟（全链路 / 定位 / 纠正 / 答案修复 / 指标纠偏）">🧭 阶段演练</button>
     <button class="ibtn" id="theme-btn" title="切换主题">🌙</button>
   </div>
 </div>
@@ -426,7 +444,37 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">调参之前先看东西从哪来。原始文档 → 分块 → 双索引（向量 + BM25）→ query → 各路召回 → RRF → 重排 → prompt → 生成。下面三块是这条链的「前后两端」：分块与双索引是静态 mock，第四块（生成）与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用。</p>
+      <p class="sec-desc">先按流程图看整条链：<b>预处理</b>（Corpus → 分块 → Contextual 摘要 → 双索引）+ <b>运行时</b>（Query → 多路召回 → RRF 融合 → 重排 → LLM 生成）。流程图中每个方块可点击定位到下方对应区块；演练台每步也会自动高亮当前阶段。下面三块是链的「前后两端」细节：分块与双索引是静态 mock，第四块（生成）与参数状态联动。</p>
+      <div class="pipe-diagram">
+        <div class="pd-panel">
+          <div class="pd-kick">PREPROCESSING · 建库 <span>（with Contextual Retrieval · mock）</span></div>
+          <div class="pd-flow">
+            <span class="pd-box" data-goto="pipe-doc" data-stage="stage-ingest">Corpus<i>12 chunks · 4 sources（mock 语料）</i></span>
+            <b class="pd-a">→</b>
+            <span class="pd-box" data-goto="pipe-doc" data-stage="stage-ingest">Chunk 1…X<i>structure-aware 分块</i></span>
+            <b class="pd-a">→</b>
+            <span class="pd-box pd-star" data-goto="pipe-doc" data-stage="stage-ingest">Contextual Prompt<i>LLM 给每块生成上下文摘要（mock）</i></span>
+            <b class="pd-a">→</b>
+            <span class="pd-box" data-goto="pipe-idx" data-stage="stage-idx">Embedding model<i>→ 向量数据库</i></span>
+            <span class="pd-box" data-goto="pipe-idx" data-stage="stage-idx">TF-IDF / BM25<i>→ 倒排索引</i></span>
+          </div>
+        </div>
+        <div class="pd-panel">
+          <div class="pd-kick">RUNTIME · 查询 <span>（with Reranking）</span></div>
+          <div class="pd-flow">
+            <span class="pd-box" data-goto="sec-ch" data-stage="stage-recall">Query<i>4 条预设 · mock</i></span>
+            <b class="pd-a">→</b>
+            <span class="pd-box" data-goto="sec-ch" data-stage="stage-recall">Multi-Recall<i>向量 TopN + BM25 TopN + 改写</i></span>
+            <b class="pd-a">→</b>
+            <span class="pd-box" data-goto="sec-rrf" data-stage="stage-rrf">Rank fusion · RRF<i>1/(k+rank) 加权 → Top N 候选</i></span>
+            <b class="pd-a">→</b>
+            <span class="pd-box" data-goto="sec-rk" data-stage="stage-rerank">Reranker<i>Cross-Encoder / ColBERT / none → Top K</i></span>
+            <b class="pd-a">→</b>
+            <span class="pd-box" data-goto="pipe-ans" data-stage="stage-gen">Generative LLM<i>→ Response（带引注）</i></span>
+          </div>
+          <div class="pd-metrics" data-goto="metrics" data-stage="stage-metrics">Metrics · MRR@K · Hit@K · Recall@K · Precision@K · NDCG@K<i>评估 Rerank 输出，不参与排序</i></div>
+        </div>
+      </div>
       <div class="pipe-grid" id="pipe-grid"></div>
     </section>
 
@@ -475,19 +523,32 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
           <li><b>prompt top_k</b> —— 重排 Top-N 已足够准、但答案仍缺上下文时，再调进入 prompt 的数量。</li>
         </ol>
       </div>
+      <div class="order">
+        <h4>诊断速查：结果不准 → 看哪个指标 → 修哪一层（对齐参考图 Metrics 虚线）</h4>
+        <table class="stable">
+          <thead><tr><th>指标异常</th><th>疑似层</th><th>先修什么</th></tr></thead>
+          <tbody>
+            <tr><td><b>Recall@K 低</b>（相关证据没进上下文）</td><td>召回层（候选池 / 通道 / 分块）</td><td class="op">扩大 candidate_k → 开更多通道 → 查分块与 metadata（调参顺序 1/2）</td></tr>
+            <tr><td><b>MRR@K 低</b>（证据在池里但不在 Top-1）</td><td>Rank 融合层（rrf_k / 通道权重）</td><td class="op">rrf_k 调大平滑头部 → 调通道权重（调参顺序 3/4）</td></tr>
+            <tr><td><b>Precision@K 低</b>（Top-K 里混入不相关）</td><td>重排层（reranker）</td><td class="op">切 Cross-Encoder / ColBERT → 加多样性惩罚（调参顺序 5）</td></tr>
+            <tr><td><b>NDCG@K 低</b>（分级相关性排序不佳）</td><td>重排层</td><td class="op">比较 reranker backend；仍不行才考虑 prompt top_k（调参顺序 6）</td></tr>
+            <tr><td><b>答案不完整（红字缺失句）</td><td>看对应 chunk 在哪层丢的</td><td class="op">沿 ⓪ 流程图回溯：索引 → 召回 → 融合 → 重排，逐层看它是否还在</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- ⑤ 使用手册 -->
     <section class="sec">
       <div class="sec-head"><span class="sec-num">⑤</span><h2>使用手册</h2></div>
-      <p class="sec-desc">按下面的顺序走一遍，把整条链路摸熟。每步写清「你会看到什么」；预期数值均为 mock 环境实测值（对应该 query 的默认参数组）。不想自己拖？点工具栏「🧭 阶段演练」，底部出现演练台：5 类场景（全链路正常 / 定位·头部偏置 / 答案修复·候选截断 / 纠正·词法盲区 / 关键证据缺失）按步骤模拟，上一步/下一步/自动播放，每步自动改参数并定位到对应区块。⓪ 第 4 块是「参数 → 上下文 → 答案」因果链的终点：上下文缺一块证据，答案就缺一句并标红。</p>
+      <p class="sec-desc">按下面的顺序走一遍，把整条链路摸熟。每步写清「你会看到什么」；预期数值均为 mock 环境实测值（对应该 query 的默认参数组）。不想自己拖？点工具栏「🧭 阶段演练」，底部出现演练台：6 类场景（全链路正常 / 定位·头部偏置 / 答案修复·候选截断 / 纠正·词法盲区 / 关键证据缺失 / 指标驱动纠偏）按步骤模拟，上一步/下一步/自动播放，每步自动改参数并定位到对应区块、同步高亮 ⓪ 流程图的当前层。⓪ 第 4 块是「参数 → 上下文 → 答案」因果链的终点：上下文缺一块证据，答案就缺一句并标红。</p>
       <div class="manual">
         <div class="ms"><span class="n">1</span><div><b>选 query</b> —— 顶部 4 条预设 query 各带一类特征（口语 / 编号 / 术语 / 半精确），标题下的提示栏会给出本 query 的操作建议与预期结果。</div></div>
         <div class="ms"><span class="n">2</span><div><b>读 ① 各路召回</b> —— 每路列 Top-6：名次、原始分（只在本路内可比）、chunk 标题与内容摘录。金色 ★ 是本 query 的主证据；某一路没命中主证据，就是「单通道偏差」的直观例子。</div></div>
         <div class="ms"><span class="n">3</span><div><b>读 ② RRF 融合</b> —— 堆叠条 = 各通道对融合分的贡献（深色段 <code>1/(k+rank)</code> 项、浅色段 raw 补偿）；每行下方小字是该 chunk 的内容摘录；「div −x」是 source 多样性惩罚。</div></div>
         <div class="ms"><span class="n">4</span><div><b>拖参数</b> —— 左侧：通道开关 + 权重、<code>rrf_k</code>、<code>raw_score_weight</code>、多样性惩罚、<code>candidate_k</code>、<code>prompt_top_k</code>。每个参数卡（④）都写了「越大越……」的单调方向。</div></div>
         <div class="ms"><span class="n">5</span><div><b>切重排</b> —— 顶部重排控制：<code>none</code> 保持 RRF 顺序；<code>cross-encoder</code> / <code>ColBERT</code> 按 query-document 交互重打分（mock：偏向真实相关性，ColBERT 带轻微抖动）。</div></div>
-        <div class="ms"><span class="n">6</span><div><b>读 ③ 与指标</b> —— ③ 展示真正进 prompt 的 Top-K 与 prompt 预览（含内容摘录）；上方 4 张指标卡（主证据名次 / MRR / Hit@K / NDCG@K）与 Top-1 判定徽章随操作即时刷新。</div></div>
+        <div class="ms"><span class="n">6</span><div><b>读 ③ 与指标</b> —— ③ 展示真正进 prompt 的 Top-K 与 prompt 预览（含内容摘录）；上方 6 张指标卡（主证据名次 / MRR@K / Hit@K / Precision@K / Recall@K / NDCG@K）与 Top-1 判定徽章随操作即时刷新。</div></div>
       </div>
       <div class="order">
         <h4>推荐演练场景（预期值均为 mock 实测）</h4>
@@ -747,7 +808,11 @@ function metrics(final){
   const DCG = top.reduce((s,d,i)=> s + (Math.pow(2,q.rel[d.id]||0)-1)/Math.log2(i+2), 0);
   const ideal = Object.values(q.rel).filter(r=>r>0).sort((a,b)=>b-a).slice(0,K);
   const IDCG = ideal.reduce((s,r,i)=> s + (Math.pow(2,r)-1)/Math.log2(i+2), 0) || 1;
-  return { K, primaryRank, mrr, hitK, ndcg: DCG/IDCG, maxRel };
+  // Precision@K = TopK 中相关占比；Recall@K = 全部相关中进了 TopK 的比例（mock 标注集）
+  const relAll = Object.values(q.rel).filter(r=>r>0).length;
+  const relTop = top.filter(d=>(q.rel[d.id]||0)>0).length;
+  return { K, primaryRank, mrr, hitK, ndcg: DCG/IDCG, maxRel,
+    precision: relTop/K, recall: relAll? relTop/relAll : 1, relAll };
 }
 
 function computeAll(){
@@ -928,6 +993,8 @@ function renderMetrics(m){
     <div class="metric"><div class="mk">主证据名次 (Top${m.K})</div><div class="mv ${pk===0?"good":(pk>0&&pk<m.K?"mid":"bad")}">${pkTxt}</div><div class="mm">最高 rel 文档名次</div></div>
     <div class="metric"><div class="mk">MRR@${m.K}</div><div class="mv ${cls(m.mrr,.9,.4)}">${fmt(m.mrr,3)}</div><div class="mm">1 / 主证据名次</div></div>
     <div class="metric"><div class="mk">Hit@${m.K}</div><div class="mv ${m.hitK?"good":"bad"}">${hitTxt}</div><div class="mm">Top${m.K} 是否含相关</div></div>
+    <div class="metric"><div class="mk">Precision@${m.K}</div><div class="mv ${cls(m.precision,.6,.3)}">${fmt(m.precision,2)}</div><div class="mm">Top${m.K} 中相关占比</div></div>
+    <div class="metric"><div class="mk">Recall@${m.K}</div><div class="mv ${cls(m.recall,.99,.7)}">${fmt(m.recall,2)}</div><div class="mm">全部相关进 Top${m.K} 比例（${Math.round(m.recall*100)}/${m.relAll}）</div></div>
     <div class="metric"><div class="mk">NDCG@${m.K}</div><div class="mv ${cls(m.ndcg,.85,.5)}">${fmt(m.ndcg,3)}</div><div class="mm">归一化折损累计增益</div></div>`;
 }
 
@@ -1060,9 +1127,9 @@ function renderPipe(){
   const P=$("#pipe-grid");
   P.innerHTML = `
   <div class="pipe-card" id="pipe-doc">
-    <div class="pc-kick">1 · 文档入库 + 分块</div>
+    <div class="pc-kick">1 · 文档入库 + 分块 + Contextual 摘要</div>
     <div class="pc-doc">原始文档（mock 摘录）：<b>《差旅费用报销管理办法》v2.3</b></div>
-    ${["c01","c02","c03"].map(id=>`<div class="pc-chunk"><div class="ch"><span class="cid">${id}</span> · ${CHUNK[id].title} · ${CHUNK[id].src}</div>${CHUNK[id].body}</div>`).join("")}
+    ${["c01","c02","c03"].map(id=>`<div class="pc-chunk"><div class="ch"><span class="cid">${id}</span> · ${CHUNK[id].title} · ${CHUNK[id].src}</div>${CHUNK[id].body}<div class="ch ctxline">contextual（LLM mock）：《办法》v2.3 第${id==="c01"?"三章 报销流程时限":id==="c02"?"三章 审批流": "四章 补贴标准"} · 用于增强 embedding 上下文</div></div>`).join("")}
     <div class="pc-chips"><span class="pc">chunk_size 512</span><span class="pc">overlap 64</span><span class="pc">structure-aware（mock）</span></div>
   </div>
   <div class="pipe-card" id="pipe-idx">
@@ -1121,20 +1188,22 @@ const STAGE_BASE = { rrf_k:60, vector_weight:1.0, lexical_weight:1.5, rewrite_we
 const S=(q,over)=>({ ...STAGE_BASE, query:q, rerank:"none", ...over });
 const SCENARIOS=[
   { name:"全链路 · 正常", steps:[
-    { t:"文档入库 · 分块", focus:"pipe-doc", state:S("q1"),
-      narr:"《差旅费用报销管理办法》（mock 摘录）进入知识库：结构感知分块切出 c01 / c02 / c03 三个 chunk（chunk_size 512 · overlap 64，mock）。" },
+    { t:"Corpus · 分块 + Contextual 摘要", focus:"pipe-doc", state:S("q1"),
+      narr:"Corpus（mock 语料）入库：《差旅费用报销管理办法》分块成 c01/c02/c03；LLM（mock）为每块生成 contextual 摘要，增强 embedding 的上下文。" },
     { t:"双索引构建", focus:"pipe-idx", state:S("q1"),
-      narr:"同一批 chunk 同时构建向量索引（embedding）与 BM25 倒排（关键词）。两索引共享 chunk 与 metadata——这是后面多路召回的前提。" },
-    { t:"各路命中", focus:"sec-ch", state:S("q1"),
-      narr:"「出差回来怎么报销？」被 embed 成向量，同时切词进入词法通道。① 每路只按本路相关性排序：向量擅长口语语义，BM25 因关键词重叠少，c12 冲到 #1。" },
-    { t:"加第 3 路", focus:"sec-rrf", state:S("q1",{active:{vector:true,lexical:true,rewrite:true}}),
-      narr:"打开「改写召回」（口语 query 被改写成关键词再检索）：主证据 c03 进 Top-3，NDCG@8 0.89→0.94。" },
-    { t:"RRF 融合", focus:"sec-rrf", state:S("q1",{active:{vector:true,lexical:true,rewrite:true}}),
-      narr:"② 每路的排名换算成 1/(k+rank) 再按通道权重加权求和；堆叠条 = 各通道贡献。分数不可跨路相加，排名可以。" },
-    { t:"重排", focus:"sec-rk", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
-      narr:"③ cross-encoder 按 query-document 交互重打分：Top-3 变 c01、c03、c08，NDCG@8→1.00。" },
-    { t:"prompt → 生成", focus:"pipe-ans", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
-      narr:"Top-K 上下文进 prompt，LLM 生成带引注的答案（mock）。⓪ 第三块的答案面板是状态联动的：你改任何参数，答案立刻跟着变。" },
+      narr:"同一批 chunk 走两条路：Embedding model → 向量数据库；TF-IDF/BM25 词频 → 倒排索引。两索引共享 chunk 与 metadata。" },
+    { t:"Query · 多路召回", focus:"sec-ch", state:S("q1"),
+      narr:"用户 query「出差回来怎么报销？」（预设 4 类）：向量通道擅长口语语义，BM25 因关键词重叠少把 c12 顶上来。每路各出 TopN。" },
+    { t:"加第 3 路（可选）", focus:"sec-ch", state:S("q1",{active:{vector:true,lexical:true,rewrite:true}}),
+      narr:"打开改写召回：口语 query 改写为关键词再检索，主证据 c03 进 Top-3（NDCG@8 0.89→0.94）。" },
+    { t:"Rank fusion · RRF", focus:"sec-rrf", state:S("q1",{active:{vector:true,lexical:true,rewrite:true}}),
+      narr:"各路排名按 1/(k+rank) 加权求和（公式见顶部卡）：堆叠条 = 各通道贡献。分数不可跨路相加，排名可以。" },
+    { t:"Reranker · Cross-Encoder", focus:"sec-rk", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
+      narr:"重排器对 RRF 候选做 query-document 交互打分（Cross-Encoder / ColBERT / none）：Top-3 变 c01、c03、c08，NDCG@8→1.00。" },
+    { t:"Metrics · 体检单", focus:"metrics", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
+      narr:"6 张指标卡：主证据名次 / MRR / Hit / Precision / Recall / NDCG（@K=8）。它们只评估 Rerank 输出，不参与排序。" },
+    { t:"Generative · LLM 生成", focus:"pipe-ans", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
+      narr:"Top-K 上下文进 prompt，LLM 生成带引注答案（mock，⓪ 第 4 块状态联动）。引注号 = 上下文中 chunk 的顺序。" },
   ]},
   { name:"定位 · 头部偏置", steps:[
     { t:"现象", focus:"sec-rrf", state:S("q1",{rrf_k:10}),
@@ -1186,8 +1255,27 @@ const SCENARIOS=[
     { t:"复验", focus:"pipe-ans", state:S("q1"),
       narr:"⓪ 状态条回到 ✓：3 句全有引注。开发者记住：红色 = 主证据缺失，先查候选池与通道开关，再谈调参。" },
   ]},
+  { name:"指标驱动纠偏", steps:[
+    { t:"现象 · 指标亮红灯", focus:"metrics", state:S("q1",{rrf_k:10}),
+      narr:"MRR@8 从 1.0 掉到 0.5、NDCG@8 0.74：主证据不在 Top-1 了。用户反馈「答案有时不准」，第一步看指标而不是改 prompt。" },
+    { t:"定位 · 是哪一层", focus:"sec-rrf", state:S("q1",{rrf_k:10}),
+      narr:"Recall@8 仍 =1.0（证据全在候选池，召回层无责）→ 问题在 Rank 层：rrf_k=10 头部偏置，词法 #1（c12）把 c01 挤出 Top-1。" },
+    { t:"纠正 1 · 调 RRF 层", focus:"sec-rrf", state:S("q1"),
+      narr:"rrf_k 10→60：头部分差收窄，Top-1 回到 c01，MRR@8 0.5→1.0，NDCG@8 0.74→0.89。" },
+    { t:"纠正 2 · 开 Reranker", focus:"sec-rk", state:S("q1",{rerank:"cross"}),
+      narr:"MRR 已恢复但 Precision@8 仍 0.75（c10 等噪声在 Top-8）：Reranker 切 Cross-Encoder，NDCG@8→1.00，噪声被压下去。" },
+    { t:"复验 · 答案 + 指标全绿", focus:"pipe-ans", state:S("q1",{rerank:"cross"}),
+      narr:"⓪ 答案 3/3 全引注，指标卡全绿。纠偏口诀：指标定层（Recall→召回、MRR→融合、Precision→重排），一次只修一层再复验。" },
+  ]},
 ];
 let curS=0, curI=0, dbTimer=null;
+/* 演练步骤 focus → 流程图阶段方块（高亮当前层） */
+const STAGE_OF={"pipe-doc":"stage-ingest","pipe-idx":"stage-idx","sec-ch":"stage-recall","sec-rrf":"stage-rrf","sec-rk":"stage-rerank","metrics":"stage-metrics","pipe-ans":"stage-gen"};
+function setStageHot(focus){
+  document.querySelectorAll(".pd-box,.pd-metrics").forEach(b=>b.classList.remove("hot"));
+  const st=document.querySelector(`.pipe-diagram [data-stage="${STAGE_OF[focus]}"]`);
+  if(st) st.classList.add("hot");
+}
 function syncControls(){ renderQueryChips(); renderRerankSeg(); renderChannelCtrl(); renderRrfCtrl(); renderScaleCtrl(); }
 function applyStep(){
   const scen=SCENARIOS[curS], step=scen.steps[curI];
@@ -1206,6 +1294,7 @@ function applyStep(){
     window.scrollTo({ top: el.getBoundingClientRect().top+window.scrollY-140, behavior:"smooth" });
     el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
   }
+  setStageHot(step.focus);
 }
 function stepNext(){ if(curI<SCENARIOS[curS].steps.length-1){ curI++; applyStep(); } else stopAuto(); }
 function stepPrev(){ if(curI>0){ curI--; applyStep(); } }
@@ -1228,6 +1317,15 @@ $("#db-play").onclick=()=>{ dbTimer ? stopAuto() : startAuto(); };
 $("#db-next").onclick=()=>{ stopAuto(); stepNext(); };
 $("#db-prev").onclick=()=>{ stopAuto(); stepPrev(); };
 $("#db-exit").onclick=exitDrill;
+/* 流程图方块点击 → 定位到对应区块 */
+document.querySelectorAll(".pipe-diagram [data-goto]").forEach(b=>{
+  b.onclick=()=>{
+    const el=document.getElementById(b.dataset.goto);
+    if(el){ window.scrollTo({ top: el.getBoundingClientRect().top+window.scrollY-90, behavior:"smooth" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+    document.querySelectorAll(".pd-box,.pd-metrics").forEach(x=>x.classList.remove("hot"));
+    b.classList.add("hot");
+  };
+});
 
 /* ================= 主题 ================= */
 function setTheme(t){
