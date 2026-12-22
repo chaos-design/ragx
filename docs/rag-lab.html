@@ -114,9 +114,15 @@ a{color:var(--accent)}
 .slider .sl-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:2px}
 .slider .sl-name{color:var(--text2)}
 .slider .sl-name b{color:var(--text);font-weight:600}
-.slider .sl-val{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600}
+.slider .sl-val{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600;border:1px solid transparent;padding:0 4px}
 .slider input[type=range]{width:100%;height:22px;margin:0;cursor:pointer;accent-color:var(--accent)}
 .slider .sl-desc{font-size:11px;color:var(--text3);margin-top:1px;line-height:1.5}
+/* ≠默认 标记：改动过的参数在左侧亮 amber 徽标，便于对照右侧结果变化 */
+.slider.delta .sl-val{background:var(--amber);border:1px solid var(--amber);color:#14171c}
+.slider.delta .sl-name::after{content:"≠ 默认";margin-left:7px;font-size:9px;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 4px;vertical-align:1px;font-weight:400}
+.wt-row .val{border:1px solid transparent}
+.wt-row.delta .val{border-color:var(--amber);background:var(--amber-bg,transparent);color:var(--amber);font-weight:700}
+.wt-row.delta .val::before{content:"≠ ";font-weight:400}
 .formula-box{font-family:var(--mono);font-size:11px;color:var(--text2);background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--rs);padding:12px 14px}
 .formula-box .fl-cap{font-size:9.5px;letter-spacing:.12em;color:var(--text3);text-transform:uppercase;font-family:var(--mono);margin-bottom:10px;display:flex;align-items:center;gap:6px}
 .formula-box .fl-cap .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:flpulse 2s ease-in-out infinite}
@@ -173,28 +179,41 @@ a{color:var(--accent)}
 .ig-stepno{font-family:var(--mono);font-size:11px;color:var(--text3)}
 .ig-min{margin-left:auto}
 .ig-cap{margin-top:7px;font-size:11px;color:var(--text3);line-height:1.6}
-.ig-steps{margin-top:8px;display:flex;flex-direction:column;gap:6px;max-height:min(44vh,360px);overflow-y:auto}
-.ig-step{border:1px solid var(--border2);background:var(--panel2);border-radius:8px;padding:8px 10px;font-size:12px;transition:.15s}
-.ig-step.on{border-color:var(--accent);background:var(--accent-bg)}
-.ig-step.hot{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-bg,#0000)}
-.ig-step b{display:block;font-size:12.5px}
-.ig-task{color:var(--text2);line-height:1.6;margin-top:3px}
-.ig-link{margin-top:6px;border:1px solid var(--border2);background:var(--panel);color:var(--accent);font-size:11px;padding:2px 8px;border-radius:99px;cursor:pointer;font-family:inherit}
+.ig-steps{margin-top:8px;max-height:min(46vh,400px);overflow-y:auto;padding-right:2px}
+.st-list{display:flex;flex-direction:column}
+.st-item{position:relative;padding:0 0 8px 30px}
+.st-item:last-child{padding-bottom:0}
+.st-item:not(:last-child)::before{content:"";position:absolute;left:11px;top:24px;bottom:2px;width:2px;background:var(--border2)}
+.st-dot{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;border:2px solid var(--border2);background:var(--panel2);color:var(--text3);font-family:var(--mono);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:.15s;z-index:1}
+.st-item.on .st-dot{border-color:var(--gold);color:var(--gold);background:var(--panel)}
+.st-item.on:not(:last-child)::before{background:var(--gold)}
+.st-item.hot .st-dot{box-shadow:0 0 0 3px var(--gold-bg,#0000)}
+.st-body{border:1px solid var(--border2);background:var(--panel2);border-radius:8px;padding:8px 10px;transition:.15s;cursor:pointer}
+.st-item.on .st-body{border-color:var(--gold);background:var(--gold-bg,#0000)}
+.st-item.hot .st-body{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-bg,#0000)}
+.st-t{font-size:12.5px;font-weight:600}
+.st-desc{font-size:11.5px;color:var(--text2);line-height:1.6;margin-top:3px}
+.st-act{margin-top:6px}
+.pt-tabs{display:flex;gap:5px;margin-top:8px}
+.pt-tab{border:1px solid var(--border2);background:var(--panel2);color:var(--text2);font-size:11.5px;padding:3px 10px;border-radius:99px;cursor:pointer;font-family:inherit;transition:.15s}
+.pt-tab:hover{border-color:var(--accent);color:var(--accent)}
+.pt-tab.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.ig-link{border:1px solid var(--border2);background:var(--panel);color:var(--accent);font-size:11px;padding:2px 8px;border-radius:99px;cursor:pointer;font-family:inherit}
 .ig-link:hover{background:var(--accent-bg)}
 .ig-ctrl{display:flex;gap:6px;align-items:center;margin-top:8px}
 .ig-dots{display:flex;gap:4px;align-items:center}
 .ig-dots i{width:7px;height:7px;border-radius:50%;background:var(--border2);display:block;cursor:pointer}
 .ig-dots i.on{background:var(--accent)}
 .ig-dots i.cur{background:var(--gold);box-shadow:0 0 0 3px var(--gold-bg,#0000)}
-.ingest.min .ig-cap,.ingest.min .ig-steps,.ingest.min .ig-ctrl{display:none}
+.ingest.min .pt-tabs,.ingest.min .ig-stepno,.ingest.min .ig-cap,.ingest.min .ig-steps,.ingest.min .ig-ctrl{display:none}
 .ingest.min{padding:6px 10px}
 
 /* ===== 右下角功能提示：参数速查 / 使用手册 / 推荐演练场景 → 点击开浮窗 ===== */
-.tipbar{position:fixed;right:20px;bottom:20px;z-index:81;display:flex;gap:6px}
+.tipbar{position:fixed;right:20px;bottom:20px;z-index:81;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .tip-chip{border:1px solid var(--accent-bd);background:var(--panel);color:var(--accent);font-size:11.5px;padding:5px 12px;border-radius:99px;cursor:pointer;font-family:inherit;font-weight:600;box-shadow:var(--shadow-lg);transition:.15s;white-space:nowrap}
 .tip-chip:hover{background:var(--accent-bg)}
 .tip-chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.tipwin{position:fixed;right:20px;bottom:58px;z-index:76;width:min(480px,calc(100vw - 40px));max-height:62vh;overflow:auto;background:var(--panel);border:1px solid var(--accent-bd);border-radius:var(--r);box-shadow:var(--shadow-lg);display:none}
+.tipwin{position:fixed;right:20px;bottom:134px;z-index:76;width:min(480px,calc(100vw - 40px));max-height:62vh;overflow:auto;background:var(--panel);border:1px solid var(--accent-bd);border-radius:var(--r);box-shadow:var(--shadow-lg);display:none}
 .tipwin.open{display:block}
 .tw-head{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--panel);z-index:1}
 .tw-t{font-size:12.5px;font-weight:700}
@@ -205,8 +224,7 @@ a{color:var(--accent)}
 .tw-body .cheat{margin-bottom:0}
 
 /* mock 数据抽屉（右侧滑出，零布局位移） */
-.drawer-mask{position:fixed;inset:0;z-index:71;background:rgba(15,17,21,.35);opacity:0;pointer-events:none;transition:opacity .25s}
-.drawer-mask.open{opacity:1;pointer-events:auto}
+.drawer-mask{display:none} /* 按需求去掉蒙层：抽屉为纯叠加浮层，不遮挡背景交互 */
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,94vw);z-index:75;background:var(--panel);border-left:1px solid var(--border);box-shadow:-8px 0 40px rgba(16,24,40,.2);transform:translateX(105%);transition:transform .28s ease;display:flex;flex-direction:column}
 .drawer.open{transform:none}
 .dw-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
@@ -222,7 +240,12 @@ a{color:var(--accent)}
 .dw-sec.on{display:block}
 .dw-sec h4{margin:0 0 8px;font-size:13px}
 .dw-sec .dws{font-size:11.5px;color:var(--text3);margin:0 0 10px;line-height:1.6}
-.jsonbox{font-family:var(--mono);font-size:10.5px;line-height:1.7;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--rs);padding:10px 12px;color:var(--text2);overflow-x:hidden;overflow-y:auto;max-height:340px;white-space:pre-wrap;word-break:break-word}
+.jsonbox{display:flex;flex-direction:column;font-family:var(--mono);font-size:10.5px;line-height:1.7;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--rs);color:var(--text2);overflow-x:hidden}
+.jb-head{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--code-bd);background:var(--panel2);font-size:10.5px;flex-shrink:0}
+.jb-file{color:var(--accent);font-weight:700}
+.jb-mock{margin-left:auto;color:var(--text3);font-size:9.5px}
+.jb-code{padding:10px 12px;white-space:pre-wrap;word-break:break-word;overflow-y:auto;max-height:340px}
+.jb-code .jcom{color:var(--text3)}
 .jsonbox .jkey{color:var(--accent)}
 .jsonbox .jstr{color:var(--green)}
 .jsonbox .jnum{color:var(--amber)}
@@ -477,7 +500,7 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   <aside class="side">
     <div class="card card-pad">
       <h3>召回通道</h3>
-      <p class="sub">开关决定这一路是否参与融合；权重决定该路在 RRF 里的话语权。</p>
+      <p class="sub">开关决定这一路是否参与融合；权重决定该路在 RRF 里的话语权。改动过的参数亮 amber「≠ 默认」标记，右侧 ①②③ 与指标即时重算。</p>
       <div id="channel-ctrl"></div>
     </div>
 
@@ -504,24 +527,7 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">先看 <b>运行时</b>流程图（Query → 多路召回 → RRF 融合 → 重排 → LLM 生成），方块可点击定位到下方对应区块。<b>建库</b>（PREPROCESSING）流程在左下角浮层「⚙ 建库流程」：展开/收起，按 ①→⑤ 逐步查看每一层要执行的任务，「数据形态」开对应 mock 数据抽屉。参数速查 / 使用手册 / 推荐演练场景在右下角功能提示（⚡ 📖 🎬）点开浮窗。演练台每步也会自动高亮当前层。下方生成块与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用。</p>
-      <div class="pipe-diagram">
-        <div class="pd-panel">
-          <div class="pd-kick">RUNTIME · 查询 <span>（with Reranking）</span></div>
-          <div class="pd-flow">
-            <span class="pd-box" data-goto="sec-ch" data-stage="stage-recall">Query<i>4 条预设 · mock</i></span>
-            <b class="pd-a">→</b>
-            <span class="pd-box" data-goto="sec-ch" data-stage="stage-recall">Multi-Recall<i>向量 TopN + BM25 TopN + 改写</i></span>
-            <b class="pd-a">→</b>
-            <span class="pd-box" data-goto="sec-rrf" data-stage="stage-rrf">Rank fusion · RRF<i>1/(k+rank) 加权 → Top N 候选</i></span>
-            <b class="pd-a">→</b>
-            <span class="pd-box" data-goto="sec-rk" data-stage="stage-rerank">Reranker<i>Cross-Encoder / ColBERT / none → Top K</i></span>
-            <b class="pd-a">→</b>
-            <span class="pd-box" data-goto="pipe-ans" data-stage="stage-gen">Generative LLM<i>→ Response（带引注）</i></span>
-          </div>
-          <div class="pd-metrics" data-goto="metrics" data-stage="stage-metrics">Metrics · MRR@K · Hit@K · Recall@K · Precision@K · NDCG@K<i>评估 Rerank 输出，不参与排序</i></div>
-        </div>
-      </div>
+      <p class="sec-desc">完整链路收进左下角「🗺 全链路流程」浮窗：<b>建库 5 步</b>（Corpus → 分块 → Contextual 摘要 → 双索引）+ <b>查询 6 步</b>（Query → 多路召回 → RRF → 重排 → 指标 → 生成），step 组件按步展示每层要执行的任务——建库步「数据形态」开 mock 抽屉，查询步「定位」跳到对应内容区。参数速查 / 使用手册 / 推荐演练场景在右下角功能提示（⚡ 📖 🎬）点开浮窗。演练台每步自动与浮窗对位高亮。下方生成块与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用。</p>
       <div class="pipe-grid" id="pipe-grid"></div>
     </section>
 
@@ -595,14 +601,18 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   <div class="dw-body" id="dw-body"></div>
 </aside>
 
-<!-- 左下角浮层「建库流程」：PREPROCESSING 5 步任务，展开/收起，按步查看 -->
-<aside class="ingest min" id="ingest" aria-label="建库流程浮层">
+<!-- 左下角浮层「全链路流程」：建库 5 步 + 查询 6 步，step 组件，展开/收起 -->
+<aside class="ingest min" id="ingest" aria-label="全链路流程浮层">
   <div class="ig-head">
-    <span class="ig-tag">⚙ 建库流程</span>
+    <span class="ig-tag">🗺 全链路流程</span>
+    <div class="pt-tabs">
+      <button class="pt-tab on" data-pt="ing" type="button" title="PREPROCESSING · 建库">🏗 建库</button>
+      <button class="pt-tab" data-pt="rt" type="button" title="RUNTIME · 查询">🔍 查询</button>
+    </div>
     <span class="ig-stepno" id="ig-stepno"></span>
-    <button class="ibtn" id="ig-min" type="button" title="展开建库流程">⌃</button>
+    <button class="ibtn ig-min" id="ig-min" type="button" title="展开全链路流程">⌃ 展开</button>
   </div>
-  <div class="ig-cap">PREPROCESSING（with Contextual Retrieval · mock）：①→⑤ 每步要看它要执行的任务；「数据形态」开对应 mock 数据抽屉。</div>
+  <div class="ig-cap" id="ig-cap">PREPROCESSING（with Contextual Retrieval · mock）：每步写清该层要执行的任务；「数据形态」开对应 mock 数据抽屉。</div>
   <div class="ig-steps" id="ig-steps"></div>
   <div class="ig-ctrl">
     <button class="ibtn" id="ig-prev" title="上一步">◀</button>
@@ -651,14 +661,14 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
       </div>
     </div>
     <div class="tw-sec" data-tip="manual" hidden>
-      <p class="sec-desc">按下面的顺序走一遍，把整条链路摸熟。每步写清「你会看到什么」；预期数值均为 mock 环境实测值（对应该 query 的默认参数组）。不想自己拖？点工具栏「🧭 阶段演练」，<b>页面底部居中</b>浮出演练台（可收起）：6 类场景按流程图时间轴模拟，上一步/下一步/自动播放，进度点可点；预处理步骤自动与左下「⚙ 建库流程」浮层对位并打开「📦 mock 数据」抽屉看数据形态（Corpus 原文 → chunk → embedding 数据集 → BM25 倒排），运行时步骤只在内容区内最小化定位、不滚顶。⓪ 生成块与参数状态联动：上下文缺一块证据，答案就缺一句并标红。</p>
-      <div class="manual">
-        <div class="ms"><span class="n">1</span><div><b>选 query</b> —— 顶部 4 条预设 query 各带一类特征（口语 / 编号 / 术语 / 半精确），标题下的提示栏会给出本 query 的操作建议与预期结果。</div></div>
-        <div class="ms"><span class="n">2</span><div><b>读 ① 各路召回</b> —— 每路列 Top-6：名次、原始分（只在本路内可比）、chunk 标题与内容摘录（全文展示）。金色 ★ 是本 query 的主证据；某一路没命中主证据，就是「单通道偏差」的直观例子。</div></div>
-        <div class="ms"><span class="n">3</span><div><b>读 ② RRF 融合</b> —— 堆叠条 = 各通道对融合分的贡献（深色段 <code>1/(k+rank)</code> 项、浅色段 raw 补偿）；每行下方小字是该 chunk 的内容摘录；「div −x」是 source 多样性惩罚。</div></div>
-        <div class="ms"><span class="n">4</span><div><b>拖参数</b> —— 左侧：通道开关 + 权重、<code>rrf_k</code>、<code>raw_score_weight</code>、多样性惩罚、<code>candidate_k</code>、<code>prompt_top_k</code>。每个参数卡（⚡ 参数速查浮窗）都写了「越大越……」的单调方向。</div></div>
-        <div class="ms"><span class="n">5</span><div><b>切重排</b> —— 顶部重排控制：<code>none</code> 保持 RRF 顺序；<code>cross-encoder</code> / <code>ColBERT</code> 按 query-document 交互重打分（mock：偏向真实相关性，ColBERT 带轻微抖动）。</div></div>
-        <div class="ms"><span class="n">6</span><div><b>读 ③ 与指标</b> —— ③ 展示真正进 prompt 的 Top-K 与 prompt 预览（含内容摘录）；上方 6 张指标卡（主证据名次 / MRR@K / Hit@K / Precision@K / Recall@K / NDCG@K）与 Top-1 判定徽章随操作即时刷新。</div></div>
+      <p class="sec-desc">六步摸熟整条链路；不想手动？点工具栏「🧭 阶段演练」，底部居中演练台按流程图时间轴播放（进度点可点）。</p>
+      <div class="st-list manual-st">
+        <div class="st-item"><span class="st-dot">1</span><div class="st-body"><div class="st-t">选 query</div><div class="st-desc">顶部 4 条预设各带一类特征（口语 / 编号 / 术语 / 半精确），提示栏给出建议动作</div></div></div>
+        <div class="st-item"><span class="st-dot">2</span><div class="st-body"><div class="st-t">读 ① 各路召回</div><div class="st-desc">每路 Top-6 命中内容与摘录；金 ★ = 主证据，某路没命中 = 单通道偏差</div></div></div>
+        <div class="st-item"><span class="st-dot">3</span><div class="st-body"><div class="st-t">读 ② RRF 融合</div><div class="st-desc">堆叠条看各通道贡献占比；「div −x」是 source 多样性惩罚</div></div></div>
+        <div class="st-item"><span class="st-dot">4</span><div class="st-body"><div class="st-t">拖参数</div><div class="st-desc">左侧通道 / rrf_k / candidate_k 等；改动即亮「≠默认」标记，右侧即时重算</div></div></div>
+        <div class="st-item"><span class="st-dot">5</span><div class="st-body"><div class="st-t">切重排</div><div class="st-desc">none / Cross-Encoder / ColBERT，看 Top-K 怎么重排</div></div></div>
+        <div class="st-item"><span class="st-dot">6</span><div class="st-body"><div class="st-t">读 ③ 与指标</div><div class="st-desc">答案引注是否齐全 + 6 张指标卡定位问题层；⓪ 生成块随上下文联动红/绿</div></div></div>
       </div>
     </div>
     <div class="tw-sec" data-tip="scen" hidden>
@@ -954,9 +964,11 @@ function renderChannelCtrl(){
       const key=el.dataset.w;
       state[key]=parseFloat(el.value);
       $("#wval-"+key).textContent=fmt(state[key],1);
+      markWtDelta(key);
       renderAll();
     };
   });
+  CHANNELS.forEach(ch=>markWtDelta(ch.key+"_weight"));
 }
 
 function slider(id,label,desc,min,max,step,val,fmtN,onChange,unit=""){
@@ -966,21 +978,26 @@ function slider(id,label,desc,min,max,step,val,fmtN,onChange,unit=""){
     <div class="sl-desc">${desc}</div>
   </div>`;
 }
+/* ≠默认 标记：滑块值偏离 DEFAULTS 时亮 amber 徽标（帮观察者对照参数变化 → 结果变化） */
+function markDelta(id,key){ const el=document.getElementById(id); if(!el) return; el.closest(".slider").classList.toggle("delta", state[key]!==DEFAULTS[key]); }
+function markWtDelta(key){ document.querySelectorAll("#channel-ctrl .wt-row").forEach(r=>{ const el=r.querySelector("[data-w]"); if(el && el.dataset.w===key) r.classList.toggle("delta", state[key]!==DEFAULTS[key]); }); }
 function renderRrfCtrl(){
   $("#rrf-ctrl").innerHTML =
     slider("rrf-k","rrf_k","平滑常数：越大排名差异越平缓，越小越强调头部。",1,150,1,state.rrf_k,v=>v)+
     slider("raw-w","raw_score_weight","本路原始分的轻量补偿权重（先按本路最大分归一）。",0,0.2,0.01,state.raw_score_weight,v=>fmt(v,2));
-  $("#rrf-k").oninput=e=>{ state.rrf_k=+e.target.value; $("#rrf-k-v").textContent=state.rrf_k; renderAll(); };
-  $("#raw-w").oninput=e=>{ state.raw_score_weight=+e.target.value; $("#raw-w-v").textContent=fmt(state.raw_score_weight,2); renderAll(); };
+  $("#rrf-k").oninput=e=>{ state.rrf_k=+e.target.value; $("#rrf-k-v").textContent=state.rrf_k; markDelta("rrf-k","rrf_k"); renderAll(); };
+  $("#raw-w").oninput=e=>{ state.raw_score_weight=+e.target.value; $("#raw-w-v").textContent=fmt(state.raw_score_weight,2); markDelta("raw-w","raw_score_weight"); renderAll(); };
+  markDelta("rrf-k","rrf_k"); markDelta("raw-w","raw_score_weight");
 }
 function renderScaleCtrl(){
   $("#scale-ctrl").innerHTML =
     slider("div-p","source_diversity_penalty","同一 source 连续占位时的降权，提高上下文多样性。",0,0.05,0.001,state.source_diversity_penalty,v=>fmt(v,3))+
     slider("cand-k","candidate_k","每路召回的候选数量下限（本 mock 池 12 条；真实默认 100）。",2,12,1,state.candidate_k,v=>v)+
     slider("top-k","prompt_top_k","重排后进入 prompt 的上下文条数（真实默认 20）。",1,12,1,state.prompt_top_k,v=>v);
-  $("#div-p").oninput=e=>{ state.source_diversity_penalty=+e.target.value; $("#div-p-v").textContent=fmt(state.source_diversity_penalty,3); renderAll(); };
-  $("#cand-k").oninput=e=>{ state.candidate_k=+e.target.value; $("#cand-k-v").textContent=state.candidate_k; renderAll(); };
-  $("#top-k").oninput=e=>{ state.prompt_top_k=+e.target.value; $("#top-k-v").textContent=state.prompt_top_k; renderAll(); };
+  $("#div-p").oninput=e=>{ state.source_diversity_penalty=+e.target.value; $("#div-p-v").textContent=fmt(state.source_diversity_penalty,3); markDelta("div-p","source_diversity_penalty"); renderAll(); };
+  $("#cand-k").oninput=e=>{ state.candidate_k=+e.target.value; $("#cand-k-v").textContent=state.candidate_k; markDelta("cand-k","candidate_k"); renderAll(); };
+  $("#top-k").oninput=e=>{ state.prompt_top_k=+e.target.value; $("#top-k-v").textContent=state.prompt_top_k; markDelta("top-k","prompt_top_k"); renderAll(); };
+  markDelta("div-p","source_diversity_penalty"); markDelta("cand-k","candidate_k"); markDelta("top-k","prompt_top_k");
 }
 
 function renderHint(all){
@@ -1249,22 +1266,31 @@ function renderPipe(){
   </div>`;
 }
 const DW_TABS=[["corpus","Corpus 原文"],["chunk","chunk 分块"],["embed","embedding 数据集"],["bm25","BM25 倒排索引"]];
+/* 极简 JSON 语法高亮：键 / 字符串 / 数字 / 布尔（mock 数据用，非生产级解析器） */
+function hlJson(s){
+  return s.replace(/("(?:[^"\\]|\\.)*")(\s*:)?|\b(true|false)\b|-?\b\d+(?:\.\d+)?\b/g,(m,str,colon,kw)=>{
+    if(str!==undefined) return colon!==undefined?`<span class="jkey">${str}</span>${colon}`:`<span class="jstr">${str}</span>`;
+    if(kw) return `<span class="jstr">${kw}</span>`;
+    return `<span class="jnum">${m}</span>`;
+  });
+}
+function jbHead(file){ return `<div class="jb-head"><span class="jb-file">${file}</span><span class="jb-mock">mock · 非生产数据</span></div>`; }
 function renderDrawer(){
   $("#dw-tabs").innerHTML=DW_TABS.map(([k,l],i)=>`<button data-k="${k}" class="${i===0?"on":""}" type="button">${l}</button>`).join("");
   $("#dw-body").innerHTML = `
   <div class="dw-sec on" data-k="corpus"><h4>Corpus · 原始文档（mock）</h4>
     <p class="dws">建库前的原始语料：一整篇文档，尚未分块。真实系统里是 PDF / 网页 / 代码文件；这里是手工摘录的 mock 原文。</p>
-    <div class="jsonbox"><span class="jkey">${RAW_DOC.title}</span>\n\n${RAW_DOC.raw}</div></div>
+    <div class="jsonbox">${jbHead("corpus.md")}<div class="jb-code"><span class="jcom">// ${RAW_DOC.title}</span>\n\n${RAW_DOC.raw}</div></div></div>
   <div class="dw-sec" data-k="chunk"><h4>chunk · 分块后的形态</h4>
     <p class="dws">structure-aware 分块器把原文切成 chunk（chunk_size 512 · overlap 64，mock）；每块带 meta，并挂 LLM 生成的 contextual 摘要（Contextual Retrieval）。</p>
-    <div class="jsonbox">${chunkJson()}</div></div>
+    <div class="jsonbox">${jbHead("chunks.json")}<div class="jb-code">${hlJson(chunkJson())}</div></div></div>
   <div class="dw-sec" data-k="embed"><h4>embedding 数据集（向量库里的形态）</h4>
     <p class="dws">每块 chunk 过 Embedding model（mock 1536 维）落进向量库：id + 向量 + meta。查询时 query 也过同一个 model，按余弦相似度取 Top-N。这里只展示前 5 维。</p>
-    <div class="jsonbox">${embedJson()}</div></div>
+    <div class="jsonbox">${jbHead("embeddings.json")}<div class="jb-code">${hlJson(embedJson())}</div></div></div>
   <div class="dw-sec" data-k="bm25"><h4>BM25 倒排索引（词法库里的形态）</h4>
     <p class="dws">词法通道 = 倒排索引：term → posting list（哪些 chunk 含该词）+ IDF 权重。精确编号 / 术语靠它命中。</p>
-    <table class="invtbl"><thead><tr><th>term</th><th>posting list（含该词的 chunk）</th><th>IDF</th></tr></thead>
-    <tbody>${INV_IDX.map(([t,docs,idf])=>`<tr><td><code>${t}</code></td><td>${docs.map(d=>`<code>${d}</code>`).join(" ")}</td><td>${idf}</td></tr>`).join("")}</tbody></table></div>`;
+    <div class="jsonbox">${jbHead("bm25_inverted.idx")}<table class="invtbl"><thead><tr><th>term</th><th>posting list（含该词的 chunk）</th><th>IDF</th></tr></thead>
+    <tbody>${INV_IDX.map(([t,docs,idf])=>`<tr><td><code>${t}</code></td><td>${docs.map(d=>`<code>${d}</code>`).join(" ")}</td><td>${idf}</td></tr>`).join("")}</tbody></table></div></div>`;
   $("#dw-tabs").querySelectorAll("button").forEach(b=>{
     b.onclick=()=>{ $("#dw-tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); $("#dw-body").querySelectorAll(".dw-sec").forEach(s=>s.classList.toggle("on",s.dataset.k===b.dataset.k)); };
   });
@@ -1283,48 +1309,80 @@ $("#dw-close").onclick=closeDrawer;
 $("#drawer-mask").onclick=closeDrawer;
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeDrawer(); closeTip(); } });
 
-/* ================= 左下浮层「建库流程」（PREPROCESSING 5 步任务） ================= */
+/* ================= 左下浮窗「全链路流程」：建库 5 步 + 查询 6 步（step 组件） ================= */
 const INGEST_STEPS=[
-  { t:"① Corpus · 原始语料入库", dw:"corpus", stage:"stage-ingest",
+  { t:"Corpus · 原始语料入库", dw:"corpus", stage:"stage-ingest",
     task:"读入 4 类源文档（policy / prd / code / qa）→ 清洗与结构对齐 → 落成 RAW_DOC 原文（mock 摘录）" },
-  { t:"② 分块 · chunk 形态", dw:"chunk", stage:"stage-ingest",
+  { t:"分块 · chunk 形态", dw:"chunk", stage:"stage-ingest",
     task:"structure-aware 分块：按标题 / 段落切，单块 ~512 token、~10% 重叠 → 12 个 chunk（c01–c12），各带 source / title 元数据" },
-  { t:"③ Contextual 摘要", dw:"chunk", stage:"stage-ingest",
+  { t:"Contextual 摘要", dw:"chunk", stage:"stage-ingest",
     task:"LLM 给每个 chunk 生成一句上下文摘要 → 拼在原文前再入库（Contextual Retrieval，mock）" },
-  { t:"④ Embedding 向量索引", dw:"embed", stage:"stage-idx",
+  { t:"Embedding 向量索引", dw:"embed", stage:"stage-idx",
     task:"每块过 Embedding model → 1536 维 float32 向量 → 建 ANN 向量数据库（mock 3 条示意）" },
-  { t:"⑤ BM25 倒排索引", dw:"bm25", stage:"stage-idx",
+  { t:"BM25 倒排索引", dw:"bm25", stage:"stage-idx",
     task:"分词 → 建倒排索引（term → postings）并算 IDF，供词法召回使用" },
 ];
-let igI=0;
-function renderIngest(){
-  $("#ig-steps").innerHTML=INGEST_STEPS.map((s,j)=>`
-    <div class="ig-step ${j===igI?"on":""}" data-stage="${s.stage}">
-      <b>${s.t}</b>
-      <div class="ig-task">${s.task}</div>
-      <button class="ig-link" data-dw="${s.dw}" type="button">数据形态 · ${DW_TABS.find(x=>x[0]===s.dw)[1]}</button>
-    </div>`).join("");
-  $("#ig-steps").querySelectorAll(".ig-link").forEach(b=>b.onclick=()=>openDrawer(b.dataset.dw));
-  $("#ig-steps").querySelectorAll(".ig-step").forEach((el,j)=>el.onclick=()=>{ igI=j; renderIngest(); });
-  $("#ig-stepno").textContent=`步骤 ${igI+1}/${INGEST_STEPS.length}`;
-  $("#ig-dots").innerHTML=INGEST_STEPS.map((s,j)=>`<i class="${j<igI?"on":""} ${j===igI?"cur":""}" title="${s.t}"></i>`).join("");
-  $("#ig-dots").querySelectorAll("i").forEach((d,j)=>d.onclick=()=>{ igI=j; renderIngest(); });
+const RT_STEPS=[
+  { t:"Query · 预设输入", focus:"sec-ch", stage:"stage-recall",
+    task:"4 条预设 query（口语 / 编号 / 术语 / 半精确），标题下提示栏给出建议动作" },
+  { t:"Multi-Recall · 多路召回", focus:"sec-ch", stage:"stage-recall",
+    task:"向量 Top-N + BM25 Top-N + 改写通道，各通道在自己空间内独立排序" },
+  { t:"Rank fusion · RRF", focus:"sec-rrf", stage:"stage-rrf",
+    task:"1/(k+rank) × 通道权重 换算成可比较的融合分 → candidate_k 候选池" },
+  { t:"Rerank · 重排", focus:"sec-rk", stage:"stage-rerank",
+    task:"none / Cross-Encoder / ColBERT 按 query-document 交互重打分，取前 top_k 条" },
+  { t:"Metrics · 体检", focus:"metrics", stage:"stage-metrics",
+    task:"MRR@K / Hit@K / Precision@K / Recall@K / NDCG@K，只用于定位哪一层出问题，不参与排序" },
+  { t:"Generative · LLM 生成", focus:"pipe-ans", stage:"stage-gen",
+    task:"Top-K 进 prompt 生成答案；上下文缺证据 → ⓪ 答案缺句并标红" },
+];
+const RT_LBL={"sec-ch":"① 各路召回","sec-rrf":"② RRF 融合","sec-rk":"③ 重排","metrics":"指标卡","pipe-ans":"⓪ 答案"};
+const PIPE_CAP={
+  ing:"PREPROCESSING（with Contextual Retrieval · mock）：每步写清该层要执行的任务；「数据形态」开对应 mock 数据抽屉。",
+  rt:"RUNTIME（with Reranking · mock）：每步「定位」跳到对应内容区；演练台每步会自动与当前步对位。",
+};
+let pipeTab="ing", pipeI=0;
+const pipeSteps=()=>pipeTab==="ing"?INGEST_STEPS:RT_STEPS;
+function renderPipePanel(){
+  const S=pipeSteps();
+  pipeI=Math.min(pipeI,S.length-1);
+  $("#ig-steps").innerHTML=`<div class="st-list">`+S.map((s,j)=>`
+    <div class="st-item ${j===pipeI?"on":""}" data-stage="${s.stage}">
+      <span class="st-dot">${j+1}</span>
+      <div class="st-body">
+        <div class="st-t">${s.t}</div>
+        <div class="st-desc">${s.task}</div>
+        ${s.dw
+          ? `<div class="st-act"><button class="ig-link" data-dw="${s.dw}" type="button">数据形态 · ${DW_TABS.find(x=>x[0]===s.dw)[1]}</button></div>`
+          : `<div class="st-act"><button class="ig-link" data-goto="${s.focus}" type="button">定位 · ${RT_LBL[s.focus]}</button></div>`}
+      </div>
+    </div>`).join("")+`</div>`;
+  $("#ig-steps").querySelectorAll("[data-dw]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); openDrawer(b.dataset.dw); });
+  $("#ig-steps").querySelectorAll("[data-goto]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const el=document.getElementById(b.dataset.goto); focusEl(el); setStageHot(b.closest(".st-item").dataset.stage); });
+  $("#ig-steps").querySelectorAll(".st-item").forEach((el,j)=>el.onclick=()=>{ pipeI=j; renderPipePanel(); });
+  $("#ig-stepno").textContent=`步骤 ${pipeI+1}/${S.length}`;
+  $("#ig-dots").innerHTML=S.map((s,j)=>`<i class="${j<pipeI?"on":""} ${j===pipeI?"cur":""}" title="${s.t}"></i>`).join("");
+  $("#ig-dots").querySelectorAll("i").forEach((d,j)=>d.onclick=()=>{ pipeI=j; renderPipePanel(); });
+  $("#ig-cap").textContent=PIPE_CAP[pipeTab];
+  document.querySelectorAll(".pt-tab").forEach(b=>b.classList.toggle("on",b.dataset.pt===pipeTab));
+}
+/* 演练联动：按 tab + 步号对齐（展开浮窗并高亮当前步） */
+function pipeSync(tab,i){
+  pipeTab=tab; pipeI=i;
+  renderPipePanel();
+  const el=$("#ingest"); el.classList.remove("min"); syncIgMin();
 }
 function syncIgMin(){
   const min=$("#ingest").classList.contains("min");
   const b=$("#ig-min");
   b.textContent = min?"⌃ 展开":"⌄ 收起";
-  b.title = min?"展开建库流程":"收起建库流程";
-}
-function ingestGoto(i){
-  igI=Math.max(0,Math.min(INGEST_STEPS.length-1,i));
-  renderIngest();
-  const el=$("#ingest"); el.classList.remove("min"); syncIgMin();
+  b.title = min?"展开全链路流程":"收起全链路流程";
 }
 $("#ig-min").onclick=()=>{ $("#ingest").classList.toggle("min"); syncIgMin(); };
-$("#ig-prev").onclick=()=>ingestGoto(igI-1);
-$("#ig-next").onclick=()=>ingestGoto(igI+1);
-renderIngest(); syncIgMin();
+$("#ig-prev").onclick=()=>{ pipeI=Math.max(0,pipeI-1); renderPipePanel(); };
+$("#ig-next").onclick=()=>{ pipeI=Math.min(pipeSteps().length-1,pipeI+1); renderPipePanel(); };
+document.querySelectorAll(".pt-tab").forEach(b=>b.onclick=()=>{ pipeTab=b.dataset.pt; pipeI=0; renderPipePanel(); });
+renderPipePanel(); syncIgMin();
 
 /* ================= 右下功能提示：参数速查 / 使用手册 / 推荐演练场景 → 浮窗 ================= */
 const TIPS={
@@ -1470,11 +1528,9 @@ const SCEN_SHORT={"全链路 · 正常":"全链路","定位 · 头部偏置":"�
 /* 演练步骤 focus → 流程图阶段方块（高亮当前层）；dw 步骤用 step.stage 直接指定 */
 const STAGE_OF={"pipe-ans":"stage-gen","sec-ch":"stage-recall","sec-rrf":"stage-rrf","sec-rk":"stage-rerank","metrics":"stage-metrics"};
 function setStageHot(stageKey){
-  document.querySelectorAll(".pd-box,.pd-metrics,#ig-steps .ig-step").forEach(b=>b.classList.remove("hot"));
+  document.querySelectorAll("#ig-steps .st-item").forEach(b=>b.classList.remove("hot"));
   if(!stageKey) return;
-  let st=document.querySelector(`.pipe-diagram [data-stage="${stageKey}"]`);
-  if(st){ st.classList.add("hot"); return; }
-  st=document.querySelector(`#ig-steps .ig-step.on[data-stage="${stageKey}"]`);
+  const st=document.querySelector(`#ig-steps .st-item.on[data-stage="${stageKey}"]`);
   if(st) st.classList.add("hot");
 }
 /* 最小化滚动：只在目标不可见时把其中部滚入视口，绝不滚顶 */
@@ -1499,9 +1555,11 @@ function applyStep(){
   $("#db-prev").disabled = curI===0;
   // 抽屉按时间轴联动：dw 步骤打开对应数据页，否则收起
   if(step.dw) openDrawer(step.dw); else closeDrawer();
-  // 左下「建库流程」浮层随 PREPROCESSING 时间轴：自动展开并对位到该步任务
+  // 左下「全链路流程」浮窗随演练对位：预处理步 → 建库 tab，运行时步 → 查询 tab
   const IG_DW={"corpus":0,"chunk":1,"embed":3,"bm25":4};
-  if(step.dw&&IG_DW[step.dw]!==undefined) ingestGoto(IG_DW[step.dw]);
+  const RT_FOCUS={"sec-ch":1,"sec-rrf":2,"sec-rk":3,"metrics":4,"pipe-ans":5};
+  if(step.dw&&IG_DW[step.dw]!==undefined) pipeSync("ing",IG_DW[step.dw]);
+  else if(!step.dw&&RT_FOCUS[step.focus]!==undefined) pipeSync("rt",RT_FOCUS[step.focus]);
   const el=step.focus?document.getElementById(step.focus):null;
   focusEl(el);
   setStageHot(step.stage||STAGE_OF[step.focus]);
