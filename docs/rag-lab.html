@@ -141,12 +141,15 @@ a{color:var(--accent)}
 .btn.primary:hover{filter:brightness(1.08);color:#fff}
 
 /* ===== hint / verdict ===== */
-/* 底部吸底的「演练台」 */
-.drillbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--panel);border-top:2px solid var(--accent-bd);box-shadow:0 -8px 40px rgba(16,24,40,.16);padding:10px 32px 12px}
-body.drill-on{padding-bottom:132px}
-.db-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* 左下角浮层「演练台」（可展开/收起） */
+.drillbar{position:fixed;left:20px;bottom:20px;z-index:80;width:auto;max-width:min(980px,calc(100vw - 40px));background:var(--panel);border:1px solid var(--accent-bd);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:10px 14px}
+.drillbar.min{width:auto}
+.drillbar.min .db-narr,.drillbar.min .db-scen,.drillbar.min .db-dots,.drillbar.min .db-step{display:none}
+.drillbar.min .db-mini{display:inline-flex}
+.db-mini{display:none}
+.db-row{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
 .db-tag{font-size:11px;letter-spacing:.08em;color:var(--accent);font-weight:700}
-.db-scen{display:flex;gap:5px;flex-wrap:wrap}
+.db-scen{display:flex;gap:5px;flex-wrap:nowrap}
 .db-scen .sc{font-size:11.5px;color:var(--text2);padding:4px 11px;border-radius:99px;border:1px solid var(--border2);background:var(--panel2);cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap}
 .db-scen .sc:hover{border-color:var(--accent);color:var(--accent)}
 .db-scen .sc.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
@@ -159,6 +162,36 @@ body.drill-on{padding-bottom:132px}
 .db-narr{font-size:12.5px;color:var(--text2);line-height:1.7;margin-top:7px}
 .db-narr b{color:var(--accent)}
 .db-narr .st{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.db-step .stt{display:none}
+@media(max-width:700px){.db-row{flex-wrap:wrap}.drillbar{width:calc(100vw - 24px);left:12px;bottom:12px}}
+
+/* mock 数据抽屉（右侧滑出，零布局位移） */
+.drawer-mask{position:fixed;inset:0;z-index:71;background:rgba(15,17,21,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer-mask.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(470px,94vw);z-index:75;background:var(--panel);border-left:1px solid var(--border);box-shadow:-8px 0 40px rgba(16,24,40,.2);transform:translateX(105%);transition:transform .28s ease;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dw-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.dw-head .dw-t{font-size:13.5px;font-weight:700}
+.dw-head .dw-t span{font-family:var(--mono);font-size:10.5px;color:var(--text3);font-weight:400;margin-left:8px}
+.dw-head .ibtn{margin-left:auto}
+.dw-tabs{display:flex;gap:5px;padding:10px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.dw-tabs button{border:1px solid var(--border2);background:var(--panel2);color:var(--text2);padding:4px 11px;border-radius:99px;font-size:11.5px;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap}
+.dw-tabs button:hover{border-color:var(--accent);color:var(--accent)}
+.dw-tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.dw-body{flex:1;overflow-y:auto;padding:16px}
+.dw-sec{display:none}
+.dw-sec.on{display:block}
+.dw-sec h4{margin:0 0 8px;font-size:13px}
+.dw-sec .dws{font-size:11.5px;color:var(--text3);margin:0 0 10px;line-height:1.6}
+.jsonbox{font-family:var(--mono);font-size:10.5px;line-height:1.7;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--rs);padding:10px 12px;color:var(--text2);overflow:auto;max-height:300px;white-space:pre}
+.jsonbox .jkey{color:var(--accent)}
+.jsonbox .jstr{color:var(--green)}
+.jsonbox .jnum{color:var(--amber)}
+.jsonbox .jdim{color:var(--text3)}
+.invtbl{width:100%;border-collapse:collapse;font-size:11px}
+.invtbl th,.invtbl td{border-top:1px solid var(--border);padding:5px 8px;text-align:left;vertical-align:top;line-height:1.5}
+.invtbl th{background:var(--panel2);font-size:10px;color:var(--text);font-weight:700}
+.invtbl td code{font-family:var(--mono);font-size:10px;color:var(--accent)}
 /* ⓪ 全链路静态面板 */
 .pipe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 /* ⓪ 双面板流程图（对齐参考图：预处理 + 运行时） */
@@ -181,20 +214,6 @@ body.drill-on{padding-bottom:132px}
 .pipe-card{border:1px solid var(--border);border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);padding:14px 16px}
 .pipe-card.wide{grid-column:1/-1}
 .pc-kick{font-family:var(--mono);font-size:10.5px;color:var(--accent);font-weight:700;margin-bottom:8px}
-.pc-doc{font-size:12px;color:var(--text2);line-height:1.7}
-.pc-chunk{border:1px solid var(--border);border-radius:var(--rs);background:var(--panel2);padding:8px 10px;margin-top:8px;font-size:11.5px;line-height:1.6;color:var(--text2)}
-.pc-chunk .ch{font-family:var(--mono);font-size:10.5px;color:var(--text3);margin-bottom:2px}
-.pc-chunk .ch .cid{color:var(--accent);font-weight:700}
-.pc-chunk .ctxline{color:var(--gold);margin-top:3px}
-.pc-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.pc-chips .pc{font-family:var(--mono);font-size:10.5px;color:var(--text2);border:1px solid var(--border2);border-radius:99px;padding:2px 9px;background:var(--panel2)}
-.idx2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.idx-col{border:1px solid var(--border);border-radius:var(--rs);background:var(--panel2);padding:9px 11px;font-size:11.5px}
-.idx-col .ih{font-weight:700;font-size:12px;margin-bottom:5px;display:flex;align-items:center;gap:6px}
-.idx-col .ir{display:flex;gap:6px;align-items:baseline;padding:2.5px 0;color:var(--text2)}
-.idx-col .ir .k{font-family:var(--mono);font-size:10px;color:var(--text3);min-width:26px}
-.idx-col .ir .kw{font-family:var(--mono);font-size:10px;color:var(--text3)}
-.idx-col .ok{color:var(--green);font-size:10px}
 .ans-block{font-family:var(--mono);font-size:11.5px;line-height:1.8;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--rs);padding:12px 14px;color:var(--text2);white-space:pre-wrap;word-break:break-word}
 .ans-block .u{color:var(--accent);font-weight:700}
 .ans-block .a{color:var(--green)}
@@ -407,7 +426,8 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
       <button data-r="colbert">ColBERT</button>
     </div>
     <span class="tb-spacer"></span>
-    <button class="ibtn" id="guide-btn" title="底部演练台：6 类场景按步骤模拟（全链路 / 定位 / 纠正 / 答案修复 / 指标纠偏）">🧭 阶段演练</button>
+    <button class="ibtn" id="data-btn" title="打开 mock 数据抽屉（Corpus / chunk / embedding / BM25 形态）">📦 mock 数据</button>
+    <button class="ibtn" id="guide-btn" title="左下浮层演练台：6 类场景按流程图时间轴模拟（含定位 / 纠正 / 指标纠偏）">🧭 阶段演练</button>
     <button class="ibtn" id="theme-btn" title="切换主题">🌙</button>
   </div>
 </div>
@@ -444,19 +464,19 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">先按流程图看整条链：<b>预处理</b>（Corpus → 分块 → Contextual 摘要 → 双索引）+ <b>运行时</b>（Query → 多路召回 → RRF 融合 → 重排 → LLM 生成）。流程图中每个方块可点击定位到下方对应区块；演练台每步也会自动高亮当前阶段。下面三块是链的「前后两端」细节：分块与双索引是静态 mock，第四块（生成）与参数状态联动。</p>
+      <p class="sec-desc">先按流程图看整条链：<b>预处理</b>（Corpus → 分块 → Contextual 摘要 → 双索引）+ <b>运行时</b>（Query → 多路召回 → RRF 融合 → 重排 → LLM 生成）。流程图中方块可点击：预处理层打开「📦 mock 数据」抽屉看数据形态，运行时层定位到下方对应区块；演练台每步也会自动高亮当前层并打开对应抽屉页。下方生成块与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用。</p>
       <div class="pipe-diagram">
         <div class="pd-panel">
           <div class="pd-kick">PREPROCESSING · 建库 <span>（with Contextual Retrieval · mock）</span></div>
           <div class="pd-flow">
-            <span class="pd-box" data-goto="pipe-doc" data-stage="stage-ingest">Corpus<i>12 chunks · 4 sources（mock 语料）</i></span>
+            <span class="pd-box" data-dw="corpus" data-stage="stage-ingest">Corpus<i>原始文档（mock 摘录）</i></span>
             <b class="pd-a">→</b>
-            <span class="pd-box" data-goto="pipe-doc" data-stage="stage-ingest">Chunk 1…X<i>structure-aware 分块</i></span>
+            <span class="pd-box" data-dw="chunk" data-stage="stage-ingest">Chunk 1…X<i>structure-aware 分块</i></span>
             <b class="pd-a">→</b>
-            <span class="pd-box pd-star" data-goto="pipe-doc" data-stage="stage-ingest">Contextual Prompt<i>LLM 给每块生成上下文摘要（mock）</i></span>
+            <span class="pd-box pd-star" data-dw="chunk" data-stage="stage-ingest">Contextual Prompt<i>LLM 给每块生成上下文摘要（mock）</i></span>
             <b class="pd-a">→</b>
-            <span class="pd-box" data-goto="pipe-idx" data-stage="stage-idx">Embedding model<i>→ 向量数据库</i></span>
-            <span class="pd-box" data-goto="pipe-idx" data-stage="stage-idx">TF-IDF / BM25<i>→ 倒排索引</i></span>
+            <span class="pd-box" data-dw="embed" data-stage="stage-idx">Embedding model<i>→ 向量数据集 / 向量数据库</i></span>
+            <span class="pd-box" data-dw="bm25" data-stage="stage-idx">TF-IDF / BM25<i>→ 倒排索引</i></span>
           </div>
         </div>
         <div class="pd-panel">
@@ -541,7 +561,7 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⑤ 使用手册 -->
     <section class="sec">
       <div class="sec-head"><span class="sec-num">⑤</span><h2>使用手册</h2></div>
-      <p class="sec-desc">按下面的顺序走一遍，把整条链路摸熟。每步写清「你会看到什么」；预期数值均为 mock 环境实测值（对应该 query 的默认参数组）。不想自己拖？点工具栏「🧭 阶段演练」，底部出现演练台：6 类场景（全链路正常 / 定位·头部偏置 / 答案修复·候选截断 / 纠正·词法盲区 / 关键证据缺失 / 指标驱动纠偏）按步骤模拟，上一步/下一步/自动播放，每步自动改参数并定位到对应区块、同步高亮 ⓪ 流程图的当前层。⓪ 第 4 块是「参数 → 上下文 → 答案」因果链的终点：上下文缺一块证据，答案就缺一句并标红。</p>
+      <p class="sec-desc">按下面的顺序走一遍，把整条链路摸熟。每步写清「你会看到什么」；预期数值均为 mock 环境实测值（对应该 query 的默认参数组）。不想自己拖？点工具栏「🧭 阶段演练」，左下角浮出演练台（可收起）：6 类场景（全链路正常 / 定位·头部偏置 / 答案修复·候选截断 / 纠正·词法盲区 / 关键证据缺失 / 指标驱动纠偏）按流程图时间轴模拟，上一步/下一步/自动播放；预处理步骤自动打开「📦 mock 数据」抽屉看数据形态（Corpus 原文 → chunk → embedding 数据集 → BM25 倒排），运行时步骤只在内容区内最小化定位、不滚顶。⓪ 生成块与参数状态联动：上下文缺一块证据，答案就缺一句并标红。</p>
       <div class="manual">
         <div class="ms"><span class="n">1</span><div><b>选 query</b> —— 顶部 4 条预设 query 各带一类特征（口语 / 编号 / 术语 / 半精确），标题下的提示栏会给出本 query 的操作建议与预期结果。</div></div>
         <div class="ms"><span class="n">2</span><div><b>读 ① 各路召回</b> —— 每路列 Top-6：名次、原始分（只在本路内可比）、chunk 标题与内容摘录。金色 ★ 是本 query 的主证据；某一路没命中主证据，就是「单通道偏差」的直观例子。</div></div>
@@ -572,7 +592,7 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   RAGX · 检索调参实验室 —— 本页为自包含 mock 可视化，公式与默认参数对齐 <code>rag/retrieval/fusion.py</code> 与 <code>docs/multi-recall.md</code>；所有候选分数、排名、重排分与评估指标均为手工构造的演示数据，非生产结果。
 </footer>
 
-<!-- 底部吸底的演练台：场景切换 + 步骤导航 + 自动播放 -->
+<!-- 左下角浮层的演练台：场景切换 + 步骤导航 + 自动播放（可收起） -->
 <div class="drillbar" id="drillbar" style="display:none">
   <div class="db-row">
     <span class="db-tag">🧭 演练</span>
@@ -582,10 +602,22 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <span class="db-dots" id="db-dots"></span>
     <button class="ibtn" id="db-next" title="下一步">▶</button>
     <button class="btn" id="db-play" type="button">▶ 自动播放</button>
+    <button class="ibtn db-mini" id="db-min" type="button" title="展开" style="display:none">⌃</button>
     <button class="ibtn" id="db-exit" title="退出演练，自由探索">✕</button>
   </div>
   <div class="db-narr" id="db-narr"></div>
 </div>
+
+<!-- mock 数据抽屉：Corpus 原文 → chunk → embedding 数据集 → BM25 倒排 的「形态」 -->
+<div class="drawer-mask" id="drawer-mask"></div>
+<aside class="drawer" id="drawer" aria-label="mock 数据抽屉">
+  <div class="dw-head">
+    <div class="dw-t">📦 mock 数据<span>形态示例 · 非生产数据</span></div>
+    <button class="ibtn" id="dw-close" title="关闭抽屉">✕</button>
+  </div>
+  <div class="dw-tabs" id="dw-tabs"></div>
+  <div class="dw-body" id="dw-body"></div>
+</aside>
 
 <script>
 "use strict";
@@ -1122,36 +1154,80 @@ function renderAll(){
     `</div>`;
 }
 
-/* ================= ⓪ 全链路静态面板 ================= */
+/* ================= ⓪ 全链路静态面板 + mock 数据抽屉 ================= */
+const RAW_DOC = {
+  title:"《差旅费用报销管理办法》v2.3（mock 摘录）",
+  raw:`第十四条 出差人员须于返程后 5 个工作日内，向财务窗口提交报销单，并附发票原件、行程单与出差申请。\n第十五条 报销单依次经 直属主管 → 财务初审 → 财务总监 三级审批；单笔金额 ≥ 5000 元的增加总经理签批。\n第十六条 出差住宿按一线城市 500 元/晚、二线城市 350 元/晚标准报销；餐饮补贴 80 元/天，超标部分自理。`,
+};
+const INV_IDX = [
+  ["报销",["c01","c02","c08","c10","c12"],"1.42"],
+  ["发票",["c01","c09","c11"],"0.98"],
+  ["时限",["c01"],"1.67"],
+  ["审批",["c02","c04"],"0.81"],
+  ["差旅",["c03","c08"],"0.74"],
+  ["补贴",["c03"],"1.52"],
+  ["hybridretriever",["c05"],"2.04"],
+  ["top_k",["c05","c06"],"0.66"],
+  ["rrf",["c05","c07"],"1.88"],
+];
+function chunkJson(){
+  return `[\n`+["c01","c02","c03"].map(id=>{
+    const m=({c01:"第三章 报销流程 · 时限条款",c02:"第三章 报销流程 · 审批流",c03:"第四章 差旅标准 · 补贴标准"})[id];
+    return `  { "id":"${id}", "text":"${CHUNK[id].body.slice(0,18)}…",\n     "meta":{ "source":"${CHUNK[id].src}", "heading_path":"${m}", "is_latest":true },\n     "contextual":"LLM 摘要：${m}，用于增强 embedding 上下文（mock）" }`;
+  }).join(",\n")+`\n]`;
+}
+function embedJson(){
+  const vec=(seed)=>[0,1,2,3,4].map(i=>((Math.sin(seed*7+i*13)*0.25)+(i===1?-0.11:0.05)).toFixed(4));
+  const a=vec(1),b=vec(2),c=vec(3);
+  return `[
+  { "id":"c01", "vec":[${a.join(", ")} …(1536 维, float32)],
+    "meta":{ "source":"${CHUNK.c01.src}", "heading_path":"${({c01:"第三章 报销流程 · 时限条款",c02:"第三章 报销流程 · 审批流",c03:"第四章 差旅标准 · 补贴标准"})["c01"]}"} },
+  { "id":"c02", "vec":[${b.join(", ")} …], "meta":{ "source":"${CHUNK.c02.src}", "heading_path":"… 审批流" } },
+  { "id":"c03", "vec":[${c.join(", ")} …], "meta":{ "source":"${CHUNK.c03.src}", "heading_path":"… 补贴标准" } }
+]`;
+}
 function renderPipe(){
   const P=$("#pipe-grid");
   P.innerHTML = `
-  <div class="pipe-card" id="pipe-doc">
-    <div class="pc-kick">1 · 文档入库 + 分块 + Contextual 摘要</div>
-    <div class="pc-doc">原始文档（mock 摘录）：<b>《差旅费用报销管理办法》v2.3</b></div>
-    ${["c01","c02","c03"].map(id=>`<div class="pc-chunk"><div class="ch"><span class="cid">${id}</span> · ${CHUNK[id].title} · ${CHUNK[id].src}</div>${CHUNK[id].body}<div class="ch ctxline">contextual（LLM mock）：《办法》v2.3 第${id==="c01"?"三章 报销流程时限":id==="c02"?"三章 审批流": "四章 补贴标准"} · 用于增强 embedding 上下文</div></div>`).join("")}
-    <div class="pc-chips"><span class="pc">chunk_size 512</span><span class="pc">overlap 64</span><span class="pc">structure-aware（mock）</span></div>
-  </div>
-  <div class="pipe-card" id="pipe-idx">
-    <div class="pc-kick">2 · 双索引构建（同一批 chunk）</div>
-    <div class="idx2">
-      <div class="idx-col"><div class="ih"><span class="ch-dot" style="background:var(--ch-vector)"></span>向量索引 <span class="ok">✓</span></div>
-        <div class="ir"><span class="k">dim</span>1536（mock）</div>
-        ${["c01","c02","c03"].map(id=>`<div class="ir"><span class="k">${id}</span>embedding 已写入 <span class="ok">✓</span></div>`).join("")}
-      </div>
-      <div class="idx-col"><div class="ih"><span class="ch-dot" style="background:var(--ch-lexical)"></span>BM25 倒排 <span class="ok">✓</span></div>
-        <div class="ir"><span class="k">c01</span><span class="kw">报销 · 发票 · 时限 · 原件</span></div>
-        <div class="ir"><span class="k">c02</span><span class="kw">审批 · 总监 · 签批 · 报销单</span></div>
-        <div class="ir"><span class="k">c03</span><span class="kw">差旅 · 补贴 · 住宿 · 餐费</span></div>
-      </div>
-    </div>
-    <div class="pc-chips"><span class="pc">metadata_filter 两路同口径</span><span class="pc">is_latest=True</span></div>
-  </div>
   <div class="pipe-card wide" id="pipe-ans">
-    <div class="pc-kick">4 · prompt → 生成（mock，与参数状态联动）</div>
+    <div class="pc-kick">RUNTIME 终点 · prompt → 生成（mock，与参数状态联动）</div>
     <div id="ans-body"></div>
   </div>`;
 }
+const DW_TABS=[["corpus","Corpus 原文"],["chunk","chunk 分块"],["embed","embedding 数据集"],["bm25","BM25 倒排索引"]];
+function renderDrawer(){
+  $("#dw-tabs").innerHTML=DW_TABS.map(([k,l],i)=>`<button data-k="${k}" class="${i===0?"on":""}" type="button">${l}</button>`).join("");
+  $("#dw-body").innerHTML = `
+  <div class="dw-sec on" data-k="corpus"><h4>Corpus · 原始文档（mock）</h4>
+    <p class="dws">建库前的原始语料：一整篇文档，尚未分块。真实系统里是 PDF / 网页 / 代码文件；这里是手工摘录的 mock 原文。</p>
+    <div class="jsonbox"><span class="jkey">${RAW_DOC.title}</span>\n\n${RAW_DOC.raw}</div></div>
+  <div class="dw-sec" data-k="chunk"><h4>chunk · 分块后的形态</h4>
+    <p class="dws">structure-aware 分块器把原文切成 chunk（chunk_size 512 · overlap 64，mock）；每块带 meta，并挂 LLM 生成的 contextual 摘要（Contextual Retrieval）。</p>
+    <div class="jsonbox">${chunkJson()}</div></div>
+  <div class="dw-sec" data-k="embed"><h4>embedding 数据集（向量库里的形态）</h4>
+    <p class="dws">每块 chunk 过 Embedding model（mock 1536 维）落进向量库：id + 向量 + meta。查询时 query 也过同一个 model，按余弦相似度取 Top-N。这里只展示前 5 维。</p>
+    <div class="jsonbox">${embedJson()}</div></div>
+  <div class="dw-sec" data-k="bm25"><h4>BM25 倒排索引（词法库里的形态）</h4>
+    <p class="dws">词法通道 = 倒排索引：term → posting list（哪些 chunk 含该词）+ IDF 权重。精确编号 / 术语靠它命中。</p>
+    <table class="invtbl"><thead><tr><th>term</th><th>posting list（含该词的 chunk）</th><th>IDF</th></tr></thead>
+    <tbody>${INV_IDX.map(([t,docs,idf])=>`<tr><td><code>${t}</code></td><td>${docs.map(d=>`<code>${d}</code>`).join(" ")}</td><td>${idf}</td></tr>`).join("")}</tbody></table></div>`;
+  $("#dw-tabs").querySelectorAll("button").forEach(b=>{
+    b.onclick=()=>{ $("#dw-tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); $("#dw-body").querySelectorAll(".dw-sec").forEach(s=>s.classList.toggle("on",s.dataset.k===b.dataset.k)); };
+  });
+}
+function openDrawer(key){
+  const dr=$("#drawer"), mk=$("#drawer-mask");
+  dr.classList.add("open"); mk.classList.add("open");
+  if(key){
+    $("#dw-tabs").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===key));
+    $("#dw-body").querySelectorAll(".dw-sec").forEach(s=>s.classList.toggle("on",s.dataset.k===key));
+  }
+}
+function closeDrawer(){ $("#drawer").classList.remove("open"); $("#drawer-mask").classList.remove("open"); }
+$("#data-btn").onclick=()=>{ $("#drawer").classList.contains("open") ? closeDrawer() : openDrawer(); };
+$("#dw-close").onclick=closeDrawer;
+$("#drawer-mask").onclick=closeDrawer;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeDrawer(); });
 
 /* 状态联动：答案句能否引用，取决于对应 chunk 是否在当前 top-K 上下文里。
    参数一变 → 上下文变 → 这里的答案立刻变（参数 → 排序 → 上下文 → 结果 的因果链）。 */
@@ -1187,23 +1263,27 @@ const STAGE_BASE = { rrf_k:60, vector_weight:1.0, lexical_weight:1.5, rewrite_we
   active:{vector:true,lexical:true,rewrite:false} };
 const S=(q,over)=>({ ...STAGE_BASE, query:q, rerank:"none", ...over });
 const SCENARIOS=[
-  { name:"全链路 · 正常", steps:[
-    { t:"Corpus · 分块 + Contextual 摘要", focus:"pipe-doc", state:S("q1"),
-      narr:"Corpus（mock 语料）入库：《差旅费用报销管理办法》分块成 c01/c02/c03；LLM（mock）为每块生成 contextual 摘要，增强 embedding 的上下文。" },
-    { t:"双索引构建", focus:"pipe-idx", state:S("q1"),
-      narr:"同一批 chunk 走两条路：Embedding model → 向量数据库；TF-IDF/BM25 词频 → 倒排索引。两索引共享 chunk 与 metadata。" },
-    { t:"Query · 多路召回", focus:"sec-ch", state:S("q1"),
-      narr:"用户 query「出差回来怎么报销？」（预设 4 类）：向量通道擅长口语语义，BM25 因关键词重叠少把 c12 顶上来。每路各出 TopN。" },
-    { t:"加第 3 路（可选）", focus:"sec-ch", state:S("q1",{active:{vector:true,lexical:true,rewrite:true}}),
+  { name:"全链路 · 正常", short:"全链路", steps:[
+    { t:"Corpus · 原始语料入库", dw:"corpus", stage:"stage-ingest", state:S("q1"),
+      narr:"Corpus = 原始文档（mock：《差旅费用报销管理办法》v2.3 摘录）。点开右侧抽屉看原文形态——这是整条链的起点。" },
+    { t:"分块 · chunk 形态", dw:"chunk", stage:"stage-ingest", state:S("q1"),
+      narr:"structure-aware 分块器把原文切成 chunk（chunk_size 512 · overlap 64）：每块带 meta（source / heading_path）+ LLM 生成的 contextual 摘要（Contextual Retrieval）。" },
+    { t:"双索引 ① · embedding 数据集", dw:"embed", stage:"stage-idx", state:S("q1"),
+      narr:"每块过 Embedding model（mock 1536 维）落进向量库：id + 向量 + meta 的形态见抽屉。查询时 query 也过同一个 model，按余弦相似度取 Top-N。" },
+    { t:"双索引 ② · BM25 倒排", dw:"bm25", stage:"stage-idx", state:S("q1"),
+      narr:"词法通道 = 倒排索引：term → posting list + IDF。编号 / 术语（如 PRD-1024、rrf_k）靠它精确命中。" },
+    { t:"Query · 多路召回", focus:"sec-ch", stage:"stage-recall", state:S("q1"),
+      narr:"用户 query「出差回来怎么报销？」（预设 4 类之一）同时进 3 路：向量擅长口语语义，BM25 关键词重叠少把 c12 顶上来。每路各出 Top-N。" },
+    { t:"加第 3 路（可选）", focus:"sec-ch", stage:"stage-recall", state:S("q1",{active:{vector:true,lexical:true,rewrite:true}}),
       narr:"打开改写召回：口语 query 改写为关键词再检索，主证据 c03 进 Top-3（NDCG@8 0.89→0.94）。" },
-    { t:"Rank fusion · RRF", focus:"sec-rrf", state:S("q1",{active:{vector:true,lexical:true,rewrite:true}}),
-      narr:"各路排名按 1/(k+rank) 加权求和（公式见顶部卡）：堆叠条 = 各通道贡献。分数不可跨路相加，排名可以。" },
-    { t:"Reranker · Cross-Encoder", focus:"sec-rk", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
+    { t:"Rank fusion · RRF", focus:"sec-rrf", stage:"stage-rrf", state:S("q1",{active:{vector:true,lexical:true,rewrite:true}}),
+      narr:"各路排名按 1/(k+rank) 加权求和（公式见 hero 卡）：堆叠条 = 各通道贡献。分数不可跨路相加，排名可以。" },
+    { t:"Reranker · Cross-Encoder", focus:"sec-rk", stage:"stage-rerank", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
       narr:"重排器对 RRF 候选做 query-document 交互打分（Cross-Encoder / ColBERT / none）：Top-3 变 c01、c03、c08，NDCG@8→1.00。" },
-    { t:"Metrics · 体检单", focus:"metrics", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
-      narr:"6 张指标卡：主证据名次 / MRR / Hit / Precision / Recall / NDCG（@K=8）。它们只评估 Rerank 输出，不参与排序。" },
-    { t:"Generative · LLM 生成", focus:"pipe-ans", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
-      narr:"Top-K 上下文进 prompt，LLM 生成带引注答案（mock，⓪ 第 4 块状态联动）。引注号 = 上下文中 chunk 的顺序。" },
+    { t:"Metrics · 体检单", focus:"metrics", stage:"stage-metrics", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
+      narr:"6 张指标卡：主证据名次 / MRR / Hit / Precision / Recall / NDCG（@K=8）。它们只评估 Rerank 输出，不参与排序（流程图上的虚线）。" },
+    { t:"Generative · LLM 生成", focus:"pipe-ans", stage:"stage-gen", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
+      narr:"Top-K 上下文进 prompt，LLM 生成带引注答案（mock，⓪ 生成块状态联动）。引注号 = 上下文中 chunk 的顺序。" },
   ]},
   { name:"定位 · 头部偏置", steps:[
     { t:"现象", focus:"sec-rrf", state:S("q1",{rrf_k:10}),
@@ -1269,12 +1349,21 @@ const SCENARIOS=[
   ]},
 ];
 let curS=0, curI=0, dbTimer=null;
-/* 演练步骤 focus → 流程图阶段方块（高亮当前层） */
-const STAGE_OF={"pipe-doc":"stage-ingest","pipe-idx":"stage-idx","sec-ch":"stage-recall","sec-rrf":"stage-rrf","sec-rk":"stage-rerank","metrics":"stage-metrics","pipe-ans":"stage-gen"};
-function setStageHot(focus){
+/* 场景短名（tab 上显示，避免换行；全称进 title） */
+const SCEN_SHORT={"全链路 · 正常":"全链路","定位 · 头部偏置":"头部偏置","答案修复 · 候选截断":"候选截断","纠正 · 词法盲区":"词法盲区","关键证据缺失":"证据缺失","指标驱动纠偏":"指标纠偏"};
+/* 演练步骤 focus → 流程图阶段方块（高亮当前层）；dw 步骤用 step.stage 直接指定 */
+const STAGE_OF={"pipe-ans":"stage-gen","sec-ch":"stage-recall","sec-rrf":"stage-rrf","sec-rk":"stage-rerank","metrics":"stage-metrics"};
+function setStageHot(stageKey){
   document.querySelectorAll(".pd-box,.pd-metrics").forEach(b=>b.classList.remove("hot"));
-  const st=document.querySelector(`.pipe-diagram [data-stage="${STAGE_OF[focus]}"]`);
+  const st=document.querySelector(`.pipe-diagram [data-stage="${stageKey}"]`);
   if(st) st.classList.add("hot");
+}
+/* 最小化滚动：只在目标不可见时把其中部滚入视口，绝不滚顶 */
+function focusEl(el){
+  if(!el) return;
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  const r=el.getBoundingClientRect();
+  if(r.top<60 || r.bottom>window.innerHeight-60) el.scrollIntoView({behavior:"smooth", block:"center"});
 }
 function syncControls(){ renderQueryChips(); renderRerankSeg(); renderChannelCtrl(); renderRrfCtrl(); renderScaleCtrl(); }
 function applyStep(){
@@ -1282,19 +1371,18 @@ function applyStep(){
   Object.assign(state, step.state);
   syncControls();
   renderAll();
-  $("#db-scen").innerHTML=SCENARIOS.map((s,j)=>`<button class="sc ${j===curS?"on":""}" data-j="${j}" type="button">${s.name}</button>`).join("");
+  $("#db-scen").innerHTML=SCENARIOS.map((s,j)=>`<button class="sc ${j===curS?"on":""}" data-j="${j}" type="button" title="${s.name}">${SCEN_SHORT[s.name]||s.name}</button>`).join("");
   $("#db-scen").querySelectorAll(".sc").forEach(b=>{ b.onclick=()=>{ curS=+b.dataset.j; curI=0; stopAuto(); applyStep(); }; });
-  $("#db-stepno").innerHTML=`步骤 <b>${curI+1}/${scen.steps.length}</b> · ${step.t}`;
+  $("#db-stepno").innerHTML=`步骤 <b>${curI+1}/${scen.steps.length}</b><span class="stt"> · ${step.t}</span>`;
   $("#db-dots").innerHTML=scen.steps.map((s,j)=>`<i class="${j<curI?"on":""} ${j===curI?"cur":""}"></i>`).join("");
   $("#db-narr").innerHTML=`<b>[${scen.name}] ${step.t}</b>　${step.narr}`;
   $("#db-next").disabled = curI>=scen.steps.length-1;
   $("#db-prev").disabled = curI===0;
-  const el=document.getElementById(step.focus);
-  if(el){
-    window.scrollTo({ top: el.getBoundingClientRect().top+window.scrollY-140, behavior:"smooth" });
-    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
-  }
-  setStageHot(step.focus);
+  // 抽屉按时间轴联动：dw 步骤打开对应数据页，否则收起
+  if(step.dw) openDrawer(step.dw); else closeDrawer();
+  const el=step.focus?document.getElementById(step.focus):null;
+  focusEl(el);
+  setStageHot(step.stage||STAGE_OF[step.focus]);
 }
 function stepNext(){ if(curI<SCENARIOS[curS].steps.length-1){ curI++; applyStep(); } else stopAuto(); }
 function stepPrev(){ if(curI>0){ curI--; applyStep(); } }
@@ -1302,26 +1390,39 @@ function startAuto(){ stopAuto(); $("#db-play").textContent="⏸ 暂停"; dbTime
 function stopAuto(){ if(dbTimer){ clearInterval(dbTimer); dbTimer=null; } $("#db-play").textContent="▶ 自动播放"; }
 function enterDrill(){
   $("#drillbar").style.display="";
-  document.body.classList.add("drill-on");
+  $("#drillbar").classList.remove("min");
+  syncMiniBtn();
   document.getElementById("guide-btn").textContent="🧭 退出演练";
   curS=0; curI=0; applyStep(); startAuto();
 }
 function exitDrill(){
   stopAuto();
+  closeDrawer();
   $("#drillbar").style.display="none";
-  document.body.classList.remove("drill-on");
   document.getElementById("guide-btn").textContent="🧭 阶段演练";
 }
+/* 展开/收起 */
+function syncMiniBtn(){
+  const min=$("#drillbar").classList.contains("min");
+  const b=$("#db-min");
+  b.style.display = min?"inline-flex":"none";
+  b.textContent = min?"⌃ 展开":"⌄ 收起";
+  b.title = min?"展开演练台":"收起演练台";
+}
+$("#db-min").onclick=()=>{ $("#drillbar").classList.toggle("min"); syncMiniBtn(); };
 document.getElementById("guide-btn").onclick=()=>{ $("#drillbar").style.display==="none" ? enterDrill() : exitDrill(); };
 $("#db-play").onclick=()=>{ dbTimer ? stopAuto() : startAuto(); };
 $("#db-next").onclick=()=>{ stopAuto(); stepNext(); };
 $("#db-prev").onclick=()=>{ stopAuto(); stepPrev(); };
 $("#db-exit").onclick=exitDrill;
-/* 流程图方块点击 → 定位到对应区块 */
-document.querySelectorAll(".pipe-diagram [data-goto]").forEach(b=>{
+/* 流程图方块：data-dw → 打开抽屉对应页；data-goto → 最小滚动定位 */
+document.querySelectorAll(".pipe-diagram [data-goto], .pipe-diagram [data-dw]").forEach(b=>{
   b.onclick=()=>{
-    const el=document.getElementById(b.dataset.goto);
-    if(el){ window.scrollTo({ top: el.getBoundingClientRect().top+window.scrollY-90, behavior:"smooth" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+    if(b.dataset.dw) openDrawer(b.dataset.dw);
+    else{
+      const el=document.getElementById(b.dataset.goto);
+      focusEl(el);
+    }
     document.querySelectorAll(".pd-box,.pd-metrics").forEach(x=>x.classList.remove("hot"));
     b.classList.add("hot");
   };
@@ -1361,6 +1462,7 @@ renderCheat();
 renderCorpus();
 renderScenarios();
 renderPipe();
+renderDrawer();
 renderAll();
 </script>
 </body>
