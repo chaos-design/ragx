@@ -81,13 +81,44 @@ a{color:var(--accent)}
 .ibtn:disabled{opacity:.35;cursor:not-allowed}
 
 /* ===== layout ===== */
-.wrap{max-width:1560px;margin:0 auto;padding:22px 24px 60px;display:grid;grid-template-columns:250px minmax(0,1fr) 330px;gap:20px;align-items:start}
-/* 左 / 右两栏：sticky 跟随滚动，自带滚动条 */
-.col-left,.col-right{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
-.col-left::-webkit-scrollbar,.col-right::-webkit-scrollbar{width:7px}
-.col-left::-webkit-scrollbar-thumb,.col-right::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
-/* 底部参数调整区：跨整行 */
-.params-bar{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+.wrap{max-width:1560px;margin:0 auto;padding:14px 24px 0;display:grid;grid-template-columns:250px minmax(0,1fr) 330px;gap:16px;align-items:stretch}
+/* 上方三栏等高：中内容区与左/右栏同高，各自内部滚动（内容区占足空间） */
+.col-left,.col-right,.main{height:var(--colH,480px);min-height:340px;overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
+.main{min-width:0;padding:16px 18px}
+.col-left::-webkit-scrollbar,.col-right::-webkit-scrollbar,.main::-webkit-scrollbar{width:7px}
+.col-left::-webkit-scrollbar-thumb,.col-right::-webkit-scrollbar-thumb,.main::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+/* 底部固定参数区：紧凑 + 可折叠（尽量矮，给三栏让空间） */
+.params-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--panel);border-top:1px solid var(--border);box-shadow:0 -6px 24px rgba(16,24,40,.10);padding:8px 24px 10px}
+.pb-metrics{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.pb-metrics .metrics{flex:1;flex-wrap:nowrap;gap:6px;overflow-x:auto;margin:0;padding-bottom:2px}
+.pb-metrics .metric{min-width:118px;flex:0 1 auto;padding:5px 10px;display:flex;align-items:baseline;gap:8px;box-shadow:none}
+.pb-metrics .metric .mk{font-size:10.5px;white-space:nowrap}
+.pb-metrics .metric .mv{font-size:15px;margin:0;white-space:nowrap}
+.pb-metrics .metric .mm{display:none}
+.pb-min{margin-left:auto;flex-shrink:0}
+.pb-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:148px;overflow-y:auto}
+.params-bar .card{padding:8px 12px}
+.params-bar .card h3{font-size:12.5px;margin-bottom:0}
+.params-bar .card .sub{display:none} /* 紧凑：描述收起，信息见右栏「⚡ 参数速查」 */
+.params-bar .ch-row{padding:4px 0}
+.params-bar .wt-row{padding:2px 0}
+.params-bar .slider{margin:4px 0}
+.params-bar .sl-desc{display:none}
+/* RRF 卡：滑杆在左，公式 + 变量格并排放在右侧（侧边布局，更小） */
+.params-bar .card-rrf{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"h h" "ctrl fl";gap:8px;align-content:start}
+.params-bar .card-rrf h3{grid-area:h}
+.params-bar .card-rrf #rrf-ctrl{grid-area:ctrl}
+.params-bar .card-rrf .formula-box{grid-area:fl;padding:6px 8px;margin:0}
+.params-bar .fl-cap{display:none}
+.params-bar .fl-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.params-bar .fl-cell{padding:2px 4px}
+.params-bar .fl-cell .fk{font-size:9px;line-height:1.3}
+.params-bar .fl-cell .fvv{font-size:10.5px}
+.params-bar .fl-math{font-size:11px}
+.pb-min{font-size:14px;line-height:1;padding:2px 9px}
+.params-bar.min .pb-cards{display:none}
+.params-bar.min{padding:5px 24px}
+.foot{margin-top:190px}
 .main{min-width:0}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
 .card-pad{padding:16px 18px}
@@ -151,7 +182,7 @@ a{color:var(--accent)}
 
 /* ===== hint / verdict ===== */
 /* 底部居中浮层「演练台」（可展开/收起） */
-.drillbar{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:80;width:auto;max-width:min(980px,calc(100vw - 40px));background:var(--panel);border:1px solid var(--accent-bd);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:10px 14px}
+.drillbar{position:fixed;top:92px;left:50%;transform:translateX(-50%);z-index:80;width:auto;max-width:min(980px,calc(100vw - 40px));background:var(--panel);border:1px solid var(--accent-bd);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:10px 14px}
 .drillbar.min{width:auto}
 .drillbar.min .db-narr,.drillbar.min .db-scen,.drillbar.min .db-dots,.drillbar.min .db-step{display:none}
 .drillbar.min .db-mini{display:inline-flex}
@@ -173,7 +204,7 @@ a{color:var(--accent)}
 .db-narr .st{font-family:var(--mono);font-size:11px;color:var(--text3)}
 .db-step .stt{display:none}
 @media(max-width:1120px){.db-row{flex-wrap:wrap}}
-@media(max-width:700px){.drillbar{max-width:94vw;bottom:12px}}
+@media(max-width:700px){.drillbar{max-width:94vw;top:80px}}
 
 /* ===== 左栏「全链路流程」（建库 5 步 + 查询 6 步，step 组件） ===== */
 .ig-head{display:flex;gap:8px;align-items:center}
@@ -287,7 +318,7 @@ a{color:var(--accent)}
 /* ===== section ===== */
 .sec{margin-bottom:30px;scroll-margin-top:90px}
 .sec-head{display:flex;align-items:baseline;gap:11px;margin-bottom:12px;padding-bottom:9px;border-bottom:2px solid var(--border)}
-.sec-num{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-bg);border-radius:6px;padding:1px 8px}
+.sec-num{font-family:var(--mono);font-size:13px;font-weight:800;color:var(--gold);background:var(--gold-bg);border:1px solid var(--gold);border-radius:99px;padding:1px 10px}
 .sec-head h2{margin:0;font-size:18px;font-weight:700}
 .sec-desc{margin:-4px 0 14px;font-size:12.5px;color:var(--text3)}
 
@@ -371,7 +402,7 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 .rk-lbl .t{font-size:12px;color:var(--text2)}
 .rk-lbl .sn{flex:1;min-width:120px;font-size:10.5px;color:var(--text3)}
 .rk-row.top1 .rk-lbl .t{font-weight:700;color:var(--text)}
-.prompt{font-family:var(--mono);font-size:11.5px;line-height:1.8;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--r);padding:14px 16px;color:var(--text2);overflow:auto;max-height:420px;white-space:pre-wrap;word-break:break-word}
+.prompt{font-family:var(--mono);font-size:11.5px;line-height:1.8;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--r);padding:14px 16px;color:var(--text2);overflow:auto;max-height:var(--colH,420px);white-space:pre-wrap;word-break:break-word}
 .prompt .psys{color:var(--text3)}
 .prompt .pctx{color:var(--text2)}
 .prompt .pctx .cstar{color:var(--gold)}
@@ -413,7 +444,7 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 .ctable .ct{font-weight:600;color:var(--text);white-space:nowrap}
 .ctable .cbody{color:var(--text2)}
 
-footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--text3);font-size:11.5px;border-top:1px solid var(--border)}
+footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--text3);font-size:11.5px;border-top:1px solid var(--border)}
 
 @media(max-width:900px){
   .wrap{grid-template-columns:1fr}
@@ -475,8 +506,7 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
       <button data-r="colbert">ColBERT</button>
     </div>
     <span class="tb-spacer"></span>
-    <button class="ibtn" id="data-btn" title="定位到右栏「Corpus 原文」页（mock 数据 + 功能提示）">📦 mock 数据</button>
-    <button class="ibtn" id="guide-btn" title="底部居中浮出演练台：6 类场景按流程图时间轴模拟（含定位 / 纠正 / 指标纠偏）">🧭 阶段演练</button>
+    <button class="ibtn" id="guide-btn" title="顶部居中浮出演练台：6 类场景按流程图时间轴模拟（含定位 / 纠正 / 指标纠偏）">🧭 阶段演练</button>
     <button class="ibtn" id="theme-btn" title="切换主题">🌙</button>
   </div>
 </div>
@@ -522,8 +552,7 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ② RRF 融合 -->
     <section class="sec" id="sec-rrf">
       <div class="sec-head"><span class="sec-num">②</span><h2>RRF 融合排序</h2></div>
-      <p class="sec-desc">把各通道「排名位置」换算成 <code>1/(k+rank)</code> 再按通道权重加权求和，得到可跨路比较的融合分。条带颜色 = 各通道贡献占比（浅色段为该路 raw 补偿）。金色 ★ = 本 query 的主证据。</p>
-      <div class="metrics" id="metrics"></div>
+      <p class="sec-desc">把各通道「排名位置」换算成 <code>1/(k+rank)</code> 再按通道权重加权求和，得到可跨路比较的融合分。条带颜色 = 各通道贡献占比（浅色段为该路 raw 补偿）。金色 ★ = 本 query 的主证据。6 张指标卡（主证据名次 / MRR / Hit / Precision / Recall / NDCG）在<b>底部参数区</b>一行紧凑展示，数值随参数即时变色。</p>
       <div class="rrf-list" id="rrf-list"></div>
     </section>
 
@@ -610,27 +639,31 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     </div>
   </aside>
 
-  <!-- ============ 底部：参数调整区 ============ -->
+  <!-- ============ 底部固定：参数调整区（指标行 + 参数卡，可折叠） ============ -->
   <section class="params-bar" aria-label="参数调整区">
+    <div class="pb-metrics">
+      <div class="metrics" id="metrics"></div>
+      <button class="ibtn pb-min" id="params-min" type="button" title="收起 / 展开参数区">⌄</button>
+    </div>
+    <div class="pb-cards">
     <div class="card card-pad">
       <h3>召回通道</h3>
-      <p class="sub">开关决定这一路是否参与融合；权重决定该路在 RRF 里的话语权。改动过的参数亮 amber「≠ 默认」标记，中间 ①②③ 与指标即时重算。</p>
+      <p class="sub">开关决定这一路是否参与融合；权重决定该路在 RRF 里的话语权。改动过的参数亮 amber「≠ 默认」标记，中间 ①②③ 即时重算。</p>
       <div id="channel-ctrl"></div>
     </div>
 
-    <div class="card card-pad">
-      <h3>RRF 融合参数</h3>
-      <p class="sub">直接驱动「② RRF 融合」与指标。</p>
+    <div class="card card-pad card-rrf">
+      <h3>RRF 融合参数 <span class="sub" style="display:inline;font-weight:400">滑杆在左 · 公式与实时变量在右</span></h3>
       <div id="rrf-ctrl"></div>
       <div class="formula-box" id="formula-live"></div>
-      <div class="sub" style="margin:8px 0 0">变量含义见顶部公式卡；下方数值随滑杆实时更新。</div>
     </div>
 
     <div class="card card-pad">
       <h3>规模参数</h3>
       <p class="sub">候选池与进入 prompt 的上下文数量。</p>
       <div id="scale-ctrl"></div>
-      <button class="btn primary" id="reset" style="width:100%;margin-top:14px">↺ 恢复默认参数</button>
+      <button class="btn primary" id="reset" style="width:100%;margin-top:10px">↺ 恢复默认参数</button>
+    </div>
     </div>
   </section>
 </div>
@@ -1290,8 +1323,23 @@ function openDrawer(key){
   const cr=$("#col-right");
   cr.classList.remove("flash"); void cr.offsetWidth; cr.classList.add("flash");
 }
-function closeDrawer(){ /* no-op */ }
-$("#data-btn").onclick=()=>openDrawer("corpus");
+function closeDrawer(){ /* no-op（右栏常驻，保留以兼容演练流程调用） */ }
+/* 三栏高度自适应：上面平分剩余空间（栏高 = 视口 − 工具栏 − 底部参数区 − 间隙） */
+function layoutCols(){
+  const tb=document.querySelector(".toolbar").getBoundingClientRect().height;
+  const pb=document.querySelector(".params-bar").getBoundingClientRect().height;
+  const h=Math.max(340, Math.round(window.innerHeight - tb - pb - 26));
+  document.documentElement.style.setProperty("--colH", h+"px");
+}
+/* 底部参数区折叠（尽量矮，给三栏让空间） */
+$("#params-min").onclick=()=>{
+  const p=document.querySelector(".params-bar");
+  p.classList.toggle("min");
+  $("#params-min").textContent = p.classList.contains("min")?"⌃":"⌄";
+  $("#params-min").title = p.classList.contains("min")?"展开参数区":"收起参数区";
+  requestAnimationFrame(layoutCols);
+};
+window.addEventListener("resize",layoutCols);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeDrawer(); } });
 
 /* ================= 左下浮窗「全链路流程」：建库 5 步 + 查询 6 步（step 组件） ================= */
@@ -1498,8 +1546,8 @@ function setStageHot(stageKey){
 function focusEl(el){
   if(!el) return;
   el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
-  const r=el.getBoundingClientRect();
-  if(r.top<60 || r.bottom>window.innerHeight-60) el.scrollIntoView({behavior:"smooth", block:"center"});
+  /* 内容区现在有自己的内部滚动容器（.main）：平滑滚到可视区中部，绝不滚顶 */
+  el.scrollIntoView({behavior:"smooth", block:"center"});
 }
 function syncControls(){ renderQueryChips(); renderRerankSeg(); renderChannelCtrl(); renderRrfCtrl(); renderScaleCtrl(); }
 function applyStep(){
@@ -1524,6 +1572,14 @@ function applyStep(){
   const el=step.focus?document.getElementById(step.focus):null;
   focusEl(el);
   setStageHot(step.stage||STAGE_OF[step.focus]);
+  // 演练定位：左栏当前步 / 右栏当前页 滚入各自列可视区并高亮（流程、数据、内容三处同步）
+  const ls=document.querySelector("#ig-steps .st-item.on");
+  if(ls) ls.scrollIntoView({block:"nearest"});
+  const rs=document.querySelector("#col-right .dw-sec.on");
+  if(rs){
+    rs.classList.remove("flash"); void rs.offsetWidth; rs.classList.add("flash");
+    rs.scrollIntoView({block:"nearest"});
+  }
 }
 function stepNext(){ if(curI<SCENARIOS[curS].steps.length-1){ curI++; applyStep(); } else stopAuto(); }
 function stepPrev(){ if(curI>0){ curI--; applyStep(); } }
@@ -1611,6 +1667,7 @@ renderScenarios();
 renderPipe();
 renderDrawer();
 renderAll();
+layoutCols();
 </script>
 </body>
 </html>
