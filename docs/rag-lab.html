@@ -84,7 +84,7 @@ a{color:var(--accent)}
 /* ===== layout ===== */
 .wrap{max-width:1560px;margin:0 auto;padding:14px 24px 0;display:grid;grid-template-columns:250px minmax(0,1fr) 330px;gap:16px;align-items:stretch}
 /* 上方三栏等高：中内容区与左/右栏同高，各自内部滚动（内容区占足空间） */
-.col-left,.col-right,.main{height:var(--colH,480px);min-height:340px;overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
+.col-left,.col-right,.main{height:var(--colH,420px);min-height:280px;overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
 .main{min-width:0;padding:16px 18px}
 .col-left::-webkit-scrollbar,.col-right::-webkit-scrollbar,.main::-webkit-scrollbar{width:7px}
 .col-left::-webkit-scrollbar-thumb,.col-right::-webkit-scrollbar-thumb,.main::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
@@ -105,17 +105,45 @@ a{color:var(--accent)}
 .params-bar .wt-row{padding:2px 0}
 .params-bar .slider{margin:4px 0}
 .params-bar .sl-desc{display:none}
-/* RRF 卡分 3 块：算法（分式）| 变量值（3×3 小格）| 调整 bar（滑杆）；formula-box 打散进网格 */
-.params-bar .card-rrf{display:grid;grid-template-columns:minmax(0,auto) minmax(0,auto) minmax(120px,1fr);grid-template-areas:"h h h" "alg val ctrl";gap:10px;align-content:start}
+/* RRF 卡 2 行展示：上行=完整公式（一行），下行=参数（3×3 变量格）| 调整 bar（滑杆） */
+.params-bar .card-rrf{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);grid-template-areas:"h h" "f f" "v c";gap:6px 10px;align-content:start}
 .params-bar .card-rrf h3{grid-area:h}
-.params-bar .card-rrf #rrf-ctrl{grid-area:ctrl}
 .params-bar .card-rrf .formula-box{display:contents}
-.params-bar .card-rrf .fl-math{grid-area:alg;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:8px 10px;font-size:11px;align-self:start}
-.params-bar .card-rrf .fl-grid{grid-area:val;gap:3px;align-self:start}
+.params-bar .card-rrf .fl-math{grid-area:f;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:4px 12px;font-size:12px;overflow-x:auto;white-space:nowrap}
+.params-bar .fl-math .l1,.params-bar .fl-math .l2{display:inline}
+.params-bar .fl-math .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.92em}
+.params-bar .fl-math .frac>span:first-child{border-bottom:1.2px solid currentColor;padding:0 5px 1px}
+.params-bar .fl-math .frac .den{font-size:.85em;padding-top:1px}
+.params-bar .card-rrf .fl-grid{grid-area:v;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-self:start}
+.params-bar .card-rrf #rrf-ctrl{grid-area:c}
+.params-bar #rrf-ctrl{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.params-bar #rrf-ctrl .slider{margin:0}
 .params-bar .fl-cap{display:none}
-.params-bar .fl-cell{padding:2px 4px}
-.params-bar .fl-cell .fk{font-size:9px;line-height:1.3}
-.params-bar .fl-cell .fvv{font-size:10.5px}
+.params-bar .fl-cell{padding:1px 4px}
+.params-bar .fl-cell .fk{font-size:8.5px;line-height:1.2}
+.params-bar .fl-cell .fvv{font-size:10px}
+/* 变量值 3×3 压扁 + 滑杆紧凑 */
+/* 变量值 9 格压成一行（与右列调整 bar 并排，整卡 ~2 行） */
+.params-bar .card-rrf .fl-grid{grid-area:v;display:flex;flex-wrap:nowrap;gap:3px;align-self:center;overflow-x:auto}
+.params-bar .card-rrf .fl-grid .fl-cell{flex:0 0 auto;padding:1px 5px}
+.params-bar #rrf-ctrl .sl-head{font-size:11px;margin:0}
+.params-bar #rrf-ctrl .sl-val{font-size:11px}
+.params-bar #rrf-ctrl input[type=range]{margin:2px 0 0;height:14px}
+/* 参数卡不互相拉伸（各卡自然高度，整条更矮） */
+.pb-cards{align-items:start}
+/* 召回通道 / 规模参数压成 2 行：3 列并排（每列 = 开关/滑杆） */
+.params-bar #channel-ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.params-bar #channel-ctrl>div{display:flex;flex-direction:column;gap:2px;border:1px solid var(--border2);border-radius:8px;padding:5px 7px;background:var(--panel2)}
+.params-bar .ch-row{padding:2px 0;gap:5px}
+.params-bar .ch-name{font-size:11px}
+.params-bar .ch-sub{display:none}
+.params-bar .switch{width:30px;height:18px}
+.params-bar .switch .track:after{width:12px;height:12px}
+.params-bar .switch input:checked+.track:after{left:15px}
+.params-bar .wt-row{padding:1px 0;font-size:10.5px}
+.params-bar #scale-ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.params-bar #scale-ctrl .slider{margin:0}
+.params-bar #reset{margin-top:6px;padding:5px 10px;font-size:11.5px}
 .pb-min{font-size:14px;line-height:1;padding:2px 9px}
 .params-bar.min .pb-cards{display:none}
 .params-bar.min{padding:5px 24px}
@@ -654,7 +682,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     </div>
 
     <div class="card card-pad card-rrf">
-      <h3>RRF 融合参数 <span class="sub" style="display:inline;font-weight:400">算法 | 变量值 | 调整 bar</span></h3>
+      <h3>RRF 融合参数 <span class="sub" style="display:inline;font-weight:400">上：完整公式 · 下：变量值 | 调整 bar</span></h3>
       <div id="rrf-ctrl"></div>
       <div class="formula-box" id="formula-live"></div>
     </div>
@@ -1329,7 +1357,7 @@ function closeDrawer(){ /* no-op（右栏常驻，保留以兼容演练流程调
 function layoutCols(){
   const tb=document.querySelector(".toolbar").getBoundingClientRect().height;
   const pb=document.querySelector(".params-bar").getBoundingClientRect().height;
-  const h=Math.max(340, Math.round(window.innerHeight - tb - pb - 26));
+  const h=Math.max(280, Math.round(window.innerHeight - tb - pb - 26));
   document.documentElement.style.setProperty("--colH", h+"px");
 }
 /* 底部参数区折叠（尽量矮，给三栏让空间） */
