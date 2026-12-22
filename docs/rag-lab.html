@@ -175,9 +175,9 @@ a{color:var(--accent)}
 /* ===== 左下角浮层「建库流程」（PREPROCESSING 5 步任务，展开/收起） ===== */
 .ingest{position:fixed;left:20px;bottom:20px;z-index:70;width:min(400px,calc(100vw - 40px));background:var(--panel);border:1px solid var(--accent-bd);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:10px 14px}
 .ig-head{display:flex;gap:8px;align-items:center}
-.ig-tag{font-size:11px;letter-spacing:.08em;color:var(--accent);font-weight:700;white-space:nowrap}
-.ig-stepno{font-family:var(--mono);font-size:11px;color:var(--text3)}
-.ig-min{margin-left:auto}
+.ig-tag{font-size:11px;letter-spacing:.08em;color:var(--accent);font-weight:700;white-space:nowrap;cursor:pointer;user-select:none}
+.ig-tag .ig-chev{margin-left:6px;font-size:10px;color:var(--text3);font-weight:400}
+.ig-stepno{font-family:var(--mono);font-size:11px;color:var(--text3);margin-left:auto}
 .ig-cap{margin-top:7px;font-size:11px;color:var(--text3);line-height:1.6}
 .ig-steps{margin-top:8px;max-height:min(46vh,400px);overflow-y:auto;padding-right:2px}
 .st-list{display:flex;flex-direction:column}
@@ -206,7 +206,7 @@ a{color:var(--accent)}
 .ig-dots i.on{background:var(--accent)}
 .ig-dots i.cur{background:var(--gold);box-shadow:0 0 0 3px var(--gold-bg,#0000)}
 .ingest.min .pt-tabs,.ingest.min .ig-stepno,.ingest.min .ig-cap,.ingest.min .ig-steps,.ingest.min .ig-ctrl{display:none}
-.ingest.min{padding:6px 10px}
+.ingest.min{padding:6px 10px;width:auto} /* 收起态宽度贴合内容，不占满 */
 
 /* ===== 右下角功能提示：参数速查 / 使用手册 / 推荐演练场景 → 点击开浮窗 ===== */
 .tipbar{position:fixed;right:20px;bottom:20px;z-index:81;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
@@ -604,13 +604,12 @@ footer.foot{max-width:1440px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 <!-- 左下角浮层「全链路流程」：建库 5 步 + 查询 6 步，step 组件，展开/收起 -->
 <aside class="ingest min" id="ingest" aria-label="全链路流程浮层">
   <div class="ig-head">
-    <span class="ig-tag">🗺 全链路流程</span>
-    <div class="pt-tabs">
-      <button class="pt-tab on" data-pt="ing" type="button" title="PREPROCESSING · 建库">🏗 建库</button>
-      <button class="pt-tab" data-pt="rt" type="button" title="RUNTIME · 查询">🔍 查询</button>
-    </div>
+    <span class="ig-tag" id="ig-tag" title="展开全链路流程">🗺 全链路流程<span class="ig-chev">⌃</span></span>
     <span class="ig-stepno" id="ig-stepno"></span>
-    <button class="ibtn ig-min" id="ig-min" type="button" title="展开全链路流程">⌃ 展开</button>
+  </div>
+  <div class="pt-tabs">
+    <button class="pt-tab on" data-pt="ing" type="button" title="PREPROCESSING · 建库">🏗 建库</button>
+    <button class="pt-tab" data-pt="rt" type="button" title="RUNTIME · 查询">🔍 查询</button>
   </div>
   <div class="ig-cap" id="ig-cap">PREPROCESSING（with Contextual Retrieval · mock）：每步写清该层要执行的任务；「数据形态」开对应 mock 数据抽屉。</div>
   <div class="ig-steps" id="ig-steps"></div>
@@ -1374,11 +1373,12 @@ function pipeSync(tab,i){
 }
 function syncIgMin(){
   const min=$("#ingest").classList.contains("min");
-  const b=$("#ig-min");
-  b.textContent = min?"⌃ 展开":"⌄ 收起";
-  b.title = min?"展开全链路流程":"收起全链路流程";
+  const t=$("#ig-tag");
+  t.title = min?"展开全链路流程":"收起全链路流程";
+  const c=t.querySelector(".ig-chev");
+  if(c) c.textContent = min?"⌃":"⌄";
 }
-$("#ig-min").onclick=()=>{ $("#ingest").classList.toggle("min"); syncIgMin(); };
+$("#ig-tag").onclick=()=>{ $("#ingest").classList.toggle("min"); syncIgMin(); };
 $("#ig-prev").onclick=()=>{ pipeI=Math.max(0,pipeI-1); renderPipePanel(); };
 $("#ig-next").onclick=()=>{ pipeI=Math.min(pipeSteps().length-1,pipeI+1); renderPipePanel(); };
 document.querySelectorAll(".pt-tab").forEach(b=>b.onclick=()=>{ pipeTab=b.dataset.pt; pipeI=0; renderPipePanel(); });
