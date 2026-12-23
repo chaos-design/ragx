@@ -99,12 +99,14 @@ a{color:var(--accent)}
 .col-right::-webkit-scrollbar{width:7px}
 .col-right::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
 .main{min-width:0}
-/* 左下角浮层「全链路流程」：按钮态（mini）可展开为 step 面板 */
-.pipe-panel{position:fixed;left:20px;bottom:20px;z-index:70;width:min(400px,calc(100vw - 40px));background:var(--panel);border:1px solid var(--accent-bd);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:10px 14px}
-.pipe-panel .ig-tag{cursor:pointer;user-select:none}
-.pipe-panel .ig-chev{margin-left:6px;font-size:10px;color:var(--text3);font-weight:400}
-.pipe-panel.min{width:auto;padding:6px 10px}
-.pipe-panel.min .pt-tabs,.pipe-panel.min .ig-stepno,.pipe-panel.min .ig-cap,.pipe-panel.min .ig-steps,.pipe-panel.min .ig-ctrl{display:none}
+/* 底部内容「全链路流程」：页面流内容，sticky 吸底——上方内容滚完前吸附视口底部，滚到底归位，不遮挡内容 */
+.pipe-flow{grid-column:1/-1;position:sticky;bottom:0;z-index:5;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.pf-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pf-nav{margin-left:auto;display:flex;gap:4px}
+.pf-col .ig-steps{max-height:230px;overflow-y:auto;padding-right:4px}
+.pf-col .ig-steps::-webkit-scrollbar{width:7px}
+.pf-col .ig-steps::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+@media(max-width:900px){.pipe-flow{grid-template-columns:1fr}.pf-col .ig-steps{max-height:180px}}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
 .card-pad{padding:16px 18px}
 .card h3{margin:0 0 4px;font-size:14px;font-weight:700}
@@ -526,7 +528,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">布局：左栏 = 参数调整区（指标体检 + 召回通道 / RRF / 规模三卡，改动即亮「≠ 默认」标记，中栏即时重算）；中栏 = ①②③④ 内容与生成块（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用）；右栏「📦 mock 数据」= 4 种数据形态 + 参数速查 / 使用手册 / 演练场景 3 页功能提示；左下角「🗺 全链路流程」浮层按钮展开后可按步查看 建库 5 步 + 查询 6 步（演练台每步自动对位高亮）。</p>
+      <p class="sec-desc">布局：左栏 = 参数调整区（指标体检 + 召回通道 / RRF / 规模三卡，改动即亮「≠ 默认」标记，中栏即时重算）；中栏 = ①②③④ 内容与生成块（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用）；右栏「📦 mock 数据」= 4 种数据形态 + 参数速查 / 使用手册 / 演练场景 3 页功能提示；<b>页面底部</b> = 全链路流程（建库 5 步 | 查询 6 步并排，step 组件，上方内容滚完前吸附视口底部、滚到底归位），演练台每步自动对位高亮。</p>
       <div class="pipe-grid" id="pipe-grid"></div>
     </section>
 
@@ -629,23 +631,31 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 
   <!-- ============ 底部固定：参数调整区（指标行 + 参数卡，可折叠） ============ -->
   <!-- ============ 左下角浮层「全链路流程」：按钮态（mini）可展开为 step 面板 ============ -->
-  <aside class="pipe-panel min" id="ingest" aria-label="全链路流程浮层">
-    <div class="ig-head">
-      <span class="ig-tag" id="ig-tag" title="展开全链路流程">🗺 全链路流程<span class="ig-chev">⌃</span></span>
-      <span class="ig-stepno" id="ig-stepno"></span>
+  <!-- ============ 底部内容：全链路流程（建库 5 步 | 查询 6 步 并排，sticky 吸底，滚到底归位） ============ -->
+  <section class="pipe-flow" id="ingest" aria-label="全链路流程">
+    <div class="pf-col">
+      <div class="pf-head">
+        <span class="ig-tag">🏗 建库 · PREPROCESSING</span>
+        <span class="ig-stepno" id="ig-stepno-ing"></span>
+        <span class="pf-nav">
+          <button class="ibtn" id="ig-prev-ing" title="上一步">◀</button>
+          <button class="ibtn" id="ig-next-ing" title="下一步">▶</button>
+        </span>
+      </div>
+      <div class="ig-steps" id="ig-steps-ing"></div>
     </div>
-    <div class="pt-tabs">
-      <button class="pt-tab on" data-pt="ing" type="button" title="PREPROCESSING · 建库">🏗 建库</button>
-      <button class="pt-tab" data-pt="rt" type="button" title="RUNTIME · 查询">🔍 查询</button>
+    <div class="pf-col">
+      <div class="pf-head">
+        <span class="ig-tag">🔍 查询 · RUNTIME</span>
+        <span class="ig-stepno" id="ig-stepno-rt"></span>
+        <span class="pf-nav">
+          <button class="ibtn" id="ig-prev-rt" title="上一步">◀</button>
+          <button class="ibtn" id="ig-next-rt" title="下一步">▶</button>
+        </span>
+      </div>
+      <div class="ig-steps" id="ig-steps-rt"></div>
     </div>
-    <div class="ig-cap" id="ig-cap">PREPROCESSING（with Contextual Retrieval · mock）：每步写清该层要执行的任务；「数据形态」在右栏对应页查看。</div>
-    <div class="ig-steps" id="ig-steps"></div>
-    <div class="ig-ctrl">
-      <button class="ibtn" id="ig-prev" title="上一步">◀</button>
-      <span class="ig-dots" id="ig-dots"></span>
-      <button class="ibtn" id="ig-next" title="下一步">▶</button>
-    </div>
-  </aside>
+  </section>
 </div>
 
 <footer class="foot">
@@ -1304,19 +1314,6 @@ function openDrawer(key){
   cr.classList.remove("flash"); void cr.offsetWidth; cr.classList.add("flash");
 }
 function closeDrawer(){ /* no-op（右栏常驻，保留以兼容演练流程调用） */ }
-/* 左下浮层「全链路流程」：标题点击展开 / 收起（mini 胶囊 ↔ 完整 step 面板） */
-function syncIgMin(){
-  const min=document.getElementById("ingest").classList.contains("min");
-  const t=document.getElementById("ig-tag");
-  t.title = min?"展开全链路流程":"收起全链路流程";
-  const c=t.querySelector(".ig-chev");
-  if(c) c.textContent = min?"⌃":"⌄";
-}
-document.getElementById("ig-tag").onclick=()=>{
-  const el=document.getElementById("ingest");
-  el.classList.toggle("min");
-  syncIgMin();
-};
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeDrawer(); } });
 
 /* ================= 左下浮窗「全链路流程」：建库 5 步 + 查询 6 步（step 组件） ================= */
@@ -1351,13 +1348,14 @@ const PIPE_CAP={
   ing:"PREPROCESSING（with Contextual Retrieval · mock）：每步写清该层要执行的任务；「数据形态」在右栏对应页查看。",
   rt:"RUNTIME（with Reranking · mock）：每步「定位」跳到对应内容区；演练台每步会自动与当前步对位。",
 };
-let pipeTab="ing", pipeI=0;
-const pipeSteps=()=>pipeTab==="ing"?INGEST_STEPS:RT_STEPS;
-function renderPipePanel(){
-  const S=pipeSteps();
-  pipeI=Math.min(pipeI,S.length-1);
-  $("#ig-steps").innerHTML=`<div class="st-list">`+S.map((s,j)=>`
-    <div class="st-item ${j===pipeI?"on":""}" data-stage="${s.stage}">
+/* 双列独立步序：ing=建库 5 步，rt=查询 6 步；演练 pipeSync 定位对应列 */
+let pipeI={ing:0,rt:0}, pipeHotG="ing";
+function renderStepsGroup(g){
+  const S=g==="ing"?INGEST_STEPS:RT_STEPS;
+  pipeI[g]=Math.max(0,Math.min(pipeI[g],S.length-1));
+  const box=document.getElementById("ig-steps-"+g);
+  box.innerHTML=`<div class="st-list">`+S.map((s,j)=>`
+    <div class="st-item ${j===pipeI[g]?"on":""}" data-stage="${s.stage}">
       <span class="st-dot">${j+1}</span>
       <div class="st-body">
         <div class="st-t">${s.t}</div>
@@ -1367,25 +1365,22 @@ function renderPipePanel(){
           : `<div class="st-act"><button class="ig-link" data-goto="${s.focus}" type="button">定位 · ${RT_LBL[s.focus]}</button></div>`}
       </div>
     </div>`).join("")+`</div>`;
-  $("#ig-steps").querySelectorAll("[data-dw]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); openDrawer(b.dataset.dw); });
-  $("#ig-steps").querySelectorAll("[data-goto]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const el=document.getElementById(b.dataset.goto); focusEl(el); setStageHot(b.closest(".st-item").dataset.stage); });
-  $("#ig-steps").querySelectorAll(".st-item").forEach((el,j)=>el.onclick=()=>{ pipeI=j; renderPipePanel(); });
-  $("#ig-stepno").textContent=`步骤 ${pipeI+1}/${S.length}`;
-  $("#ig-dots").innerHTML=S.map((s,j)=>`<i class="${j<pipeI?"on":""} ${j===pipeI?"cur":""}" title="${s.t}"></i>`).join("");
-  $("#ig-dots").querySelectorAll("i").forEach((d,j)=>d.onclick=()=>{ pipeI=j; renderPipePanel(); });
-  $("#ig-cap").textContent=PIPE_CAP[pipeTab];
-  document.querySelectorAll(".pt-tab").forEach(b=>b.classList.toggle("on",b.dataset.pt===pipeTab));
+  box.querySelectorAll("[data-dw]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); openDrawer(b.dataset.dw); });
+  box.querySelectorAll("[data-goto]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const el=document.getElementById(b.dataset.goto); focusEl(el); setStageHot(b.closest(".st-item").dataset.stage); });
+  box.querySelectorAll(".st-item").forEach((el,j)=>el.onclick=()=>{ pipeI[g]=j; renderPipePanel(); });
+  document.getElementById("ig-stepno-"+g).textContent=`步骤 ${pipeI[g]+1}/${S.length}`;
 }
-/* 演练联动：按 tab + 步号对齐（展开浮窗并高亮当前步） */
-function pipeSync(tab,i){
-  pipeTab=tab; pipeI=i;
+function renderPipePanel(){ renderStepsGroup("ing"); renderStepsGroup("rt"); }
+/* 演练联动：定位到某列某步并高亮 */
+function pipeSync(g,i){
+  pipeHotG=g; pipeI[g]=i;
   renderPipePanel();
 }
-$("#ig-prev").onclick=()=>{ pipeI=Math.max(0,pipeI-1); renderPipePanel(); };
-$("#ig-next").onclick=()=>{ pipeI=Math.min(pipeSteps().length-1,pipeI+1); renderPipePanel(); };
-document.querySelectorAll(".pt-tab").forEach(b=>b.onclick=()=>{ pipeTab=b.dataset.pt; pipeI=0; renderPipePanel(); });
+document.getElementById("ig-prev-ing").onclick=()=>{ pipeI.ing=Math.max(0,pipeI.ing-1); renderPipePanel(); };
+document.getElementById("ig-next-ing").onclick=()=>{ pipeI.ing=Math.min(INGEST_STEPS.length-1,pipeI.ing+1); renderPipePanel(); };
+document.getElementById("ig-prev-rt").onclick=()=>{ pipeI.rt=Math.max(0,pipeI.rt-1); renderPipePanel(); };
+document.getElementById("ig-next-rt").onclick=()=>{ pipeI.rt=Math.min(RT_STEPS.length-1,pipeI.rt+1); renderPipePanel(); };
 renderPipePanel();
-syncIgMin();
 
 /* 右下功能提示已并入右栏（TIP_TABS 页签），原 tipbar/tipwin 浮窗逻辑移除 */
 
@@ -1515,9 +1510,9 @@ const SCEN_SHORT={"全链路 · 正常":"全链路","定位 · 头部偏置":"�
 /* 演练步骤 focus → 流程图阶段方块（高亮当前层）；dw 步骤用 step.stage 直接指定 */
 const STAGE_OF={"pipe-ans":"stage-gen","sec-ch":"stage-recall","sec-rrf":"stage-rrf","sec-rk":"stage-rerank","metrics":"stage-metrics"};
 function setStageHot(stageKey){
-  document.querySelectorAll("#ig-steps .st-item").forEach(b=>b.classList.remove("hot"));
+  document.querySelectorAll("#ingest .st-item").forEach(b=>b.classList.remove("hot"));
   if(!stageKey) return;
-  const st=document.querySelector(`#ig-steps .st-item.on[data-stage="${stageKey}"]`);
+  const st=document.querySelector(`#ig-steps-${pipeHotG} .st-item.on[data-stage="${stageKey}"]`);
   if(st) st.classList.add("hot");
 }
 /* 最小化滚动：只在目标不可见时把其中部滚入视口，绝不滚顶 */
@@ -1550,8 +1545,8 @@ function applyStep(){
   const el=step.focus?document.getElementById(step.focus):null;
   focusEl(el);
   setStageHot(step.stage||STAGE_OF[step.focus]);
-  // 演练定位：左栏当前步 / 右栏当前页 滚入各自列可视区并高亮（流程、数据、内容三处同步）
-  const ls=document.querySelector("#ig-steps .st-item.on");
+  // 演练定位：底部全链路当前列当前步 / 右栏当前页 滚入可视区并高亮（流程、数据、内容三处同步）
+  const ls=document.querySelector(`#ig-steps-${pipeHotG} .st-item.on`);
   if(ls) ls.scrollIntoView({block:"nearest"});
   const rs=document.querySelector("#col-right .dw-sec.on");
   if(rs){
