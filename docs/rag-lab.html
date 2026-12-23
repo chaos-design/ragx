@@ -100,13 +100,30 @@ a{color:var(--accent)}
 .col-right::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
 .main{min-width:0}
 /* 底部内容「全链路流程」：页面流内容，sticky 吸底——上方内容滚完前吸附视口底部，滚到底归位，不遮挡内容 */
-.pipe-flow{grid-column:1/-1;position:sticky;bottom:0;z-index:5;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-.pf-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+/* 底部入口「全链路流程」：建库 | 查询 横向 step 条（默认收起=纯入口，展开当前步详情）；自然流内容，仅滚动到底部时显示（不吸底、不遮挡） */
+.pipe-flow{grid-column:1/-1;position:relative;z-index:5;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+.pf-col{min-width:0}
+.pf-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .pf-nav{margin-left:auto;display:flex;gap:4px}
-.pf-col .ig-steps{max-height:230px;overflow-y:auto;padding-right:4px}
-.pf-col .ig-steps::-webkit-scrollbar{width:7px}
-.pf-col .ig-steps::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
-@media(max-width:900px){.pipe-flow{grid-template-columns:1fr}.pf-col .ig-steps{max-height:180px}}
+/* 横向 step 条：数字 + 标题同行，水平连接线 */
+.hsteps{display:flex;align-items:center;overflow-x:auto;padding:4px 0}
+.hstep{flex:0 0 auto;display:flex;align-items:center;gap:6px;position:relative;padding:0 8px 0 20px;cursor:pointer;transition:.15s}
+.hstep:first-child{padding-left:0}
+.hstep:not(:first-child)::before{content:"";position:absolute;left:0;top:50%;width:20px;height:2px;background:var(--border2);margin-top:-1px}
+.hstep .hnum{width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);background:var(--panel2);color:var(--text3);font-family:var(--mono);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0}
+.hstep .ht{font-size:11.5px;color:var(--text2);white-space:nowrap}
+.hstep:hover .ht{color:var(--accent)}
+.hstep.on .hnum{border-color:var(--gold);color:var(--gold);background:var(--panel)}
+.hstep.on:not(:first-child)::before{background:var(--gold)}
+.hstep.hot .hnum{box-shadow:0 0 0 3px var(--gold-bg,#0000)}
+.hstep.on .ht{font-weight:600;color:var(--text)}
+/* 详情区：收起 max-height 0，展开当前步任务 + 动作钮 */
+.st-detail{max-height:0;overflow:hidden;transition:max-height .22s ease}
+.pf-col.expanded .st-detail{max-height:110px}
+.sd-in{margin-top:6px;border:1px solid var(--border2);border-radius:8px;background:var(--panel2);padding:7px 10px;font-size:11.5px;color:var(--text2);line-height:1.6;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sd-in .sd-t{font-weight:600}
+.sd-in .ig-link{margin:0}
+@media(max-width:900px){.hsteps{overflow-x:scroll}}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
 .card-pad{padding:16px 18px}
 .card h3{margin:0 0 4px;font-size:14px;font-weight:700}
@@ -631,29 +648,33 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 
   <!-- ============ 底部固定：参数调整区（指标行 + 参数卡，可折叠） ============ -->
   <!-- ============ 左下角浮层「全链路流程」：按钮态（mini）可展开为 step 面板 ============ -->
-  <!-- ============ 底部内容：全链路流程（建库 5 步 | 查询 6 步 并排，sticky 吸底，滚到底归位） ============ -->
+  <!-- ============ 底部入口：全链路流程（建库 | 查询 横向 step 条，可展开收起，sticky 吸底） ============ -->
   <section class="pipe-flow" id="ingest" aria-label="全链路流程">
-    <div class="pf-col">
+    <div class="pf-col" id="pf-ing">
       <div class="pf-head">
         <span class="ig-tag">🏗 建库 · PREPROCESSING</span>
         <span class="ig-stepno" id="ig-stepno-ing"></span>
         <span class="pf-nav">
           <button class="ibtn" id="ig-prev-ing" title="上一步">◀</button>
           <button class="ibtn" id="ig-next-ing" title="下一步">▶</button>
+          <button class="ibtn" id="ig-exp-ing" title="展开 / 收起步骤详情">⌄</button>
         </span>
       </div>
-      <div class="ig-steps" id="ig-steps-ing"></div>
+      <div class="hsteps" id="hs-ing"></div>
+      <div class="st-detail" id="sd-ing"></div>
     </div>
-    <div class="pf-col">
+    <div class="pf-col" id="pf-rt">
       <div class="pf-head">
         <span class="ig-tag">🔍 查询 · RUNTIME</span>
         <span class="ig-stepno" id="ig-stepno-rt"></span>
         <span class="pf-nav">
           <button class="ibtn" id="ig-prev-rt" title="上一步">◀</button>
           <button class="ibtn" id="ig-next-rt" title="下一步">▶</button>
+          <button class="ibtn" id="ig-exp-rt" title="展开 / 收起步骤详情">⌄</button>
         </span>
       </div>
-      <div class="ig-steps" id="ig-steps-rt"></div>
+      <div class="hsteps" id="hs-rt"></div>
+      <div class="st-detail" id="sd-rt"></div>
     </div>
   </section>
 </div>
@@ -1348,39 +1369,54 @@ const PIPE_CAP={
   ing:"PREPROCESSING（with Contextual Retrieval · mock）：每步写清该层要执行的任务；「数据形态」在右栏对应页查看。",
   rt:"RUNTIME（with Reranking · mock）：每步「定位」跳到对应内容区；演练台每步会自动与当前步对位。",
 };
-/* 双列独立步序：ing=建库 5 步，rt=查询 6 步；演练 pipeSync 定位对应列 */
+/* 双组独立步序：ing=建库 5 步，rt=查询 6 步；横向 step 条 + 可展开详情；演练 pipeSync 定位对应组 */
 let pipeI={ing:0,rt:0}, pipeHotG="ing";
 function renderStepsGroup(g){
   const S=g==="ing"?INGEST_STEPS:RT_STEPS;
   pipeI[g]=Math.max(0,Math.min(pipeI[g],S.length-1));
-  const box=document.getElementById("ig-steps-"+g);
-  box.innerHTML=`<div class="st-list">`+S.map((s,j)=>`
-    <div class="st-item ${j===pipeI[g]?"on":""}" data-stage="${s.stage}">
-      <span class="st-dot">${j+1}</span>
-      <div class="st-body">
-        <div class="st-t">${s.t}</div>
-        <div class="st-desc">${s.task}</div>
-        ${s.dw
-          ? `<div class="st-act"><button class="ig-link" data-dw="${s.dw}" type="button">数据形态 · ${DW_TABS.find(x=>x[0]===s.dw)[1]}</button></div>`
-          : `<div class="st-act"><button class="ig-link" data-goto="${s.focus}" type="button">定位 · ${RT_LBL[s.focus]}</button></div>`}
-      </div>
-    </div>`).join("")+`</div>`;
-  box.querySelectorAll("[data-dw]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); openDrawer(b.dataset.dw); });
-  box.querySelectorAll("[data-goto]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const el=document.getElementById(b.dataset.goto); focusEl(el); setStageHot(b.closest(".st-item").dataset.stage); });
-  box.querySelectorAll(".st-item").forEach((el,j)=>el.onclick=()=>{ pipeI[g]=j; renderPipePanel(); });
-  document.getElementById("ig-stepno-"+g).textContent=`步骤 ${pipeI[g]+1}/${S.length}`;
+  const i=pipeI[g];
+  const s=S[i];
+  /* 横向 step 条（收起态 = 底部入口） */
+  document.getElementById("hs-"+g).innerHTML=S.map((x,j)=>`
+    <div class="hstep ${j===i?"on":""}" data-j="${j}" data-stage="${x.stage}" title="${x.t}">
+      <span class="hnum">${j+1}</span><span class="ht">${x.t.split(" · ")[0]}</span>
+    </div>`).join("");
+  document.getElementById("hs-"+g).querySelectorAll(".hstep").forEach(el=>el.onclick=()=>{
+    pipeI[g]=+el.dataset.j;
+    document.getElementById("pf-"+g).classList.add("expanded");
+    renderPipePanel();
+  });
+  /* 详情区（展开态）：当前步任务 + 动作钮 */
+  document.getElementById("sd-"+g).innerHTML=`<div class="sd-in"><span class="sd-t">${s.t}</span><span>${s.task}</span>
+    ${s.dw
+      ? `<button class="ig-link" data-dw="${s.dw}" type="button">数据形态 · ${DW_TABS.find(x=>x[0]===s.dw)[1]}</button>`
+      : `<button class="ig-link" data-goto="${s.focus}" type="button">定位 · ${RT_LBL[s.focus]}</button>`}</div>`;
+  document.getElementById("sd-"+g).querySelectorAll("[data-dw]").forEach(b=>b.onclick=()=>openDrawer(b.dataset.dw));
+  document.getElementById("sd-"+g).querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{ const el=document.getElementById(b.dataset.goto); focusEl(el); setStageHot(s.stage); });
+  document.getElementById("ig-stepno-"+g).textContent=`步骤 ${i+1}/${S.length}`;
 }
 function renderPipePanel(){ renderStepsGroup("ing"); renderStepsGroup("rt"); }
-/* 演练联动：定位到某列某步并高亮 */
+/* 演练联动：定位到某组某步，金色高亮 + 展开详情 */
 function pipeSync(g,i){
   pipeHotG=g; pipeI[g]=i;
+  document.getElementById("pf-"+g).classList.add("expanded");
   renderPipePanel();
 }
 document.getElementById("ig-prev-ing").onclick=()=>{ pipeI.ing=Math.max(0,pipeI.ing-1); renderPipePanel(); };
 document.getElementById("ig-next-ing").onclick=()=>{ pipeI.ing=Math.min(INGEST_STEPS.length-1,pipeI.ing+1); renderPipePanel(); };
 document.getElementById("ig-prev-rt").onclick=()=>{ pipeI.rt=Math.max(0,pipeI.rt-1); renderPipePanel(); };
 document.getElementById("ig-next-rt").onclick=()=>{ pipeI.rt=Math.min(RT_STEPS.length-1,pipeI.rt+1); renderPipePanel(); };
+function syncExpBtn(g){
+  const ex=document.getElementById("pf-"+g).classList.contains("expanded");
+  document.getElementById("ig-exp-"+g).textContent=ex?"⌃":"⌄";
+  document.getElementById("ig-exp-"+g).title=ex?"收起步骤详情":"展开步骤详情";
+}
+["ing","rt"].forEach(g=>document.getElementById("ig-exp-"+g).onclick=()=>{
+  document.getElementById("pf-"+g).classList.toggle("expanded");
+  syncExpBtn(g);
+});
 renderPipePanel();
+syncExpBtn("ing"); syncExpBtn("rt");
 
 /* 右下功能提示已并入右栏（TIP_TABS 页签），原 tipbar/tipwin 浮窗逻辑移除 */
 
@@ -1510,9 +1546,9 @@ const SCEN_SHORT={"全链路 · 正常":"全链路","定位 · 头部偏置":"�
 /* 演练步骤 focus → 流程图阶段方块（高亮当前层）；dw 步骤用 step.stage 直接指定 */
 const STAGE_OF={"pipe-ans":"stage-gen","sec-ch":"stage-recall","sec-rrf":"stage-rrf","sec-rk":"stage-rerank","metrics":"stage-metrics"};
 function setStageHot(stageKey){
-  document.querySelectorAll("#ingest .st-item").forEach(b=>b.classList.remove("hot"));
+  document.querySelectorAll("#ingest .hstep").forEach(b=>b.classList.remove("hot"));
   if(!stageKey) return;
-  const st=document.querySelector(`#ig-steps-${pipeHotG} .st-item.on[data-stage="${stageKey}"]`);
+  const st=document.querySelector(`#hs-${pipeHotG} .hstep.on[data-stage="${stageKey}"]`);
   if(st) st.classList.add("hot");
 }
 /* 最小化滚动：只在目标不可见时把其中部滚入视口，绝不滚顶 */
@@ -1546,7 +1582,7 @@ function applyStep(){
   focusEl(el);
   setStageHot(step.stage||STAGE_OF[step.focus]);
   // 演练定位：底部全链路当前列当前步 / 右栏当前页 滚入可视区并高亮（流程、数据、内容三处同步）
-  const ls=document.querySelector(`#ig-steps-${pipeHotG} .st-item.on`);
+  const ls=document.querySelector(`#hs-${pipeHotG} .hstep.on`);
   if(ls) ls.scrollIntoView({block:"nearest"});
   const rs=document.querySelector("#col-right .dw-sec.on");
   if(rs){
