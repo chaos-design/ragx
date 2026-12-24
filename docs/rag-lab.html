@@ -139,16 +139,14 @@ a{color:var(--accent)}
 .col-right::-webkit-scrollbar{width:7px}
 .col-right::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
 .main{min-width:0}
-/* 底部「全链路流程」：自然流（不 sticky、不遮挡三栏）；pf-bar = 悬浮在区域中央的胶囊按钮，支持展开/收起 */
-.pipe-flow{grid-column:1/-1;position:relative;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:0}
-.pf-bar{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--accent-bd);border-radius:999px;box-shadow:var(--shadow);padding:6px 16px;cursor:pointer}
-.pf-bar-title{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;white-space:nowrap}
-.pf-bar .ibtn{margin:0}
-.pf-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:52px 14px 12px}
-/* 收起：只剩中央悬浮按钮（区域中央），不占内容 */
+/* 底部「全链路流程」：自然流 + sticky 吸底（滚到内容区即可在视口底部直接看到；滚到底归位）；收起态贴底一行，icon-only 折叠钮 */
+.pipe-flow{grid-column:1/-1;position:sticky;bottom:0;z-index:40;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 -6px 24px rgba(16,24,40,.10);padding:6px 14px}
+.pf-bar{display:flex;align-items:center;gap:8px}
+.pf-bar-title{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em}
+.pf-bar .ibtn{margin-left:auto;padding:1px 9px;font-size:13px;line-height:1.5}
+.pf-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 0 0}
+/* 收起：贴底只剩一行标题 + icon 钮 */
 .pipe-flow.min .pf-cols{display:none}
-.pipe-flow.min .pf-bar{top:50%;transform:translate(-50%,-50%);padding:7px 18px}
-.pipe-flow.min{min-height:44px}
 .pf-col{min-width:0}
 .pf-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .pf-nav{margin-left:auto;display:flex;gap:4px}
@@ -598,7 +596,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">布局：<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡，sticky 列内滚动，改动即亮「≠ 默认」标记、中栏即时重算）；<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签（与左栏同高）；三栏下方自上而下 4 个独立行：<b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b> / <b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排，横向 step 条；中央悬浮胶囊按钮支持整面板展开/收起，收起时不占内容，自然流不遮挡三栏）；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
+      <p class="sec-desc">布局：<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡，sticky 列内滚动，改动即亮「≠ 默认」标记、中栏即时重算）；<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签（与左栏同高）；三栏下方自上而下 4 个独立行：<b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b> / <b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排，横向 step 条，**sticky 吸底**——滚到内容区即可在视口底部直接看到，滚到底归位；icon-only 折叠钮，收起贴底一行）；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
       <div class="pipe-grid" id="pipe-grid"></div>
     </section>
 
@@ -716,7 +714,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   <section class="pipe-flow" id="ingest" aria-label="全链路流程">
     <div class="pf-bar">
       <span class="pf-bar-title">🗺 全链路流程 · 建库 5 步 | 查询 6 步</span>
-      <button class="ibtn" id="pf-fold" title="收起 / 展开整个面板">⌄ 收起</button>
+      <button class="ibtn" id="pf-fold" title="收起">⌄</button>
     </div>
     <div class="pf-cols">
     <div class="pf-col" id="pf-ing">
@@ -1491,8 +1489,8 @@ syncPfFold("ing"); syncPfFold("rt");
 document.getElementById("pf-fold").onclick=()=>{
   const p=document.getElementById("ingest");
   const min=p.classList.toggle("min");
-  document.getElementById("pf-fold").textContent=min?"⌃ 展开":"⌄ 收起";
-  document.getElementById("pf-fold").title=min?"展开面板":"收起面板";
+  document.getElementById("pf-fold").textContent=min?"⌃":"⌄";
+  document.getElementById("pf-fold").title=min?"展开":"收起";
 };
 
 /* 右下功能提示已并入右栏（TIP_TABS 页签），原 tipbar/tipwin 浮窗逻辑移除 */
