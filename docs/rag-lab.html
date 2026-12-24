@@ -142,13 +142,13 @@ a{color:var(--accent)}
 .cheat-row .cr-head{font-size:13px;font-weight:700;margin-bottom:8px}
 .cheat-row .order{margin-bottom:10px}
 .cheat-row .order:last-child{margin-bottom:0}
-/* 全链路「底部抽屉」：无 header；悬浮球 = 抽屉上边缘正中「粘合把手」（随抽屉走：收起时探出屏幕底缘可见，展开时半嵌入上缘） */
-.pf-handle{position:absolute;left:50%;top:-23px;transform:translateX(-50%);z-index:61;width:46px;height:46px;border-radius:50%;border:1px solid var(--accent-bd);background:var(--panel);box-shadow:0 4px 14px rgba(16,24,40,.22);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.pf-handle:hover{box-shadow:0 4px 14px rgba(16,24,40,.22),0 0 0 4px var(--accent-bg)}
-.pipe-flow{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);z-index:60;width:min(1440px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--border);border-radius:calc(var(--r) + 4px) calc(var(--r) + 4px) 0 0;box-shadow:0 -8px 32px rgba(16,24,40,.16);padding:10px 16px;transition:transform .3s cubic-bezier(.33,1,.68,1)}
-.pipe-flow.open{transform:translate(-50%,0)}
-/* 展开抽屉时，内容区补底 padding（> 抽屉高 ~190px），保证能完整滚过抽屉不永久遮挡 */
-body.pipe-open .wrap{padding-bottom:230px;transition:padding-bottom .3s ease}
+/* 全链路「内容区底部一行」（非悬浮）：上 = 左中右三栏，下 = 本行；展开 = 全流程双列 step 条（默认展开），收起 = 只留醒目的上拉按钮 */
+.pipe-flow{grid-column:1/-1;position:relative;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px}
+/* 上拉 / 收起按钮：明显（加宽加粗 + accent 描边 + 悬浮阴影），居顶中央 */
+.pf-toggle{display:block;margin:0 auto 10px;padding:8px 30px;font-size:13px;font-weight:700;letter-spacing:.03em;color:var(--accent);background:var(--panel2);border:2px solid var(--accent-bd);border-radius:999px;box-shadow:0 3px 10px rgba(16,24,40,.10);cursor:pointer}
+.pf-toggle:hover{background:var(--accent-bg);box-shadow:0 5px 16px rgba(16,24,40,.14),0 0 0 4px var(--accent-bg)}
+.pipe-flow.min .pf-cols{display:none}
+.pipe-flow.min .pf-toggle{margin-bottom:0}
 .pf-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 /* 收起（非 open）：整个抽屉下移出屏，仅留贴底触发 icon */
 .pf-col{min-width:0}
@@ -608,7 +608,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">布局（横向三栏）：<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡**纵向排列** + 紧凑 2 行卡（RRF = 公式整行 | 变量 3×3 + 双滑杆），sticky 列内滚动，改动即亮「≠ 默认」、内容区即时重算）；<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签（与左栏同高）；三栏下方自上而下 3 个独立行：<b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b>；<b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排）= <b>底部抽屉</b>——贴底 🗺 触发 icon 点击上推展开、再点 ⌃ 关闭，无 header，收起时不占内容；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
+      <p class="sec-desc">布局（横向三栏）：<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡**纵向排列** + 紧凑 2 行卡（RRF = 公式整行 | 变量 3×3 + 双滑杆），sticky 列内滚动，改动即亮「≠ 默认」、内容区即时重算）；<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签（与左栏同高）；三栏下方自上而下 3 个独立行：<b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b>；<b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排）= <b>内容区最底下一行（非悬浮）</b>——默认展开全流程，点醒目「⌄ 收起」按钮收起后只留「⌃ 上拉」按钮；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
       <div class="pipe-grid" id="pipe-grid"></div>
     </section>
 
@@ -726,7 +726,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   <section class="pipe-flow" id="ingest" aria-label="全链路流程">
 
     <!-- 关闭/展开悬浮球：抽屉上边缘正中（粘合把手） -->
-    <button class="pf-handle" id="pf-trigger" title="全链路流程 · 展开 / 关闭">🗺</button>
+    <button class="pf-toggle" id="pf-toggle" title="收起 / 展开全链路流程">⌄ 收起 · 全链路</button>
     <div class="pf-cols">
     <div class="pf-col" id="pf-ing">
       <div class="pf-head">
@@ -1498,18 +1498,14 @@ function syncPfFold(g){
 });
 renderPipePanel();
 syncPfFold("ing"); syncPfFold("rt");
-/* 全链路底部抽屉（无 header）：悬浮球 = 抽屉上边缘正中「粘合把手」（#pf-trigger），点击上推展开 / 再点关闭下收；展开时内容区补底 padding 保证滚得过去 */
+/* 全链路底部一行（非悬浮）：默认展开全流程；点醒目按钮收起 = 只留按钮；再点展开 */
 (function(){
-  const p=document.getElementById("ingest"), trig=document.getElementById("pf-trigger");
-  function setPf(open){
-    p.classList.toggle("open",open);
-    trig.textContent=open?"⌃":"🗺";
-    trig.title=open?"关闭全链路流程":"展开全链路流程";
-    document.body.classList.toggle("pipe-open",open);
-    /* 展开时补底 padding（> 抽屉高 ~190px），保证内容能完整滚过抽屉；设在 body 上（该 webview 里 .wrap 的 padding-bottom 布局不生效） */
-    document.body.style.paddingBottom=open?"230px":"";
-  }
-  trig.onclick=()=>setPf(!p.classList.contains("open"));
+  const p=document.getElementById("ingest"), btn=document.getElementById("pf-toggle");
+  btn.onclick=()=>{
+    const min=p.classList.toggle("min");
+    btn.textContent=min?"⌃ 上拉 · 全链路（建库 5 | 查询 6）":"⌄ 收起 · 全链路";
+    btn.title=min?"展开全链路流程":"收起全链路流程";
+  };
 })();
 
 /* 右下功能提示已并入右栏（TIP_TABS 页签），原 tipbar/tipwin 浮窗逻辑移除 */
