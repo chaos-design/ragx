@@ -87,13 +87,13 @@ a{color:var(--accent)}
 .side{position:sticky;top:64px;height:calc(100vh - 120px);min-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
 .side::-webkit-scrollbar{width:7px}
 .side::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
-/* 指标体检行置顶：紧凑 chip，自然换行（不再横向滚动条） */
-.side .pb-metrics{margin-bottom:0}
-.side .pb-metrics .metrics{flex:1;flex-wrap:wrap;gap:6px;overflow:visible;margin:0}
-.side .pb-metrics .metric{min-width:118px;flex:0 1 auto;padding:5px 10px;display:flex;align-items:baseline;gap:8px;box-shadow:none}
-.side .pb-metrics .metric .mk{font-size:10.5px;white-space:nowrap}
-.side .pb-metrics .metric .mv{font-size:15px;margin:0;white-space:nowrap}
-.side .pb-metrics .metric .mm{display:none}
+/* 指标体检独立行（全宽单行，6 指标紧凑 chip） */
+.metric-row{grid-column:1/-1;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:8px 14px}
+.metric-row .metrics{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;margin:0}
+.metric-row .metric{min-width:150px;flex:1 0 auto;padding:5px 12px;display:flex;align-items:baseline;gap:8px;box-shadow:none}
+.metric-row .metric .mk{font-size:10.5px;white-space:nowrap}
+.metric-row .metric .mv{font-size:15px;margin:0;white-space:nowrap}
+.metric-row .metric .mm{display:none}
 /* 右栏与左栏同高：sticky + 同值高度，内部滚动 */
 .wrap>.col-right{position:sticky;top:64px;height:calc(100vh - 120px);min-height:420px;overflow-y:auto}
 .col-right{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
@@ -119,11 +119,11 @@ a{color:var(--accent)}
 .side #scale-ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .side #scale-ctrl .slider{margin:0}
 .side #reset{margin-top:4px;padding:4px 10px;font-size:11.5px}
-/* RRF 卡 3 块：算法（分式）| 变量值（3×3）| 调整 bar（双滑杆并排） */
-.side .card-rrf{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(110px,auto);grid-template-areas:"h h h" "f v c";gap:8px;align-content:start}
+/* RRF 卡 2 行化（左栏版）：上 = 完整公式（可折行），下 = 左变量值 | 右调整 bar */
+.side .card-rrf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h h" "f f f" "v c";gap:8px;align-content:start}
 .side .card-rrf h3{grid-area:h}
 .side .card-rrf .formula-box{display:contents}
-.side .card-rrf .fl-math{grid-area:f;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:4px 10px;font-size:11px;overflow-x:auto;white-space:nowrap;align-self:start}
+.side .card-rrf .fl-math{grid-area:f;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:5px 10px;font-size:11px;white-space:normal;align-self:start}
 .side .fl-math .l1,.side .fl-math .l2{display:inline}
 .side .fl-cap{display:none}
 .side .card-rrf .fl-grid{grid-area:v;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-self:start}
@@ -138,7 +138,14 @@ a{color:var(--accent)}
 .col-right::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
 .main{min-width:0}
 /* 底部「全链路流程」：建库 | 查询 双列并排，sticky 吸底（上方内容滚完前吸附视口底部、滚到底归位，in-flow 不遮挡） */
-.pipe-flow{grid-column:1/-1;position:sticky;bottom:0;z-index:40;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 -6px 24px rgba(16,24,40,.10);padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pipe-flow{grid-column:1/-1;position:sticky;bottom:0;z-index:40;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 -6px 24px rgba(16,24,40,.10);padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"bar bar" "ing rt";gap:10px 16px}
+#pf-ing{grid-area:ing}
+#pf-rt{grid-area:rt}
+.pf-bar{grid-area:bar;display:flex;align-items:center;gap:10px}
+.pf-bar-title{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em}
+.pf-bar .ibtn{margin-left:auto}
+.pipe-flow.min .pf-col{display:none}
+.pipe-flow.min{grid-template-areas:"bar";padding:6px 14px}
 .pf-col{min-width:0}
 .pf-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .pf-nav{margin-left:auto;display:flex;gap:4px}
@@ -561,10 +568,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   <!-- ============ 左栏：参数调整区（指标体检 + 召回通道 / RRF / 规模三卡，sticky 列内滚动） ============ -->
   <section class="side" aria-label="参数调整区">
 
-    <div class="pb-metrics">
-      <div class="metrics" id="metrics"></div>
-    </div>
-    <div class="pb-cards">
+        <div class="pb-cards">
       <div class="card card-pad">
         <h3>召回通道</h3>
         <div id="channel-ctrl"></div>
@@ -587,7 +591,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">布局：<b>左栏</b> = 参数调整区（6 项指标体检 + 召回通道 / RRF / 规模三卡，sticky 列内滚动，改动即亮「≠ 默认」标记、中栏即时重算）；<b>中栏</b> = ①②③④ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签（与左栏同高）；三栏下方 <b>⚡ 参数速查 & 调参顺序</b>独立一行；<b>底部</b> = 全链路流程（建库 5 步 | 查询 6 步双列并排，横向 step 条，滚动中吸附视口底部、滚到底归位，不遮挡内容）；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
+      <p class="sec-desc">布局：<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡，sticky 列内滚动，改动即亮「≠ 默认」标记、中栏即时重算）；<b>中栏</b> = ①②③④ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签（与左栏同高）；三栏下方 <b>指标体检 6 项独立一行</b> + <b>⚡ 参数速查 & 调参顺序</b>独立一行；<b>底部</b> = 全链路流程（建库 5 步 | 查询 6 步双列并排，横向 step 条，整面板可展开/收起，滚动中吸附视口底部、滚到底归位，不遮挡内容）；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
       <div class="pipe-grid" id="pipe-grid"></div>
     </section>
 
@@ -601,7 +605,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ② RRF 融合 -->
     <section class="sec" id="sec-rrf">
       <div class="sec-head"><span class="sec-num">②</span><h2>RRF 融合排序</h2></div>
-      <p class="sec-desc">把各通道「排名位置」换算成 <code>1/(k+rank)</code> 再按通道权重加权求和，得到可跨路比较的融合分。条带颜色 = 各通道贡献占比（浅色段为该路 raw 补偿）。金色 ★ = 本 query 的主证据。6 张指标卡（主证据名次 / MRR / Hit / Precision / Recall / NDCG）在<b>左栏参数区</b>置顶紧凑展示，数值随参数即时变色。</p>
+      <p class="sec-desc">把各通道「排名位置」换算成 <code>1/(k+rank)</code> 再按通道权重加权求和，得到可跨路比较的融合分。条带颜色 = 各通道贡献占比（浅色段为该路 raw 补偿）。金色 ★ = 本 query 的主证据。6 张指标卡（主证据名次 / MRR / Hit / Precision / Recall / NDCG）在<b>指标体检独立行</b>单行展示，数值随参数即时变色。</p>
       <div class="rrf-list" id="rrf-list"></div>
     </section>
 
@@ -662,7 +666,12 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   </aside>
 
   <!-- ============ 底部固定：参数调整区（指标行 + 参数卡，可折叠） ============ -->
-    <!-- ============ 参数速查独立行（跨整行，位于三栏与底部参数区之间） ============ -->
+    <!-- ============ 指标体检独立行（6 指标全宽单行，原左栏置顶） ============ -->
+  <section class="metric-row" aria-label="指标体检">
+    <div class="metrics" id="metrics"></div>
+  </section>
+
+  <!-- ============ 参数速查独立行（跨整行，位于三栏与底部参数区之间） ============ -->
   <section class="cheat-row" aria-label="参数速查">
     <div class="cr-head">⚡ 参数速查 &amp; 调参顺序（结果不准 → 看哪个指标 → 修哪一层）</div>
     <div class="cheat" id="cheat"></div>
@@ -692,8 +701,12 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     </div>
   </section>
 
-  <!-- ============ 底部：全链路流程（建库 | 查询 双列并排，横向 step 条，sticky 吸底不遮挡）（建库 | 查询 横向 step 条；注释常显，功能区可折叠，不显示步骤号） ============ -->
+  <!-- ============ 底部：全链路流程（建库 | 查询 双列并排，横向 step 条，sticky 吸底不遮挡；整面板可展开/收起） ============ -->
   <section class="pipe-flow" id="ingest" aria-label="全链路流程">
+    <div class="pf-bar">
+      <span class="pf-bar-title">🗺 全链路流程 · 建库 5 步 | 查询 6 步</span>
+      <button class="ibtn" id="pf-fold" title="收起 / 展开整个面板">⌄ 收起</button>
+    </div>
     <div class="pf-col" id="pf-ing">
       <div class="pf-head">
         <span class="ig-tag" id="ig-tag-ing" title="展开 / 收起功能区">🏗 建库 · PREPROCESSING<span class="ig-chev">⌄</span></span>
@@ -1458,6 +1471,13 @@ function syncPfFold(g){
 });
 renderPipePanel();
 syncPfFold("ing"); syncPfFold("rt");
+/* 整面板展开 / 收起（底部 sticky 面板） */
+document.getElementById("pf-fold").onclick=()=>{
+  const p=document.getElementById("ingest");
+  const min=p.classList.toggle("min");
+  document.getElementById("pf-fold").textContent=min?"⌃ 展开":"⌄ 收起";
+  document.getElementById("pf-fold").title=min?"展开面板":"收起面板";
+};
 
 /* 右下功能提示已并入右栏（TIP_TABS 页签），原 tipbar/tipwin 浮窗逻辑移除 */
 
