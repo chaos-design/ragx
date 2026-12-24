@@ -94,9 +94,10 @@ a{color:var(--accent)}
 .side{position:sticky;top:64px;height:calc(100vh - 120px);min-height:420px;overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .side::-webkit-scrollbar{width:7px}
 .side::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
-.side .pr-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.side .pr-title{font-size:13px;font-weight:700}
-.side .pr-note{font-size:11px;color:var(--text3)}
+/* header：简短文案 + 恢复默认钮；sticky 贴列顶（不受列内滚动影响） */
+.side .pr-head{display:flex;align-items:center;gap:10px;position:sticky;top:-12px;z-index:3;background:linear-gradient(var(--panel) 88%,transparent);padding:2px 0 6px}
+.side .pr-title{font-size:14px;font-weight:700}
+.side .pr-reset{margin-left:auto;padding:3px 10px;font-size:11.5px}
 /* 三卡纵向（回到最初布局），紧凑：说明收起，各卡 2 行内排完 */
 .side .pb-cards{display:flex;flex-direction:column;gap:10px}
 .side .card{padding:8px 12px}
@@ -113,19 +114,21 @@ a{color:var(--accent)}
 .side #channel-ctrl>div{display:flex;flex-direction:column;gap:2px;border:1px solid var(--border2);border-radius:8px;padding:5px 8px;background:var(--panel2)}
 .side #scale-ctrl{display:flex;flex-direction:column;gap:2px}
 .side #scale-ctrl .slider{margin:0}
-/* RRF 卡 2 行（最初版）：上完整公式一行（分式 nowrap）| 下 = 左变量 9 格（3×3 小格）+ 右双滑杆并排；
-   用显式 grid-row/column（不用 template-areas，IAB webview 对 areas 支持不稳） */
-.side .card-rrf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:7px}
+/* RRF 卡 4 行纵排（各自单独一行，显式 grid-row——webview 不支持 template-areas）：
+   ① 标题 ② 完整公式（l1 = f_fused(d) = / l2 = Σc·wc·(…β…) 第二行）③ 变量值 3×3 ④ 调整 bar（双滑杆并排） */
+.side .card-rrf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
 .side .card-rrf h3{grid-column:1/-1;grid-row:1}
 .side .card-rrf .formula-box{display:contents}
-.side .card-rrf .fl-math{grid-column:1/-1;grid-row:2;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:5px 10px;font-size:11px;white-space:normal;word-break:break-word;align-self:start}
-.side .fl-math .l1,.side .fl-math .l2{display:inline}
+.side .card-rrf .fl-math{grid-column:1/-1;grid-row:2;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:6px 10px;font-size:11.5px;white-space:normal;word-break:break-word;align-self:start}
+.side .fl-math .l1{display:block;font-size:12px;margin-bottom:2px}
+.side .fl-math .l2{display:block}
+.side .fl-math .frac .den{font-size:10px}
 .side .fl-cap{display:none}
-.side .card-rrf .fl-grid{grid-column:1/2;grid-row:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-self:start}
-.side .fl-cell{padding:1px 4px}
-.side .fl-cell .fk{font-size:8.5px;line-height:1.2}
-.side .fl-cell .fvv{font-size:10px}
-.side .card-rrf #rrf-ctrl{grid-column:2/4;grid-row:3;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-self:start}
+.side .card-rrf .fl-grid{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-self:start}
+.side .fl-cell{padding:2px 5px}
+.side .fl-cell .fk{font-size:9px;line-height:1.3}
+.side .fl-cell .fvv{font-size:10.5px}
+.side .card-rrf #rrf-ctrl{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-self:start}
 .side #rrf-ctrl .slider{margin:0}
 .side #rrf-ctrl .sl-head{font-size:11px;margin:0}
 .side #rrf-ctrl input[type=range]{margin:2px 0 0;height:14px}
@@ -139,15 +142,12 @@ a{color:var(--accent)}
 .cheat-row .cr-head{font-size:13px;font-weight:700;margin-bottom:8px}
 .cheat-row .order{margin-bottom:10px}
 .cheat-row .order:last-child{margin-bottom:0}
-/* 全链路「底部抽屉」：无 header；贴底 🗺 触发 icon 点击上推展开 / 再点（变 ⌃）关闭下收；收起时完全隐藏不占内容 */
-.pf-trigger{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;width:46px;height:46px;border-radius:50%;border:1px solid var(--accent-bd);background:var(--panel);box-shadow:var(--shadow-lg);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.pf-trigger:hover{box-shadow:var(--shadow-lg),0 0 0 4px var(--accent-bg)}
+/* 全链路「底部抽屉」：无 header；悬浮球 = 抽屉上边缘正中「粘合把手」（随抽屉走：收起时探出屏幕底缘可见，展开时半嵌入上缘） */
+.pf-handle{position:absolute;left:50%;top:-23px;transform:translateX(-50%);z-index:61;width:46px;height:46px;border-radius:50%;border:1px solid var(--accent-bd);background:var(--panel);box-shadow:0 4px 14px rgba(16,24,40,.22);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pf-handle:hover{box-shadow:0 4px 14px rgba(16,24,40,.22),0 0 0 4px var(--accent-bg)}
 .pipe-flow{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);z-index:60;width:min(1440px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--border);border-radius:calc(var(--r) + 4px) calc(var(--r) + 4px) 0 0;box-shadow:0 -8px 32px rgba(16,24,40,.16);padding:10px 16px;transition:transform .3s cubic-bezier(.33,1,.68,1)}
 .pipe-flow.open{transform:translate(-50%,0)}
-/* 收起钮：展开后贴在抽屉右上角（红框位）；默认隐藏 */
-.pf-close{position:absolute;right:10px;top:8px;z-index:5;padding:2px 10px;font-size:13px;display:none;cursor:pointer}
-.pipe-flow.open .pf-close{display:block}
-/* 展开抽屉时，内容区补底 padding（> 抽屉高 190px），保证能完整滚过抽屉不永久遮挡 */
+/* 展开抽屉时，内容区补底 padding（> 抽屉高 ~190px），保证能完整滚过抽屉不永久遮挡 */
 body.pipe-open .wrap{padding-bottom:230px;transition:padding-bottom .3s ease}
 .pf-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 /* 收起（非 open）：整个抽屉下移出屏，仅留贴底触发 icon */
@@ -578,7 +578,10 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   <!-- ============ 中栏：内容 ============ -->
   <!-- ============ 左栏：参数调整区（三卡横向排列，完整说明；sticky 列内滚动） ============ -->
   <section class="side" aria-label="参数调整区">
-    <div class="pr-head"><span class="pr-title">🎛 参数调整区（改动即亮「≠ 默认」，内容区即时重算）</span><span class="pr-note">默认值对齐 rag/retrieval/fusion.py</span></div>
+    <div class="pr-head">
+      <span class="pr-title">🎛 参数</span>
+      <button class="ibtn pr-reset" id="reset" title="恢复默认参数">↺ 默认</button>
+    </div>
     <div class="pb-cards">
       <div class="card card-pad">
         <h3>召回通道</h3>
@@ -591,7 +594,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
         <div class="formula-box" id="formula-live"></div>
       </div>
       <div class="card card-pad">
-        <h3>规模参数 <button class="btn primary" id="reset" style="float:right;margin:0">↺ 默认</button></h3>
+        <h3>规模参数</h3>
         <div class="sub">多样性惩罚 / 候选池 / 进 prompt 条数</div>
         <div id="scale-ctrl"></div>
       </div>
@@ -721,7 +724,9 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 
   <!-- ============ 底部：全链路流程（建库 | 查询 双列并排，横向 step 条，sticky 吸底不遮挡；整面板可展开/收起） ============ -->
   <section class="pipe-flow" id="ingest" aria-label="全链路流程">
-    <button class="ibtn pf-close" id="pf-close" title="收起全链路抽屉">⌃</button>
+
+    <!-- 关闭/展开悬浮球：抽屉上边缘正中（粘合把手） -->
+    <button class="pf-handle" id="pf-trigger" title="全链路流程 · 展开 / 关闭">🗺</button>
     <div class="pf-cols">
     <div class="pf-col" id="pf-ing">
       <div class="pf-head">
@@ -751,7 +756,6 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 </div>
 
 <!-- 全链路底部抽屉触发钮（贴底 icon，点击上推展开 / 关闭） -->
-<button class="pf-trigger" id="pf-trigger" title="展开全链路流程">🗺</button>
 
 <footer class="foot">
   RAGX · 检索调参实验室 —— 本页为自包含 mock 可视化，公式与默认参数对齐 <code>rag/retrieval/fusion.py</code> 与 <code>docs/multi-recall.md</code>；所有候选分数、排名、重排分与评估指标均为手工构造的演示数据，非生产结果。
@@ -1301,8 +1305,8 @@ function renderAll(){
   $("#formula-live").innerHTML=
     `<div class="fl-cap"><span class="dot"></span>RRF 融合 · 实时参数</div>`+
     `<div class="fl-math">`+
-      `<div class="l1"><i>f</i><sub>fused</sub>(<i>d</i>) = Σ<sub>c</sub> <i>w</i><sub>c</sub> ·</div>`+
-      `<div class="l2">( <span class="frac"><span>1</span><span class="den"><i>k</i> + <i>r</i><sub>c</sub>(<i>d</i>)</span></span> + <i>β</i>·<span class="frac"><span><i>s</i><sub>c</sub>(<i>d</i>)</span><span class="den">max<sub>c</sub></span></span> )</div>`+
+      `<div class="l1"><i>f</i><sub>fused</sub>(<i>d</i>) =</div>`+
+      `<div class="l2">Σ<sub>c</sub> <i>w</i><sub>c</sub> ·( <span class="frac"><span>1</span><span class="den"><i>k</i> + <i>r</i><sub>c</sub>(<i>d</i>)</span></span> + <i>β</i>·<span class="frac"><span><i>s</i><sub>c</sub>(<i>d</i>)</span><span class="den">max<sub>c</sub></span></span> )</div>`+
     `</div>`+
     `<div class="fl-grid">`+
       cell("k",state.rrf_k)+
@@ -1494,20 +1498,18 @@ function syncPfFold(g){
 });
 renderPipePanel();
 syncPfFold("ing"); syncPfFold("rt");
-/* 全链路底部抽屉（无 header）：贴底 🗺 触发 icon 点击上推展开；展开后右上角 ⌃（红框位）关闭；内容区补底 padding 保证滚得过去 */
+/* 全链路底部抽屉（无 header）：悬浮球 = 抽屉上边缘正中「粘合把手」（#pf-trigger），点击上推展开 / 再点关闭下收；展开时内容区补底 padding 保证滚得过去 */
 (function(){
-  const p=document.getElementById("ingest"), trig=document.getElementById("pf-trigger"), clos=document.getElementById("pf-close");
-  const wrap=document.querySelector(".wrap");
+  const p=document.getElementById("ingest"), trig=document.getElementById("pf-trigger");
   function setPf(open){
     p.classList.toggle("open",open);
     trig.textContent=open?"⌃":"🗺";
     trig.title=open?"关闭全链路流程":"展开全链路流程";
     document.body.classList.toggle("pipe-open",open);
-    /* 展开时补底 padding（> 抽屉高 ~190px），保证内容能完整滚过抽屉；内联设置（老 webview 对 body 后代选择器不稳） */
-    wrap.style.paddingBottom=open?"230px":"";
+    /* 展开时补底 padding（> 抽屉高 ~190px），保证内容能完整滚过抽屉；设在 body 上（该 webview 里 .wrap 的 padding-bottom 布局不生效） */
+    document.body.style.paddingBottom=open?"230px":"";
   }
   trig.onclick=()=>setPf(!p.classList.contains("open"));
-  clos.onclick=()=>setPf(false);
 })();
 
 /* 右下功能提示已并入右栏（TIP_TABS 页签），原 tipbar/tipwin 浮窗逻辑移除 */
