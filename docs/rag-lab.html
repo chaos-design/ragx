@@ -121,14 +121,14 @@ a{color:var(--accent)}
 .side #scale-ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .side #scale-ctrl .slider{margin:0}
 .side #reset{margin-top:4px;padding:4px 10px;font-size:11.5px}
-/* RRF 卡 2 行化（左栏版）：上 = 完整公式（可折行），下 = 左变量值 | 右调整 bar */
-.side .card-rrf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h h" "f f f" "v c";gap:8px;align-content:start}
+/* RRF 卡竖排（左栏版）：标题 / 公式整行 / 变量 9 格（3×3 全宽，看得清）/ 双滑杆 —— 300px 窄列里不再挤 */
+.side .card-rrf{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"h h" "f f" "v v" "c c";gap:7px;align-content:start}
 .side .card-rrf h3{grid-area:h}
 .side .card-rrf .formula-box{display:contents}
 .side .card-rrf .fl-math{grid-area:f;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:5px 10px;font-size:11px;white-space:normal;align-self:start}
 .side .fl-math .l1,.side .fl-math .l2{display:inline}
 .side .fl-cap{display:none}
-.side .card-rrf .fl-grid{grid-area:v;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-self:start}
+.side .card-rrf .fl-grid{grid-area:v;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-self:start}
 .side .fl-cell{padding:1px 4px}
 .side .fl-cell .fk{font-size:8.5px;line-height:1.2}
 .side .fl-cell .fvv{font-size:10px}
@@ -139,15 +139,16 @@ a{color:var(--accent)}
 .col-right::-webkit-scrollbar{width:7px}
 .col-right::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
 .main{min-width:0}
-/* 底部「全链路流程」：建库 | 查询 双列并排，sticky 吸底（上方内容滚完前吸附视口底部、滚到底归位，in-flow 不遮挡） */
-.pipe-flow{grid-column:1/-1;position:sticky;bottom:0;z-index:40;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 -6px 24px rgba(16,24,40,.10);padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"bar bar" "ing rt";gap:10px 16px}
-#pf-ing{grid-area:ing}
-#pf-rt{grid-area:rt}
-.pf-bar{grid-area:bar;display:flex;align-items:center;gap:10px}
-.pf-bar-title{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em}
-.pf-bar .ibtn{margin-left:auto}
-.pipe-flow.min .pf-col{display:none}
-.pipe-flow.min{grid-template-areas:"bar";padding:6px 14px}
+/* 底部「全链路流程」：自然流（不 sticky、不遮挡三栏）；pf-bar = 悬浮在区域中央的胶囊按钮，支持展开/收起 */
+.pipe-flow{grid-column:1/-1;position:relative;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:0}
+.pf-bar{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--accent-bd);border-radius:999px;box-shadow:var(--shadow);padding:6px 16px;cursor:pointer}
+.pf-bar-title{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;white-space:nowrap}
+.pf-bar .ibtn{margin:0}
+.pf-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:52px 14px 12px}
+/* 收起：只剩中央悬浮按钮（区域中央），不占内容 */
+.pipe-flow.min .pf-cols{display:none}
+.pipe-flow.min .pf-bar{top:50%;transform:translate(-50%,-50%);padding:7px 18px}
+.pipe-flow.min{min-height:44px}
 .pf-col{min-width:0}
 .pf-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .pf-nav{margin-left:auto;display:flex;gap:4px}
@@ -172,8 +173,10 @@ a{color:var(--accent)}
 .hstep.on .ht{font-weight:600;color:var(--text)}
 /* 详情区：收起 max-height 0，展开当前步任务 + 动作钮 */
 /* 注释（st-detail）常显：旧折叠规则移除 */
-.sd-in{margin-top:6px;border:1px solid var(--border2);border-radius:8px;background:var(--panel2);padding:7px 10px;font-size:11.5px;color:var(--text2);line-height:1.6;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.sd-in .sd-t{font-weight:600}
+.sd-in{margin-top:4px;border:1px solid var(--border2);border-radius:8px;background:var(--panel2);padding:5px 10px;font-size:11.5px;color:var(--text2);display:flex;flex-direction:column;gap:2px}
+.sd-in .sd-l1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sd-in .sd-t{font-weight:600;white-space:nowrap}
+.sd-in .sd-task{font-size:11px;color:var(--text3);line-height:1.45}
 .sd-in .ig-link{margin:0}
 @media(max-width:900px){.hsteps{overflow-x:scroll}}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
@@ -381,8 +384,8 @@ a{color:var(--accent)}
 .ch-card .chc-head{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700}
 .ch-card .chc-head .ch-sub{font-weight:400;font-family:var(--mono);font-size:10.5px;color:var(--text3)}
 .chc-body{padding:10px 14px}
-/* 行 = 两条：上条 rank + 进度条 + 原始分；下条 标题 + 内容摘录（词在条下方） */
-.bar-row{padding:7px 0;border-bottom:1px dashed var(--border)}
+/* 行 = 三行（参照重排布局）：① 进度条 ② 标题 ③ 内容；间距收紧 */
+.bar-row{padding:6px 0;border-bottom:1px dashed var(--border)}
 .bar-row:last-child{border-bottom:0;padding-bottom:0}
 .bar-top{display:grid;grid-template-columns:18px minmax(0,1fr) 46px;gap:8px;align-items:center}
 .bar-track{height:9px;background:var(--panel2);border-radius:4px;overflow:hidden}
@@ -390,11 +393,11 @@ a{color:var(--accent)}
 .bar-top .rk{font-family:var(--mono);font-size:11px;color:var(--text3);text-align:right}
 .bar-top .rk.primary{color:var(--gold);font-weight:700}
 .bar-top .raw{font-family:var(--mono);font-size:10.5px;color:var(--text3);text-align:right}
-.bar-lbl{display:flex;gap:6px;align-items:baseline;margin:4px 0 0 26px;min-width:0}
-.bar-lbl .t{font-size:12px;font-weight:600;color:var(--text2);white-space:nowrap}
-.bar-lbl .star{color:var(--gold);font-size:11px}
-.bar-lbl .sn{flex:1;min-width:0;font-size:10.5px;color:var(--text3)}
-.bar-row.is-primary .bar-lbl .t{color:var(--text);font-weight:700}
+.bar-t{display:flex;gap:6px;align-items:baseline;margin:3px 0 0 26px;min-width:0}
+.bar-t .t{font-size:12px;font-weight:600;color:var(--text2);white-space:nowrap}
+.bar-t .star{color:var(--gold);font-size:11px}
+.bar-sn{margin:2px 0 0 26px;min-width:0;font-size:10.5px;color:var(--text3);line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.bar-row.is-primary .bar-t .t{color:var(--text);font-weight:700}
 
 /* src chip */
 .src{font-family:var(--mono);font-size:9.5px;padding:0 5px;border-radius:4px;border:1px solid;flex-shrink:0;line-height:1.6}
@@ -439,8 +442,10 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 .metric .mv.bad{color:var(--red)}
 .metric .mm{font-size:10.5px;color:var(--text3);font-family:var(--mono);margin-top:1px}
 
-/* rerank list + prompt */
-.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+/* rerank list + prompt：两列同高（右区高度 = 左区） */
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.two-col>div{display:flex;flex-direction:column;min-width:0}
+.two-col .rk-list,.two-col .prompt{flex:1}
 .rk-list{border:1px solid var(--border);border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
 /* 重排行 = 两条：上条 名次 + 进度条 + 分数；下条 标签放在进度条下方 */
 .rk-row{padding:9px 13px;border-bottom:1px solid var(--border);font-size:12px}
@@ -454,7 +459,7 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 .rk-lbl .t{font-size:12px;color:var(--text2)}
 .rk-lbl .sn{flex:1;min-width:120px;font-size:10.5px;color:var(--text3)}
 .rk-row.top1 .rk-lbl .t{font-weight:700;color:var(--text)}
-.prompt{font-family:var(--mono);font-size:11.5px;line-height:1.8;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--r);padding:14px 16px;color:var(--text2);overflow:auto;max-height:420px;white-space:pre-wrap;word-break:break-word}
+.prompt{font-family:var(--mono);font-size:11.5px;line-height:1.8;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--r);padding:14px 16px;color:var(--text2);overflow:auto;max-height:none;white-space:pre-wrap;word-break:break-word}
 .prompt .psys{color:var(--text3)}
 .prompt .pctx{color:var(--text2)}
 .prompt .pctx .cstar{color:var(--gold)}
@@ -501,7 +506,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 @media(max-width:900px){
   .wrap{grid-template-columns:1fr}
   .side,.col-right{position:static;height:auto;min-height:0;max-height:600px;overflow-y:auto}
-  .pipe-flow{position:relative;bottom:auto;grid-template-columns:1fr}
+  .pf-cols{grid-template-columns:1fr}
   .two-col{grid-template-columns:1fr}
   .rrf-row{grid-template-columns:28px minmax(0,1fr);grid-auto-rows:auto}
   .rrf-row .stack,.rrf-row .rrf-score{grid-column:2}
@@ -593,7 +598,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">布局：<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡，sticky 列内滚动，改动即亮「≠ 默认」标记、中栏即时重算）；<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签（与左栏同高）；三栏下方自上而下 4 个独立行：<b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b> / <b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排，横向 step 条，整面板可展开/收起，sticky 吸底不遮挡）；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
+      <p class="sec-desc">布局：<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡，sticky 列内滚动，改动即亮「≠ 默认」标记、中栏即时重算）；<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签（与左栏同高）；三栏下方自上而下 4 个独立行：<b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b> / <b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排，横向 step 条；中央悬浮胶囊按钮支持整面板展开/收起，收起时不占内容，自然流不遮挡三栏）；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
       <div class="pipe-grid" id="pipe-grid"></div>
     </section>
 
@@ -713,6 +718,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
       <span class="pf-bar-title">🗺 全链路流程 · 建库 5 步 | 查询 6 步</span>
       <button class="ibtn" id="pf-fold" title="收起 / 展开整个面板">⌄ 收起</button>
     </div>
+    <div class="pf-cols">
     <div class="pf-col" id="pf-ing">
       <div class="pf-head">
         <span class="ig-tag" id="ig-tag-ing" title="展开 / 收起功能区">🏗 建库 · PREPROCESSING<span class="ig-chev">⌄</span></span>
@@ -734,7 +740,9 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
       </div>
       <div class="hsteps" id="hs-rt"></div>
       <div class="st-detail" id="sd-rt"></div>
+    
     </div>
+</div>
   </section>
 </div>
 
@@ -1108,7 +1116,8 @@ function renderChannels(all){
           <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${ch.color}"></div></div>
           <span class="raw">${e.raw.toFixed(2)}</span>
         </div>
-        <div class="bar-lbl"><span class="t">${CHUNK[e.id].title}</span>${isPrimary?'<span class="star">★</span>':""}<span class="sn" title="${CHUNK[e.id].body}">${CHUNK[e.id].body}</span></div>
+        <div class="bar-t"><span class="t">${CHUNK[e.id].title}</span>${isPrimary?'<span class="star">★</span>':""}${srcChip(CHUNK[e.id].src)}</div>
+        <div class="bar-sn" title="${CHUNK[e.id].body}">“${CHUNK[e.id].body}”</div>
       </div>`;
     }).join("");
     return `<div class="ch-card">
@@ -1444,11 +1453,12 @@ function renderStepsGroup(g){
     pipeI[g]=+el.dataset.j;
     renderPipePanel();
   });
-  /* 详情区（展开态）：当前步任务 + 动作钮 */
-  document.getElementById("sd-"+g).innerHTML=`<div class="sd-in"><span class="sd-t">${s.t}</span><span>${s.task}</span>
-    ${s.dw
+  /* 注释区（常显）：第 1 行 = 步标题 + 动作钮；第 2 行 = 任务解释；间距收紧 */
+  document.getElementById("sd-"+g).innerHTML=`<div class="sd-in">
+    <div class="sd-l1"><span class="sd-t">${s.t}</span>${s.dw
       ? `<button class="ig-link" data-dw="${s.dw}" type="button">数据形态 · ${DW_TABS.find(x=>x[0]===s.dw)[1]}</button>`
-      : `<button class="ig-link" data-goto="${s.focus}" type="button">定位 · ${RT_LBL[s.focus]}</button>`}</div>`;
+      : `<button class="ig-link" data-goto="${s.focus}" type="button">定位 · ${RT_LBL[s.focus]}</button>`}</div>
+    <div class="sd-task">${s.task}</div></div>`;
   document.getElementById("sd-"+g).querySelectorAll("[data-dw]").forEach(b=>b.onclick=()=>openDrawer(b.dataset.dw));
   document.getElementById("sd-"+g).querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{ const el=document.getElementById(b.dataset.goto); focusEl(el); setStageHot(s.stage); });
   const sn=document.getElementById("ig-stepno-"+g);
