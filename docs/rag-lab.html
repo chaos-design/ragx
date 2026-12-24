@@ -97,7 +97,7 @@ a{color:var(--accent)}
 /* header：简短文案 + 恢复默认钮；sticky 贴列顶（不受列内滚动影响） */
 .side .pr-head{display:flex;align-items:center;gap:10px;position:sticky;top:-12px;z-index:3;background:linear-gradient(var(--panel) 88%,transparent);padding:2px 0 6px}
 .side .pr-title{font-size:14px;font-weight:700}
-.side .pr-reset{margin-left:auto;padding:3px 10px;font-size:11.5px}
+.side .pr-reset{margin-left:auto;padding:2px 8px;font-size:10.5px;line-height:1.5}
 /* 三卡纵向（回到最初布局），紧凑：说明收起，各卡 2 行内排完 */
 .side .pb-cards{display:flex;flex-direction:column;gap:10px}
 .side .card{padding:8px 12px}
@@ -107,6 +107,10 @@ a{color:var(--accent)}
 .side .wt-row{padding:1px 0}
 .side .slider{margin:2px 0}
 .side .sl-desc{display:none}
+/* 规模参数 / RRF 末行（rrf_k、raw_score_weight）补充参数注释 */
+.side #scale-ctrl .sl-desc,.side #rrf-ctrl .sl-desc{display:block;font-size:9.5px;margin:3px 0 0;color:var(--text3);line-height:1.35}
+/* RRF 末行 = 两个变量横向并排（左 rrf_k / 右 raw_score_weight） */
+.side .card-rrf #rrf-ctrl{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-self:start}
 .side .ch-sub{display:none}
 .side .ch-name{font-size:11px}
 /* 通道 / 规模 纵向堆叠（300px 列里 3 列并排会把通道名挤成每字一行——图1错乱根因；能折下一行就折） */
@@ -142,15 +146,19 @@ a{color:var(--accent)}
 .cheat-row .cr-head{font-size:13px;font-weight:700;margin-bottom:8px}
 .cheat-row .order{margin-bottom:10px}
 .cheat-row .order:last-child{margin-bottom:0}
-/* 全链路「内容区底部一行」（非悬浮）：上 = 左中右三栏，下 = 本行；展开 = 全流程双列 step 条（默认展开），收起 = 只留醒目的上拉按钮 */
-.pipe-flow{grid-column:1/-1;position:relative;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px}
-/* 上拉 / 收起按钮：明显（加宽加粗 + accent 描边 + 悬浮阴影），居顶中央 */
-.pf-toggle{display:block;margin:0 auto 10px;padding:8px 30px;font-size:13px;font-weight:700;letter-spacing:.03em;color:var(--accent);background:var(--panel2);border:2px solid var(--accent-bd);border-radius:999px;box-shadow:0 3px 10px rgba(16,24,40,.10);cursor:pointer}
-.pf-toggle:hover{background:var(--accent-bg);box-shadow:0 5px 16px rgba(16,24,40,.14),0 0 0 4px var(--accent-bg)}
-.pipe-flow.min .pf-cols{display:none}
-.pipe-flow.min .pf-toggle{margin-bottom:0}
+/* 全链路「底部居中浮层」（参考图2：底部居中的全流程块，非通栏）；默认收起 → 底部中央浮出上拉按钮，点开内容，面板顶部有收起钮 */
+.pipe-flow{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);z-index:60;width:min(960px,calc(100vw - 48px));background:var(--panel);border:1px solid var(--border);border-radius:calc(var(--r) + 4px);box-shadow:0 -8px 32px rgba(16,24,40,.16);padding:12px 16px;transition:transform .3s cubic-bezier(.33,1,.68,1)}
+.pipe-flow.open{transform:translate(-50%,0)}
+/* 面板顶部居中收起钮 */
+.pf-top-close{display:block;margin:0 auto 10px;padding:5px 22px;font-size:12px;font-weight:700;color:var(--accent);background:var(--panel2);border:1.5px solid var(--accent-bd);border-radius:999px;cursor:pointer}
+.pf-top-close:hover{background:var(--accent-bg)}
+/* 底部中央浮出按钮（明显：加宽加粗 + accent 描边 + 阴影） */
+.pf-trigger{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;padding:9px 30px;font-size:13.5px;font-weight:700;letter-spacing:.03em;color:var(--accent);background:var(--panel);border:2px solid var(--accent-bd);border-radius:999px;box-shadow:var(--shadow-lg);cursor:pointer;white-space:nowrap}
+.pf-trigger:hover{background:var(--accent-bg);box-shadow:var(--shadow-lg),0 0 0 4px var(--accent-bg)}
+/* 展开时内容区补底（webview 里 body 的 padding-bottom 生效、.wrap 的不生效） */
+body.pipe-open{padding-bottom:250px}
 .pf-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-/* 收起（非 open）：整个抽屉下移出屏，仅留贴底触发 icon */
+/* 面板双列 */
 .pf-col{min-width:0}
 .pf-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .pf-nav{margin-left:auto;display:flex;gap:4px}
@@ -608,7 +616,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">布局（横向三栏）：<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡**纵向排列** + 紧凑 2 行卡（RRF = 公式整行 | 变量 3×3 + 双滑杆），sticky 列内滚动，改动即亮「≠ 默认」、内容区即时重算）；<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签（与左栏同高）；三栏下方自上而下 3 个独立行：<b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b>；<b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排）= <b>内容区最底下一行（非悬浮）</b>——默认展开全流程，点醒目「⌄ 收起」按钮收起后只留「⌃ 上拉」按钮；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
+      <p class="sec-desc">布局（横向三栏）：<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡**纵向排列** + 紧凑 2 行卡（RRF = 公式整行 | 变量 3×3 + 双滑杆），sticky 列内滚动，改动即亮「≠ 默认」、内容区即时重算）；<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签（与左栏同高）；三栏下方自上而下 3 个独立行：<b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b>；<b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排）= <b>底部居中浮层</b>——默认收起（底部中央浮出「⌃ 上拉」按钮），点开后面板上推、顶部「⌄ 收起」按钮接管关闭，展开时内容区补底不遮挡；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
       <div class="pipe-grid" id="pipe-grid"></div>
     </section>
 
@@ -726,7 +734,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   <section class="pipe-flow" id="ingest" aria-label="全链路流程">
 
     <!-- 关闭/展开悬浮球：抽屉上边缘正中（粘合把手） -->
-    <button class="pf-toggle" id="pf-toggle" title="收起 / 展开全链路流程">⌄ 收起 · 全链路</button>
+    <button class="pf-top-close" id="pf-top-close" title="收起全链路流程">⌄ 收起 · 全链路</button>
     <div class="pf-cols">
     <div class="pf-col" id="pf-ing">
       <div class="pf-head">
@@ -756,6 +764,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 </div>
 
 <!-- 全链路底部抽屉触发钮（贴底 icon，点击上推展开 / 关闭） -->
+<button class="pf-trigger" id="pf-trigger" title="上拉展开全链路流程">⌃ 上拉 · 全链路（建库 5 | 查询 6）</button>
 
 <footer class="foot">
   RAGX · 检索调参实验室 —— 本页为自包含 mock 可视化，公式与默认参数对齐 <code>rag/retrieval/fusion.py</code> 与 <code>docs/multi-recall.md</code>；所有候选分数、排名、重排分与评估指标均为手工构造的演示数据，非生产结果。
@@ -1498,14 +1507,17 @@ function syncPfFold(g){
 });
 renderPipePanel();
 syncPfFold("ing"); syncPfFold("rt");
-/* 全链路底部一行（非悬浮）：默认展开全流程；点醒目按钮收起 = 只留按钮；再点展开 */
+/* 全链路底部居中浮层：默认收起（底部浮出「⌃ 上拉」钮）；打开 = 面板上推 + 隐藏底部钮 + 顶部「⌄ 收起」接管 + body 补底 padding */
 (function(){
-  const p=document.getElementById("ingest"), btn=document.getElementById("pf-toggle");
-  btn.onclick=()=>{
-    const min=p.classList.toggle("min");
-    btn.textContent=min?"⌃ 上拉 · 全链路（建库 5 | 查询 6）":"⌄ 收起 · 全链路";
-    btn.title=min?"展开全链路流程":"收起全链路流程";
-  };
+  const p=document.getElementById("ingest"), trig=document.getElementById("pf-trigger"), top=document.getElementById("pf-top-close");
+  function setPf(open){
+    p.classList.toggle("open",open);
+    trig.style.display=open?"none":"";
+    document.body.classList.toggle("pipe-open",open);
+    document.body.style.paddingBottom=open?"250px":"";
+  }
+  trig.onclick=()=>setPf(true);
+  top.onclick=()=>setPf(false);
 })();
 
 /* 右下功能提示已并入右栏（TIP_TABS 页签），原 tipbar/tipwin 浮窗逻辑移除 */
