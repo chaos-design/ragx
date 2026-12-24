@@ -81,8 +81,8 @@ a{color:var(--accent)}
 .ibtn:hover{border-color:var(--accent);color:var(--accent)}
 .ibtn:disabled{opacity:.35;cursor:not-allowed}
 
-/* ===== layout：横向两栏（中内容 1fr | 右 mock+功能 320px，sticky 同高）；参数调整区 = 三卡横排独立行（完整效果）；全链路 = 底部抽屉（贴底触发 icon，上推展开/关闭） ===== */
-.wrap{max-width:1560px;margin:0 auto;padding:14px 24px 24px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+/* ===== layout：三栏（左=参数区 620px | 中内容 1fr | 右 mock+功能 320px，左/右 sticky 同高）；全链路 = 底部抽屉（贴底 🗺 触发 icon，上推展开/关闭，无 header） ===== */
+.wrap{max-width:1560px;margin:0 auto;padding:14px 24px 24px;display:grid;grid-template-columns:620px minmax(0,1fr) 320px;gap:16px;align-items:start}
 /* 指标体检独立行（全宽单行，6 指标紧凑 chip） */
 .metric-row{grid-column:1/-1;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:8px 14px}
 .metric-row .metrics{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;margin:0}
@@ -90,6 +90,39 @@ a{color:var(--accent)}
 .metric-row .metric .mk{font-size:10.5px;white-space:nowrap}
 .metric-row .metric .mv{font-size:15px;margin:0;white-space:nowrap}
 .metric-row .metric .mm{display:none}
+/* 左栏：参数调整区（三卡横向排列 + 完整说明；sticky 列内滚动，与右栏同高） */
+.side{position:sticky;top:64px;height:calc(100vh - 120px);min-height:420px;overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.side::-webkit-scrollbar{width:7px}
+.side::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.side .pr-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.side .pr-title{font-size:13px;font-weight:700}
+.side .pr-note{font-size:11px;color:var(--text3)}
+/* 三卡横向（内容横向排列）：召回 1.1 : RRF 1.4 : 规模 1 */
+.side .pb-cards{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1fr);gap:10px;align-items:start}
+.side .card{padding:10px 12px}
+.side .card h3{font-size:12.5px;margin-bottom:3px}
+.side .card .sub{margin:0 0 6px;font-size:11px;color:var(--text3)}
+/* 通道 3 列并排；各通道格 = 开关行 + 权重滑杆 */
+.side #channel-ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.side #channel-ctrl>div{display:flex;flex-direction:column;gap:2px;border:1px solid var(--border2);border-radius:8px;padding:5px 7px;background:var(--panel2)}
+.side .ch-name{font-size:11px}
+.side .ch-sub{font-size:9.5px}
+.side .wt-row{padding:1px 0}
+/* RRF 卡：上完整公式（可折行）| 中变量 3×3 | 下双滑杆；保留完整说明 */
+.side .card-rrf{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"h h" "f f" "v v" "c c";gap:7px;align-content:start}
+.side .card-rrf h3{grid-area:h}
+.side .card-rrf .formula-box{display:contents}
+.side .card-rrf .fl-math{grid-area:f;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:5px 10px;font-size:11px;white-space:normal;align-self:start}
+.side .fl-math .l1,.side .fl-math .l2{display:inline}
+.side .card-rrf .fl-grid{grid-area:v;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-self:start}
+.side .fl-cell{padding:2px 4px}
+.side .fl-cell .fk{font-size:8.5px;line-height:1.25}
+.side .fl-cell .fvv{font-size:10px}
+.side .card-rrf #rrf-ctrl{grid-area:c;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.side .slider{margin:4px 0}
+.side .sl-head{font-size:11px;margin:0}
+.side .sl-desc{font-size:9.5px;margin:2px 0 0}
+.side #scale-ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 /* 右栏 sticky 同高，内部滚动 */
 .wrap>.col-right{position:sticky;top:64px;height:calc(100vh - 120px);min-height:420px;overflow-y:auto}
 .col-right{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
@@ -100,37 +133,11 @@ a{color:var(--accent)}
 .cheat-row .cr-head{font-size:13px;font-weight:700;margin-bottom:8px}
 .cheat-row .order{margin-bottom:10px}
 .cheat-row .order:last-child{margin-bottom:0}
-/* 参数调整区（横向三卡独立行，完整效果：sub 说明 / 滑杆描述 / 通道副题 / 公式 caption 全部展示） */
-.params-row{grid-column:1/-1;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px}
-.params-row .pr-head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
-.params-row .pr-title{font-size:13px;font-weight:700}
-.params-row .pr-note{font-size:11px;color:var(--text3)}
-.params-row .pb-cards{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:start}
-.params-row .card{padding:12px 14px}
-.params-row .card h3{font-size:13px;margin-bottom:4px}
-.params-row .card .sub{margin:0 0 8px;font-size:11.5px;color:var(--text3)}
-.params-row #channel-ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.params-row #channel-ctrl>div{display:flex;flex-direction:column;gap:4px;border:1px solid var(--border2);border-radius:8px;padding:6px 8px;background:var(--panel2)}
-/* RRF 卡 3 块：算法（分式）| 变量值 3×3 | 调整 bar（双滑杆并排） */
-.params-row .card-rrf{display:grid;grid-template-columns:minmax(0,auto) minmax(0,auto) minmax(150px,1fr);grid-template-areas:"h h h" "f v c";gap:10px;align-content:start}
-.params-row .card-rrf h3{grid-area:h}
-.params-row .card-rrf .formula-box{display:contents}
-.params-row .card-rrf .fl-math{grid-area:f;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:6px 10px;font-size:11.5px;overflow-x:auto;white-space:nowrap;align-self:start}
-.params-row .fl-math .l1,.params-row .fl-math .l2{display:inline}
-.params-row .card-rrf .fl-grid{grid-area:v;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-self:start}
-.params-row .fl-cell{padding:2px 5px}
-.params-row .fl-cell .fk{font-size:9.5px;line-height:1.3}
-.params-row .fl-cell .fvv{font-size:11px}
-.params-row .card-rrf #rrf-ctrl{grid-area:c;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.params-row #scale-ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-/* 全链路「底部抽屉」：贴底触发 icon（🗺），点击上推展开、再点关闭下收；收起时完全隐藏不占内容 */
+/* 全链路「底部抽屉」：无 header；贴底 🗺 触发 icon 点击上推展开 / 再点（变 ⌃）关闭下收；收起时完全隐藏不占内容 */
 .pf-trigger{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;width:46px;height:46px;border-radius:50%;border:1px solid var(--accent-bd);background:var(--panel);box-shadow:var(--shadow-lg);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pf-trigger:hover{box-shadow:var(--shadow-lg),0 0 0 4px var(--accent-bg)}
-.pipe-flow{grid-column:1/-1;position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);z-index:60;width:min(1440px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--border);border-radius:calc(var(--r) + 4px) calc(var(--r) + 4px) 0 0;box-shadow:0 -8px 32px rgba(16,24,40,.16);padding:8px 16px;transition:transform .3s cubic-bezier(.33,1,.68,1)}
+.pipe-flow{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);z-index:60;width:min(1440px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--border);border-radius:calc(var(--r) + 4px) calc(var(--r) + 4px) 0 0;box-shadow:0 -8px 32px rgba(16,24,40,.16);padding:10px 16px;transition:transform .3s cubic-bezier(.33,1,.68,1)}
 .pipe-flow.open{transform:translate(-50%,0)}
-.pf-bar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.pf-bar-icon{font-size:16px;line-height:1}
-.pf-bar .ibtn{margin-left:auto;padding:1px 9px;font-size:13px;line-height:1.5}
 .pf-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 /* 收起（非 open）：整个抽屉下移出屏，仅留贴底触发 icon */
 .pf-col{min-width:0}
@@ -489,10 +496,10 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 
 @media(max-width:900px){
   .wrap{grid-template-columns:1fr}
-  .col-right{position:static;height:auto;min-height:0;max-height:600px;overflow-y:auto}
+  .side,.col-right{position:static;height:auto;min-height:0;max-height:600px;overflow-y:auto}
   .pf-cols{grid-template-columns:1fr}
   .pipe-flow{width:100%}
-  .params-row .pb-cards{grid-template-columns:1fr}
+  .side .pb-cards{grid-template-columns:1fr}
   .two-col{grid-template-columns:1fr}
   .rrf-row{grid-template-columns:28px minmax(0,1fr);grid-auto-rows:auto}
   .rrf-row .stack,.rrf-row .rrf-score{grid-column:2}
@@ -558,8 +565,8 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 <div class="wrap">
 
   <!-- ============ 中栏：内容 ============ -->
-  <!-- ============ 参数调整区（横向三卡，完整效果：sub 说明 / 滑杆描述 / 通道副题 / 公式 caption） ============ -->
-  <section class="params-row" aria-label="参数调整区">
+  <!-- ============ 左栏：参数调整区（三卡横向排列，完整说明；sticky 列内滚动） ============ -->
+  <section class="side" aria-label="参数调整区">
     <div class="pr-head"><span class="pr-title">🎛 参数调整区（改动即亮「≠ 默认」，内容区即时重算）</span><span class="pr-note">默认值对齐 rag/retrieval/fusion.py</span></div>
     <div class="pb-cards">
       <div class="card card-pad">
@@ -587,7 +594,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">布局（横向）：<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签（sticky 同高）；中栏下方自上而下 4 个独立行：<b>参数调整区</b>（召回通道 / RRF / 规模三卡<b>横向并排</b>，完整说明，改动即亮「≠ 默认」、内容区即时重算）/ <b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b>；<b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排）= <b>底部抽屉</b>——贴底 🗺 触发 icon，点击上推展开、⌃ 关闭下收，收起时不占内容；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
+      <p class="sec-desc">布局（横向三栏）：<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡**横向排列** + 完整说明，sticky 列内滚动，改动即亮「≠ 默认」、内容区即时重算）；<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签（与左栏同高）；三栏下方自上而下 3 个独立行：<b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b>；<b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排）= <b>底部抽屉</b>——贴底 🗺 触发 icon 点击上推展开、再点 ⌃ 关闭，无 header，收起时不占内容；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
       <div class="pipe-grid" id="pipe-grid"></div>
     </section>
 
@@ -703,10 +710,6 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 
   <!-- ============ 底部：全链路流程（建库 | 查询 双列并排，横向 step 条，sticky 吸底不遮挡；整面板可展开/收起） ============ -->
   <section class="pipe-flow" id="ingest" aria-label="全链路流程">
-    <div class="pf-bar">
-      <span class="pf-bar-icon" title="全链路流程 · 建库 5 步 | 查询 6 步">🗺</span>
-      <button class="ibtn" id="pf-fold" title="收起">⌄</button>
-    </div>
     <div class="pf-cols">
     <div class="pf-col" id="pf-ing">
       <div class="pf-head">
@@ -1479,19 +1482,16 @@ function syncPfFold(g){
 });
 renderPipePanel();
 syncPfFold("ing"); syncPfFold("rt");
-/* 全链路底部抽屉：贴底触发 icon（🗺）点击上推展开，面板内 ⌃ 关闭下收；收起时完全隐藏不占内容 */
+/* 全链路底部抽屉（无 header）：贴底 🗺 触发 icon 点击上推展开，再点（变 ⌃）关闭下收；收起时完全隐藏不占内容 */
 (function(){
-  const p=document.getElementById("ingest"), btn=document.getElementById("pf-fold"), trig=document.getElementById("pf-trigger");
+  const p=document.getElementById("ingest"), trig=document.getElementById("pf-trigger");
   function setPf(open){
     p.classList.toggle("open",open);
-    btn.textContent=open?"⌃":"⌄";
-    btn.title=open?"关闭":"展开";
-    trig.style.display=open?"none":"";
-    trig.title=open?"展开全链路流程":"展开全链路流程";
+    trig.textContent=open?"⌃":"🗺";
+    trig.title=open?"关闭全链路流程":"展开全链路流程";
     document.body.classList.toggle("pipe-open",open);
   }
-  btn.onclick=()=>setPf(!p.classList.contains("open"));
-  trig.onclick=()=>setPf(true);
+  trig.onclick=()=>setPf(!p.classList.contains("open"));
 })();
 
 /* 右下功能提示已并入右栏（TIP_TABS 页签），原 tipbar/tipwin 浮窗逻辑移除 */
