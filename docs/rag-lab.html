@@ -15,9 +15,9 @@
   --purple:#8e44ad;--purple-bg:#f4ecf8;
   --gold:#b8860b;
   --code-bg:#f4f6f8;--code-bd:#e1e5ea;
-  --shadow:0 1px 2px rgba(16,24,40,.05),0 6px 20px rgba(16,24,40,.05);
-  --shadow-lg:0 8px 40px rgba(16,24,40,.12);
-  --r:12px;--rs:8px;
+  --shadow:none;
+  --shadow-lg:none;
+  --r:10px;--rs:8px;
   --mono:"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   /* channel colors */
@@ -32,8 +32,8 @@ html[data-theme=dark]{
   --purple:#b07fd8;--purple-bg:#241728;
   --gold:#e0c060;
   --code-bg:#11151b;--code-bd:#252b35;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3);
-  --shadow-lg:0 8px 40px rgba(0,0,0,.55);
+  --shadow:none;
+  --shadow-lg:none;
   --ch-vector:#5b93ff;--ch-lexical:#4cc47f;--ch-rewrite:#b07fd8;
 }
 *{box-sizing:border-box}
@@ -149,7 +149,11 @@ a{color:var(--accent)}
 .cheat-row .order{margin-bottom:10px}
 .cheat-row .order:last-child{margin-bottom:0}
 /* 全链路 = 上下夹层「下层」：流内 sticky 贴底（滚到内容区时贴视口底，滚到底归位）；默认收起 = 一行醒目上拉按钮，展开 = 双列 step 条 + 顶部收起钮（图3 效果） */
-.pipe-flow{grid-column:1/-1;margin-top:16px;background:var(--panel);border:1px solid var(--border);padding:12px 16px}
+.pipe-flow{grid-column:1/-1;margin-top:16px;background:var(--panel);border:1px solid var(--border);border-radius:0;padding:12px 16px}
+/* 全链路跳跃钮：指标区与全链路之间缝隙正中的小圆钮（图1/图2 的 ^/v），点击平滑滚到全链路 */
+.pipe-jumpbar{grid-column:1/-1;display:flex;justify-content:center;margin:2px 0 0}
+.jump-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--border2);background:var(--panel);color:var(--text2);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .15s,color .15s}
+.jump-btn:hover{border-color:var(--accent);color:var(--accent)}
 /* 收起态：面板只剩一行上拉按钮（48px） */
 
 /* 顶部居中收起钮（展开时） */
@@ -726,6 +730,11 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   <!-- ============ 指标体检独立行（6 指标全宽单行，原左栏置顶） ============ -->
 
   <!-- ============ 参数速查独立行（跨整行，位于三栏与底部参数区之间） ============ -->
+
+  <!-- ============ 全链路跳跃钮（指标区与全链路之间的缝隙，对应图1/图2 的圆形 ^/v） ============ -->
+  <div class="pipe-jumpbar">
+    <button class="jump-btn" id="jump-pipe" type="button" title="跳到全链路" aria-label="跳到全链路">v</button>
+  </div>
 
   <!-- ============ 底部：全链路流程（建库 | 查询 双列并排，横向 step 条，sticky 吸底不遮挡；整面板可展开/收起） ============ -->
   <section class="pipe-flow" id="ingest" aria-label="全链路流程">
@@ -1488,6 +1497,8 @@ document.getElementById("ig-prev-ing").onclick=()=>{ pipeI.ing=Math.max(0,pipeI.
 document.getElementById("ig-next-ing").onclick=()=>{ pipeI.ing=Math.min(INGEST_STEPS.length-1,pipeI.ing+1); renderPipePanel(); };
 document.getElementById("ig-prev-rt").onclick=()=>{ pipeI.rt=Math.max(0,pipeI.rt-1); renderPipePanel(); };
 document.getElementById("ig-next-rt").onclick=()=>{ pipeI.rt=Math.min(RT_STEPS.length-1,pipeI.rt+1); renderPipePanel(); };
+/* 全链路跳跃钮：缝隙圆钮点击 → 平滑滚到全链路区 */
+document.getElementById("jump-pipe").addEventListener("click",()=>{ document.getElementById("ingest").scrollIntoView({behavior:"smooth",block:"start"}); });
 /* 功能区折叠：点标题（含 ⌄/⌃ chevron）收起/展开 pf-head（nav 步进钮），注释常显 */
 function syncPfFold(g){
   const f=document.getElementById("pf-"+g).classList.contains("folded");
