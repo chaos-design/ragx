@@ -81,16 +81,28 @@ a{color:var(--accent)}
 .ibtn:hover{border-color:var(--accent);color:var(--accent)}
 .ibtn:disabled{opacity:.35;cursor:not-allowed}
 
-/* ===== layout：三栏（左=参数 255px | 中内容 1fr | 右=Mock 数据与调参速查 335px，左右 sticky 同高）；底部=建库|查询全链路 ===== */
-.wrap{max-width:1560px;margin:0 auto;padding:14px 24px 24px;display:grid;grid-template-columns:minmax(240px,255px) minmax(0,1fr) minmax(300px,335px);gap:14px;align-items:start}
-/* 指标体检板（独立行：6 指标竖向计分卡 + 进度刻度，替代横排 chip 样式） */
-.metric-row{grid-column:1/-1;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
-.metric-row .metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0}
-.metric-row .metric{min-width:0;background:var(--panel2);border:1px solid var(--border);border-top:2px solid var(--border2);border-radius:var(--rs);padding:8px 11px;display:flex;flex-direction:column;gap:3px;box-shadow:none}
+/* ===== layout：内容区上下两层 = 上层 3:4:3 三栏（各自滚动，高度=可视区 - 底部展开高度） + 下层全链路抽屉（底部悬浮圆钮展开/收起） ===== */
+:root{--tb-h:57px;--drawer-h:150px}
+.tb-in{height:calc(var(--tb-h) - 1px);padding:0 32px;flex-wrap:nowrap;overflow-x:auto}
+/* 上层容器：hero 滚出视口后正好占满 toolbar 以下的可视区 */
+.stage{position:relative;display:flex;flex-direction:column;height:calc(100vh - var(--tb-h));min-height:380px;overflow:hidden}
+.stage-top{flex:1 1 auto;min-height:0;overflow:hidden}
+.wrap{max-width:1560px;height:100%;margin:0 auto;padding:12px 24px 10px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,3fr);gap:14px;align-items:stretch}
+/* 三栏自身无外框/大圆角，仅各自独立滚动；内部内容卡片保留轻边框 */
+.side,.main,.col-right{height:100%;min-height:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow-y:auto;overflow-x:hidden}
+.side{padding:0 4px 44px 0;display:flex;flex-direction:column;gap:10px}
+.main{padding:0 6px 44px 0}
+.col-right{padding:0 0 44px}
+.side::-webkit-scrollbar,.main::-webkit-scrollbar,.col-right::-webkit-scrollbar{width:6px}
+.side::-webkit-scrollbar-thumb,.main::-webkit-scrollbar-thumb,.col-right::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+/* 指标体检板：6 项竖向计分卡，自动换行（窄中栏拆 3×2 两行，文案完整不截断） */
+.metric-row{margin-top:14px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px}
+.metric-row .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px;margin:0}
+.metric-row .metric{min-width:0;background:var(--panel2);border:1px solid var(--border);border-top:2px solid var(--border2);border-radius:var(--rs);padding:7px 10px;display:flex;flex-direction:column;gap:3px;box-shadow:none}
 .metric-row .metric.good{border-top-color:var(--green)}
 .metric-row .metric.mid{border-top-color:var(--amber)}
 .metric-row .metric.bad{border-top-color:var(--red)}
-.metric-row .metric .mk{font-size:10.5px;white-space:nowrap;color:var(--text3);font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.metric-row .metric .mk{font-size:10.5px;white-space:normal;line-height:1.3;color:var(--text3);font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .metric-row .metric .mk .mdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:var(--border2)}
 .metric-row .metric.good .mk .mdot{background:var(--green)}
 .metric-row .metric.mid .mk .mdot{background:var(--amber)}
@@ -105,11 +117,7 @@ a{color:var(--accent)}
 .metric-row .metric.mid .mbar i{background:var(--amber)}
 .metric-row .metric.bad .mbar i{background:var(--red)}
 .metric-row .metric .mm{display:block;font-size:9.5px;color:var(--text3);line-height:1.35}
-/* 左栏：参数调整区（sticky 贴顶，列内滚动，与右栏同高；无头部栏，直接以三卡起始） */
-.side{position:sticky;top:56px;max-height:calc(100vh - 72px);overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:10px}
-.side::-webkit-scrollbar{width:7px}
-.side::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
-/* 左/右栏去头部栏：三栏直接以卡/页签起始（对齐参考图1；reset 挪到工具栏） */
+/* 左栏：直接以三卡起始（无头部栏/外框），列内滚动 */
 .side .pr-head,.dw-head{display:none}
 .side .pr-title{font-size:14px;font-weight:700}
 .tb-reset{margin-left:0;padding:0 9px;font-size:13px}
@@ -123,11 +131,9 @@ a{color:var(--accent)}
 .side .wt-row>span:first-child{white-space:nowrap;flex-shrink:0}
 .side .slider{margin:2px 0}
 .side .sl-desc{display:none}
-/* 左栏紧凑：参数说明收起，对齐参考图（说明保留在 DOM 供宽屏/无障碍读取） */
-.side .sl-desc{display:none}
 .side .ch-sub{display:none}
 .side .ch-name{font-size:11px}
-/* 通道 / 规模 纵向堆叠（窄列里 3 列并排会把通道名挤成每字一行） */
+/* 通道 / 规模 纵向堆叠 */
 .side #channel-ctrl{display:flex;flex-direction:column;gap:6px}
 .side #channel-ctrl>div{display:flex;flex-direction:column;gap:2px;border:1px solid var(--border2);border-radius:8px;padding:5px 8px;background:var(--panel2)}
 .side #scale-ctrl{display:flex;flex-direction:column;gap:2px}
@@ -137,11 +143,11 @@ a{color:var(--accent)}
 .side .card-rrf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
 .side .card-rrf h3{grid-column:1/-1;grid-row:1}
 .side .card-rrf .formula-box{display:contents}
-.side .card-rrf .fl-math{grid-column:1/-1;grid-row:2;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:5px 7px;font-size:9.8px;white-space:nowrap;overflow:hidden;align-self:start}
-.side .fl-math .l1{display:block;font-size:11px;margin-bottom:2px}
+.side .card-rrf .fl-math{grid-column:1/-1;grid-row:2;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:5px 7px;font-size:11px;white-space:nowrap;overflow:hidden;align-self:start}
+.side .fl-math .l1{display:block;font-size:12px;margin-bottom:2px}
 .side .fl-math .l2{display:block}
-.side .fl-math .frac{font-size:9px;margin:0 1px}
-.side .fl-math .frac .den{font-size:8.5px}
+.side .fl-math .frac{font-size:10px;margin:0 1px}
+.side .fl-math .frac .den{font-size:9px}
 .side .fl-cap{display:none}
 .side .card-rrf .fl-cap{display:flex;align-items:center;gap:6px;grid-column:1/-1;grid-row:5;font-size:9.5px;color:var(--text3);margin:0;padding-left:2px;letter-spacing:.02em}
 .side .card-rrf .fl-grid{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-self:start}
@@ -152,9 +158,7 @@ a{color:var(--accent)}
 .side #rrf-ctrl .slider{margin:0}
 .side #rrf-ctrl .sl-head{font-size:10.5px;margin:0;gap:4px}
 .side #rrf-ctrl input[type=range]{margin:2px 0 0;height:14px}
-/* 右栏 sticky 同高，内部滚动；无头部栏，直接以页签起始（对齐参考图1） */
-.wrap>.col-right{position:sticky;top:56px;max-height:calc(100vh - 72px);overflow-y:auto}
-.col-right{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px}
+/* 右栏：无头部栏/外框，直接以页签起始，列内滚动 */
 .col-right>.dw-head{display:none}
 /* 右栏内调参速查卡片收紧 */
 .dw-sec .cheat{grid-template-columns:1fr;gap:8px}
@@ -162,15 +166,13 @@ a{color:var(--accent)}
 .dw-sec .order{padding:10px 12px}
 .dw-sec .stable{font-size:11px}
 .dw-sec .stable th,.dw-sec .stable td{padding:6px 7px}
-/* 全链路 = 上下夹层「下层」：流内 sticky 贴底（滚到内容区时贴视口底，滚到底归位）；默认收起 = 一行醒目上拉按钮，展开 = 双列 step 条 + 顶部收起钮（图3 效果） */
-.pipe-flow{grid-column:1/-1;margin-top:16px;background:var(--panel);border:1px solid var(--border);border-radius:0;padding:12px 16px}
-/* 全链路跳跃钮：指标区与全链路之间缝隙正中的小圆钮（图1/图2 的 ^/v），点击平滑滚到全链路 */
-.pipe-jumpbar{grid-column:1/-1;display:flex;justify-content:center;margin:2px 0 0}
-.jump-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--border2);background:var(--panel);color:var(--text2);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .15s,color .15s}
-.jump-btn:hover{border-color:var(--accent);color:var(--accent)}
-/* 收起态：面板只剩一行上拉按钮（48px） */
-
-/* 顶部居中收起钮（展开时） */
+/* 下层全链路抽屉：收起 0 高，展开 --drawer-h；上层滚动区自动减少同样高度 */
+.pipe-flow{flex:0 0 auto;height:0;overflow:hidden;background:var(--panel);border-top:1px solid var(--border);border-radius:0;padding:0 24px;transition:height .2s ease}
+.pipe-flow.open{height:var(--drawer-h);padding:8px 24px 10px}
+/* 底部悬浮圆钮：收起贴底，展开压在上下层接缝正中 */
+.jump-btn{position:absolute;left:50%;bottom:2px;z-index:60;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--accent-bd);background:var(--panel);color:var(--accent);font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);transition:bottom .2s ease,border-color .15s,color .15s}
+.stage.pipe-open .jump-btn{bottom:calc(var(--drawer-h) - 4px)}
+.jump-btn:hover{border-color:var(--accent);background:var(--accent-bg)}
 .pf-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 /* 面板双列 */
 .pf-col{min-width:0}
@@ -523,8 +525,8 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 .stable .op{line-height:1.6}
 
 /* corpus table */
-.ctable{width:100%;border-collapse:collapse;font-size:12px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
-.ctable th,.ctable td{border-top:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top;line-height:1.6}
+.ctable{width:100%;border-collapse:collapse;font-size:11.5px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.ctable th,.ctable td{border-top:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top;line-height:1.55}
 .ctable th{background:var(--panel2);font-size:11px;font-weight:700;color:var(--text);white-space:nowrap}
 .ctable .cid{font-family:var(--mono);font-size:11px;color:var(--text3);white-space:nowrap}
 .ctable .ct{font-weight:600;color:var(--text);white-space:nowrap}
@@ -532,23 +534,21 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 
 footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--text3);font-size:11.5px;border-top:1px solid var(--border)}
 
-/* ============ 参考图1/2 布局重构：保留全部数据/内容（hero、hintbar、④④⓪①②③、速查、指标、mock 数据）；只做布局与视觉调整（扁平卡片 / 343 三栏 / 底部全链路条 / 跳跃钮） ============ */
-/* 指标行与语料表之间留白收紧 */
-.metric-row{margin-top:14px}
-
+/* ============ 上下夹层 + 3:4:3 三栏（各自滚动）+ 底部悬浮圆钮展开/收起全链路 ============ */
 @media(max-width:900px){
-  .wrap{grid-template-columns:1fr}
-  .side,.col-right{position:static;height:auto;min-height:0;max-height:600px;overflow-y:auto}
-  .metric-row .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stage{height:auto;min-height:0;overflow:visible}
+  .stage-top{overflow:visible}
+  .wrap{grid-template-columns:1fr;height:auto}
+  .side,.main,.col-right{height:auto;max-height:520px}
+  .pipe-flow.open{height:auto;max-height:340px;overflow-y:auto}
+  .stage.pipe-open .jump-btn{bottom:calc(340px - 4px)}
   .pf-cols{grid-template-columns:1fr}
-  .pipe-flow{width:100%}
   .side .pb-cards{grid-template-columns:1fr}
   .two-col{grid-template-columns:1fr}
   .rrf-row{grid-template-columns:28px minmax(0,1fr);grid-auto-rows:auto}
   .rrf-row .stack,.rrf-row .rrf-score{grid-column:2}
   .rrf-score{text-align:left}
 }
-@media(max-width:560px){.metric-row .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -607,10 +607,11 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   </div>
 </div>
 
+<div class="stage" id="stage">
+<div class="stage-top">
 <div class="wrap">
 
-  <!-- ============ 中栏：内容 ============ -->
-  <!-- ============ 左栏：参数调整区（三卡横向排列，完整说明；sticky 列内滚动） ============ -->
+  <!-- ============ 左栏：参数调整区（三卡纵向，列内独立滚动） ============ -->
   <section class="side" aria-label="参数调整区">
     <div class="pr-head">
       <span class="pr-title">🎛 参数</span>
@@ -720,24 +721,15 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     </div>
   </aside>
 
-  <!-- ============ 底部固定：参数调整区（指标行 + 参数卡，可折叠） ============ -->
-    <!-- ============ ④ Mock 语料表独立行（原中栏 ④ 节，按红框要求拆出单独一行） ============ -->
-  </section>
+</div>
+</div>
 
-  <!-- ============ 指标体检独立行（6 指标全宽单行，原左栏置顶） ============ -->
+<!-- 底部悬浮圆钮：展开 / 收起下层全链路（收起时上层三栏占满可视区，展开时滚动区自动减少抽屉高度） -->
+<button class="jump-btn" id="jump-pipe" type="button" title="展开全链路" aria-label="展开全链路">⌃</button>
 
-  <!-- ============ 参数速查独立行（跨整行，位于三栏与底部参数区之间） ============ -->
-
-  <!-- ============ 全链路跳跃钮（指标区与全链路之间的缝隙，对应图1/图2 的圆形 ^/v） ============ -->
-  <div class="pipe-jumpbar">
-    <button class="jump-btn" id="jump-pipe" type="button" title="跳到全链路" aria-label="跳到全链路">v</button>
-  </div>
-
-  <!-- ============ 底部：全链路流程（建库 | 查询 双列并排，横向 step 条，sticky 吸底不遮挡；整面板可展开/收起） ============ -->
-  <section class="pipe-flow" id="ingest" aria-label="全链路流程">
-
-    <!-- 关闭/展开悬浮球：抽屉上边缘正中（粘合把手） -->
-    <div class="pf-cols">
+<!-- ============ 下层：全链路流程（建库 | 查询 双列并排，横向 step 条） ============ -->
+<section class="pipe-flow" id="ingest" aria-label="全链路流程">
+  <div class="pf-cols">
     <div class="pf-col" id="pf-ing">
       <div class="pf-head">
         <span class="ig-tag" id="ig-tag-ing" title="展开 / 收起功能区">🏗 建库 · PREPROCESSING<span class="ig-chev">⌄</span></span>
@@ -759,12 +751,10 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
       </div>
       <div class="hsteps" id="hs-rt"></div>
       <div class="st-detail" id="sd-rt"></div>
-    
     </div>
+  </div>
+</section>
 </div>
-  </section>
-</div>
-
 
 <footer class="foot">
   RAGX · 检索调参实验室 —— 本页为自包含 mock 可视化，公式与默认参数对齐 <code>rag/retrieval/fusion.py</code> 与 <code>docs/multi-recall.md</code>；所有候选分数、排名、重排分与评估指标均为手工构造的演示数据，非生产结果。
@@ -1532,7 +1522,15 @@ document.getElementById("ig-next-ing").onclick=()=>{ pipeI.ing=Math.min(INGEST_S
 document.getElementById("ig-prev-rt").onclick=()=>{ pipeI.rt=Math.max(0,pipeI.rt-1); renderPipePanel(); };
 document.getElementById("ig-next-rt").onclick=()=>{ pipeI.rt=Math.min(RT_STEPS.length-1,pipeI.rt+1); renderPipePanel(); };
 /* 全链路跳跃钮：缝隙圆钮点击 → 平滑滚到全链路区 */
-document.getElementById("jump-pipe").addEventListener("click",()=>{ document.getElementById("ingest").scrollIntoView({behavior:"smooth",block:"start"}); });
+const stageEl=document.getElementById("stage"),ingestEl=document.getElementById("ingest"),jumpBtn=document.getElementById("jump-pipe");
+function setPipeOpen(open){
+  stageEl.classList.toggle("pipe-open",open);
+  ingestEl.classList.toggle("open",open);
+  jumpBtn.textContent=open?"⌄":"⌃";
+  jumpBtn.title=open?"收起全链路":"展开全链路";
+  jumpBtn.setAttribute("aria-label",jumpBtn.title);
+}
+jumpBtn.addEventListener("click",()=>setPipeOpen(!ingestEl.classList.contains("open")));
 /* 功能区折叠：点标题（含 ⌄/⌃ chevron）收起/展开 pf-head（nav 步进钮），注释常显 */
 function syncPfFold(g){
   const f=document.getElementById("pf-"+g).classList.contains("folded");
@@ -1684,8 +1682,12 @@ function setStageHot(stageKey){
 function focusEl(el){
   if(!el) return;
   el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
-  /* 内容区现在有自己的内部滚动容器（.main）：平滑滚到可视区中部，绝不滚顶 */
-  el.scrollIntoView({behavior:"smooth", block:"center"});
+  /* 仅滚动所在列的内部滚动区，不滚动页面（保持 hero 滚出后三栏占满可视区） */
+  const box=el.closest(".side,.main,.col-right");
+  if(box){
+    const r=el.getBoundingClientRect(),b=box.getBoundingClientRect();
+    box.scrollTo({top:box.scrollTop+(r.top-b.top)-(b.height-r.height)/2,behavior:"smooth"});
+  }
 }
 function syncControls(){ renderQueryChips(); renderRerankSeg(); renderChannelCtrl(); renderRrfCtrl(); renderScaleCtrl(); }
 function applyStep(){
