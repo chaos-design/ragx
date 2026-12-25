@@ -513,15 +513,8 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 
 footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--text3);font-size:11.5px;border-top:1px solid var(--border)}
 
-/* ============ 参考图1/2 扁平化：中栏只留「语料表 + 指标」；其余区块默认隐藏（DOM 保留，避免 renderAll/演练台 因取不到节点报错） ============ */
-.hero{display:none}                                        /* 大标题 / 公式卡 / mock 说明 */
-#hintbar{display:none}                                     /* query 提示栏 */
-#sec-corp>.sec-head,#sec-corp>.sec-desc{display:none}      /* ④ 标题 + 描述（仅留表格） */
-#sec-pipe,#sec-ch,#sec-rrf,#sec-rk{display:none}           /* ⓪①②③ 细节由底部 pipeline 条承载 */
-.cheat-row{display:none}                                   /* 参数速查 */
-.side .pr-head{display:none}                                 /* 图1 左栏直接从「召回通道」卡开始（无 🎛 参数/↺ 默认 栏；reset 钮保留在 DOM 不崩） */
-.dw-head{display:none}                                       /* 图1 右栏直接从页签开始（无 📦 mock 数据 栏） */
-/* 指标行收紧：与参考图一致，单行展示 */
+/* ============ 参考图1/2 布局重构：保留全部数据/内容（hero、hintbar、④④⓪①②③、速查、指标、mock 数据）；只做布局与视觉调整（扁平卡片 / 343 三栏 / 底部全链路条 / 跳跃钮） ============ */
+/* 指标行与语料表之间留白收紧 */
 .metric-row{margin-top:14px}
 
 @media(max-width:900px){
@@ -1215,7 +1208,9 @@ function renderMetrics(m){
     <div class="metric"><div class="mk">主证据名次 (Top${m.K})</div><div class="mv ${pk===0?"good":(pk>0&&pk<m.K?"mid":"bad")}">${pkTxt}</div><div class="mm">最高 rel 文档名次</div></div>
     <div class="metric"><div class="mk">MRR@${m.K}</div><div class="mv ${cls(m.mrr,.9,.4)}">${fmt(m.mrr,3)}</div><div class="mm">1 / 主证据名次</div></div>
     <div class="metric"><div class="mk">Hit@${m.K}</div><div class="mv ${m.hitK?"good":"bad"}">${hitTxt}</div><div class="mm">Top${m.K} 是否含相关</div></div>
-    <div class="metric"><div class="mk">Precision@${m.K}</div><div class="mv ${cls(m.precision,.6,.3)}">${fmt(m.precision,2)}</div><div class="mm">Top${m.K} 中相关占比</div></div>`;
+    <div class="metric"><div class="mk">Precision@${m.K}</div><div class="mv ${cls(m.precision,.6,.3)}">${fmt(m.precision,2)}</div><div class="mm">Top${m.K} 中相关占比</div></div>
+    <div class="metric"><div class="mk">Recall@${m.K}</div><div class="mv ${cls(m.recall,.99,.7)}">${fmt(m.recall,2)}</div><div class="mm">全部相关进 Top${m.K} 比例（${Math.round(m.recall*100)}/${m.relAll}）</div></div>
+    <div class="metric"><div class="mk">NDCG@${m.K}</div><div class="mv ${cls(m.ndcg,.85,.5)}">${fmt(m.ndcg,3)}</div><div class="mm">归一化折损累计增益</div></div>`;
 }
 
 function renderRerank(all){
