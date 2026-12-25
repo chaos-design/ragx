@@ -58,9 +58,9 @@ a{color:var(--accent)}
 .fm-math sub{font-size:.62em}
 .fm-math .op{margin:0 4px}
 .fm-math .sym{font-style:italic}
-.fm-vars{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:12px}
-.fm-vars .fv{font-size:11.5px;color:#c2cee0;white-space:nowrap}
-.fm-vars .fv b{display:inline-block;min-width:74px;color:#eaf1ff;font-family:Georgia,serif;font-style:italic;font-weight:600;margin-right:6px}
+.fm-vars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;margin-top:12px}
+.fm-vars .fv{font-size:11.5px;color:#c2cee0;white-space:normal}
+.fm-vars .fv b{display:inline-block;min-width:74px;white-space:nowrap;color:#eaf1ff;font-family:Georgia,serif;font-style:italic;font-weight:600;margin-right:6px}
 .fm-vars .fv b sub{font-size:.62em}
 .hero .mock-note{margin-top:12px;font-size:12px;color:#8ba3c7}
 
