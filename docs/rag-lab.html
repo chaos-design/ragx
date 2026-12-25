@@ -149,17 +149,10 @@ a{color:var(--accent)}
 .cheat-row .order{margin-bottom:10px}
 .cheat-row .order:last-child{margin-bottom:0}
 /* 全链路 = 上下夹层「下层」：流内 sticky 贴底（滚到内容区时贴视口底，滚到底归位）；默认收起 = 一行醒目上拉按钮，展开 = 双列 step 条 + 顶部收起钮（图3 效果） */
-.pipe-flow{grid-column:1/-1;margin-top:16px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px}
+.pipe-flow{grid-column:1/-1;margin-top:16px;background:var(--panel);border:1px solid var(--border);padding:12px 16px}
 /* 收起态：面板只剩一行上拉按钮（48px） */
-.pipe-flow:not(.open){display:none}
 
 /* 顶部居中收起钮（展开时） */
-.pf-top-close{display:block;margin:0 auto 10px;padding:5px 22px;font-size:12px;font-weight:700;color:var(--accent);background:var(--panel2);border:1.5px solid var(--accent-bd);border-radius:999px;cursor:pointer}
-.pf-top-close:hover{background:var(--accent-bg)}
-/* 底部悬浮上拉按钮（body 级 fixed，贴底中央）：收起时可见，展开时隐藏 */
-.pf-trigger{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;padding:9px 30px;font-size:13.5px;font-weight:700;letter-spacing:.03em;color:var(--accent);background:var(--panel);border:2px solid var(--accent-bd);border-radius:999px;box-shadow:var(--shadow-lg);cursor:pointer;white-space:nowrap}
-.pf-trigger:hover{background:var(--accent-bg);box-shadow:var(--shadow-lg),0 0 0 4px var(--accent-bg)}
-body.pipe-open .pf-trigger{display:none}
 .pf-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 /* 面板双列 */
 .pf-col{min-width:0}
@@ -619,7 +612,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">布局（**上下夹层**）：滚到内容区后，**上 = 参数 : 内容 : Mock 三栏（3:4:3，左右贴顶）**，**下 = 全链路**（流内贴底，可展开/收起）；<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡**纵向排列** + 紧凑 2 行卡（RRF = 公式整行 | 变量 3×3 + 双滑杆），改动即亮「≠ 默认」、内容区即时重算）；<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用），之后依次接 <b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b>（都在中间内容区内，不撑满全宽）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签；<b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排）= 上下夹层的**下层**（流内 sticky 贴底）——默认收起为一行「⌃ 上拉」按钮，展开为双列 step 条 + 顶部「⌄ 收起」钮（内容区**嵌入页面底部**，非悬浮）；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
+      <p class="sec-desc">布局（**上下夹层**）：滚到内容区后，**上 = 参数 : 内容 : Mock 三栏（3:4:3，左右贴顶）**，**下 = 全链路**（流内贴底，可展开/收起）；<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡**纵向排列** + 紧凑 2 行卡（RRF = 公式整行 | 变量 3×3 + 双滑杆），改动即亮「≠ 默认」、内容区即时重算）；<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用），之后依次接 <b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b>（都在中间内容区内，不撑满全宽）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签；<b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排）= 页面底部**普通内容行**（嵌入内容流，非悬浮、无圆角卡片效果，双列 step 条常显）；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
       <div class="pipe-grid" id="pipe-grid"></div>
     </section>
 
@@ -738,7 +731,6 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   <section class="pipe-flow" id="ingest" aria-label="全链路流程">
 
     <!-- 关闭/展开悬浮球：抽屉上边缘正中（粘合把手） -->
-    <button class="pf-top-close" id="pf-top-close" title="收起全链路流程">⌄ 收起 · 全链路</button>
     <div class="pf-cols">
     <div class="pf-col" id="pf-ing">
       <div class="pf-head">
@@ -768,7 +760,6 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 </div>
 
 
-<button class="pf-trigger" id="pf-trigger" title="上拉展开全链路流程">⌃ 上拉 · 全链路（建库 5 | 查询 6）</button>
 <footer class="foot">
   RAGX · 检索调参实验室 —— 本页为自包含 mock 可视化，公式与默认参数对齐 <code>rag/retrieval/fusion.py</code> 与 <code>docs/multi-recall.md</code>；所有候选分数、排名、重排分与评估指标均为手工构造的演示数据，非生产结果。
 </footer>
@@ -1510,17 +1501,6 @@ function syncPfFold(g){
 });
 renderPipePanel();
 syncPfFold("ing"); syncPfFold("rt");
-/* 全链路底部居中浮层：默认收起（底部浮出「⌃ 上拉」钮）；打开 = 面板上推 + 隐藏底部钮 + 顶部「⌄ 收起」接管 + body 补底 padding */
-(function(){
-  const p=document.getElementById("ingest"), trig=document.getElementById("pf-trigger"), top=document.getElementById("pf-top-close");
-  function setPf(open){
-    p.classList.toggle("open",open);
-    document.body.classList.toggle("pipe-open",open);
-
-  }
-  trig.onclick=()=>setPf(true);
-  top.onclick=()=>setPf(false);
-})();
 
 /* 右下功能提示已并入右栏（TIP_TABS 页签），原 tipbar/tipwin 浮窗逻辑移除 */
 
