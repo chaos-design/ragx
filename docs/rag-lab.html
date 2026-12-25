@@ -513,6 +513,15 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 
 footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--text3);font-size:11.5px;border-top:1px solid var(--border)}
 
+/* ============ 参考图1/2 扁平化：中栏只留「语料表 + 指标」；其余区块默认隐藏（DOM 保留，避免 renderAll/演练台 因取不到节点报错） ============ */
+.hero{display:none}                                        /* 大标题 / 公式卡 / mock 说明 */
+#hintbar{display:none}                                     /* query 提示栏 */
+#sec-corp>.sec-head,#sec-corp>.sec-desc{display:none}      /* ④ 标题 + 描述（仅留表格） */
+#sec-pipe,#sec-ch,#sec-rrf,#sec-rk{display:none}           /* ⓪①②③ 细节由底部 pipeline 条承载 */
+.cheat-row{display:none}                                   /* 参数速查 */
+/* 指标行收紧：与参考图一致，单行展示 */
+.metric-row{margin-top:14px}
+
 @media(max-width:900px){
   .wrap{grid-template-columns:1fr}
   .side,.col-right{position:static;height:auto;min-height:0;max-height:600px;overflow-y:auto}
@@ -614,7 +623,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <div class="hintbar" id="hintbar"></div>
   <section class="corpus-row" aria-label="Mock 语料表">
       <!-- ④ Mock 语料表（原 ⑥；参数速查/使用手册/推荐演练场景已并入右栏页签） -->
-    <section class="sec">
+    <section class="sec" id="sec-corp">
       <div class="sec-head"><span class="sec-num">④</span><h2>Mock 语料表</h2></div>
       <p class="sec-desc">①②③ 出现的每个「chunk」都来自这张表（4 类 source × 12 条，手工构造）。每条 query 的 ★/● 相关性标注在 ①② 行内给出；语料内容与分数均为教学用 mock。参数速查 & 调参顺序 / 诊断速查表在三栏下方的「⚡ 参数速查」独立行里；使用手册 / 演练场景在右栏「📖 / 🎬」页签。</p>
       <table class="ctable" id="corpus"></table>
@@ -1204,9 +1213,7 @@ function renderMetrics(m){
     <div class="metric"><div class="mk">主证据名次 (Top${m.K})</div><div class="mv ${pk===0?"good":(pk>0&&pk<m.K?"mid":"bad")}">${pkTxt}</div><div class="mm">最高 rel 文档名次</div></div>
     <div class="metric"><div class="mk">MRR@${m.K}</div><div class="mv ${cls(m.mrr,.9,.4)}">${fmt(m.mrr,3)}</div><div class="mm">1 / 主证据名次</div></div>
     <div class="metric"><div class="mk">Hit@${m.K}</div><div class="mv ${m.hitK?"good":"bad"}">${hitTxt}</div><div class="mm">Top${m.K} 是否含相关</div></div>
-    <div class="metric"><div class="mk">Precision@${m.K}</div><div class="mv ${cls(m.precision,.6,.3)}">${fmt(m.precision,2)}</div><div class="mm">Top${m.K} 中相关占比</div></div>
-    <div class="metric"><div class="mk">Recall@${m.K}</div><div class="mv ${cls(m.recall,.99,.7)}">${fmt(m.recall,2)}</div><div class="mm">全部相关进 Top${m.K} 比例（${Math.round(m.recall*100)}/${m.relAll}）</div></div>
-    <div class="metric"><div class="mk">NDCG@${m.K}</div><div class="mv ${cls(m.ndcg,.85,.5)}">${fmt(m.ndcg,3)}</div><div class="mm">归一化折损累计增益</div></div>`;
+    <div class="metric"><div class="mk">Precision@${m.K}</div><div class="mv ${cls(m.precision,.6,.3)}">${fmt(m.precision,2)}</div><div class="mm">Top${m.K} 中相关占比</div></div>`;
 }
 
 function renderRerank(all){
