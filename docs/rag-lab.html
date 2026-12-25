@@ -82,7 +82,7 @@ a{color:var(--accent)}
 .ibtn:disabled{opacity:.35;cursor:not-allowed}
 
 /* ===== layout：三栏（左=参数区 300px | 中内容 1fr | 右 mock+功能 320px，左/右 sticky 同高）；全链路 = 底部抽屉（贴底 🗺 触发 icon，上推展开/关闭，无 header） ===== */
-.wrap{max-width:1560px;margin:0 auto;padding:14px 24px 24px;display:grid;grid-template-columns:300px minmax(0,1fr) 320px;gap:16px;align-items:start}
+.wrap{max-width:1560px;margin:0 auto;padding:14px 24px 24px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,3fr);gap:16px;align-items:start}
 /* 指标体检独立行（全宽单行，6 指标紧凑 chip） */
 .metric-row{grid-column:1/-1;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:8px 14px}
 .metric-row .metrics{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;margin:0}
@@ -92,7 +92,7 @@ a{color:var(--accent)}
 .metric-row .metric .mm{display:none}
 /* 左栏：参数调整区（三卡纵向排列 + 紧凑排版，最开始那种；sticky 列内滚动，与右栏同高） */
 /* 左栏：参数调整区（自然流不悬浮；最大高度 = 可视区高度，内容在最大高度内滚动） */
-.side{max-height:calc(100vh - 96px);overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.side{position:sticky;top:70px;max-height:calc(100vh - 130px);overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .side::-webkit-scrollbar{width:7px}
 .side::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
 /* header：简短文案 + 恢复默认钮；sticky 贴列顶（不受列内滚动影响） */
@@ -138,7 +138,8 @@ a{color:var(--accent)}
 .side #rrf-ctrl .sl-head{font-size:11px;margin:0}
 .side #rrf-ctrl input[type=range]{margin:2px 0 0;height:14px}
 /* 右栏 sticky 同高，内部滚动 */
-/* 右栏：mock+功能（自然流不悬浮） */
+/* 右栏：mock+功能（贴顶 sticky，与左栏同规则） */
+.wrap>.col-right{position:sticky;top:70px;max-height:calc(100vh - 130px);overflow-y:auto}
 .col-right{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
 /* ④ Mock 语料表独立行（全宽，与速查行同款容器） */
 .corpus-row{grid-column:1/-1;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px}
@@ -147,17 +148,18 @@ a{color:var(--accent)}
 .cheat-row .cr-head{font-size:13px;font-weight:700;margin-bottom:8px}
 .cheat-row .order{margin-bottom:10px}
 .cheat-row .order:last-child{margin-bottom:0}
-/* 全链路「底部居中浮层」（参考图2：底部居中的全流程块，非通栏）；默认收起 → 底部中央浮出上拉按钮，点开内容，面板顶部有收起钮 */
-.pipe-flow{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);z-index:60;width:min(960px,calc(100vw - 48px));background:var(--panel);border:1px solid var(--border);border-radius:calc(var(--r) + 4px);box-shadow:0 -8px 32px rgba(16,24,40,.16);padding:12px 16px;transition:transform .3s cubic-bezier(.33,1,.68,1)}
-.pipe-flow.open{transform:translate(-50%,0)}
-/* 面板顶部居中收起钮 */
+/* 全链路 = 上下夹层「下层」：流内 sticky 贴底（滚到内容区时贴视口底，滚到底归位）；默认收起 = 一行醒目上拉按钮，展开 = 双列 step 条 + 顶部收起钮（图3 效果） */
+.pipe-flow{grid-column:1/-1;position:sticky;bottom:0;z-index:40;margin-top:16px;background:var(--panel);border:1px solid var(--border);border-radius:calc(var(--r) + 4px);box-shadow:0 -8px 32px rgba(16,24,40,.16);padding:12px 16px}
+/* 收起态：面板只剩一行上拉按钮（48px） */
+.pipe-flow:not(.open) .pf-cols,.pipe-flow:not(.open) .pf-top-close{display:none}
+.pipe-flow:not(.open){min-height:48px}
+/* 顶部居中收起钮（展开时） */
 .pf-top-close{display:block;margin:0 auto 10px;padding:5px 22px;font-size:12px;font-weight:700;color:var(--accent);background:var(--panel2);border:1.5px solid var(--accent-bd);border-radius:999px;cursor:pointer}
 .pf-top-close:hover{background:var(--accent-bg)}
-/* 底部中央浮出按钮（明显：加宽加粗 + accent 描边 + 阴影） */
-.pf-trigger{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;padding:9px 30px;font-size:13.5px;font-weight:700;letter-spacing:.03em;color:var(--accent);background:var(--panel);border:2px solid var(--accent-bd);border-radius:999px;box-shadow:var(--shadow-lg);cursor:pointer;white-space:nowrap}
-.pf-trigger:hover{background:var(--accent-bg);box-shadow:var(--shadow-lg),0 0 0 4px var(--accent-bg)}
-/* 展开时内容区补底（webview 里 body 的 padding-bottom 生效、.wrap 的不生效） */
-body.pipe-open{padding-bottom:250px}
+/* 上拉按钮：流内居中（不再 fixed 悬浮），明显（加宽加粗 + accent 描边 + 阴影） */
+.pf-trigger{display:block;margin:2px auto;padding:9px 30px;font-size:13.5px;font-weight:700;letter-spacing:.03em;color:var(--accent);background:var(--panel2);border:2px solid var(--accent-bd);border-radius:999px;box-shadow:0 3px 10px rgba(16,24,40,.10);cursor:pointer;white-space:nowrap}
+.pf-trigger:hover{background:var(--accent-bg);box-shadow:0 5px 16px rgba(16,24,40,.14),0 0 0 4px var(--accent-bg)}
+.pipe-flow.open .pf-trigger{display:none}
 .pf-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 /* 面板双列 */
 .pf-col{min-width:0}
@@ -617,7 +619,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">布局（横向三栏，左右两栏**自然流不悬浮**）：<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡**纵向排列** + 紧凑 2 行卡（RRF = 公式整行 | 变量 3×3 + 双滑杆），改动即亮「≠ 默认」、内容区即时重算）；<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用），之后依次接 <b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b>（都在中间内容区内，不撑满全宽）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签；<b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排）= <b>底部居中浮层</b>——默认收起（底部中央浮出「⌃ 上拉」按钮），点开后面板上推、顶部「⌄ 收起」按钮接管关闭，展开时内容区补底不遮挡；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
+      <p class="sec-desc">布局（**上下夹层**）：滚到内容区后，**上 = 参数 : 内容 : Mock 三栏（3:4:3，左右贴顶）**，**下 = 全链路**（流内贴底，可展开/收起）；<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡**纵向排列** + 紧凑 2 行卡（RRF = 公式整行 | 变量 3×3 + 双滑杆），改动即亮「≠ 默认」、内容区即时重算）；<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用），之后依次接 <b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b>（都在中间内容区内，不撑满全宽）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签；<b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排）= 上下夹层的**下层**（流内 sticky 贴底）——默认收起为一行「⌃ 上拉」按钮，展开为双列 step 条 + 顶部「⌄ 收起」钮，展开时内容区补底不遮挡（图 3 效果）；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
       <div class="pipe-grid" id="pipe-grid"></div>
     </section>
 
@@ -737,6 +739,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 
     <!-- 关闭/展开悬浮球：抽屉上边缘正中（粘合把手） -->
     <button class="pf-top-close" id="pf-top-close" title="收起全链路流程">⌄ 收起 · 全链路</button>
+    <button class="pf-trigger" id="pf-trigger" title="上拉展开全链路流程">⌃ 上拉 · 全链路（建库 5 | 查询 6）</button>
     <div class="pf-cols">
     <div class="pf-col" id="pf-ing">
       <div class="pf-head">
@@ -765,8 +768,6 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   </section>
 </div>
 
-<!-- 全链路底部抽屉触发钮（贴底 icon，点击上推展开 / 关闭） -->
-<button class="pf-trigger" id="pf-trigger" title="上拉展开全链路流程">⌃ 上拉 · 全链路（建库 5 | 查询 6）</button>
 
 <footer class="foot">
   RAGX · 检索调参实验室 —— 本页为自包含 mock 可视化，公式与默认参数对齐 <code>rag/retrieval/fusion.py</code> 与 <code>docs/multi-recall.md</code>；所有候选分数、排名、重排分与评估指标均为手工构造的演示数据，非生产结果。
@@ -1514,7 +1515,6 @@ syncPfFold("ing"); syncPfFold("rt");
   const p=document.getElementById("ingest"), trig=document.getElementById("pf-trigger"), top=document.getElementById("pf-top-close");
   function setPf(open){
     p.classList.toggle("open",open);
-    trig.style.display=open?"none":"";
     document.body.classList.toggle("pipe-open",open);
     document.body.style.paddingBottom=open?"250px":"";
   }
