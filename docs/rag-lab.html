@@ -91,8 +91,8 @@ a{color:var(--accent)}
 .metric-row .metric .mv{font-size:15px;margin:0;white-space:nowrap}
 .metric-row .metric .mm{display:none}
 /* 左栏：参数调整区（三卡纵向排列 + 紧凑排版，最开始那种；sticky 列内滚动，与右栏同高） */
-/* 左栏：参数调整区（自然流不悬浮） */
-.side{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+/* 左栏：参数调整区（自然流不悬浮；最大高度 = 可视区高度，内容在最大高度内滚动） */
+.side{max-height:calc(100vh - 96px);overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .side::-webkit-scrollbar{width:7px}
 .side::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
 /* header：简短文案 + 恢复默认钮；sticky 贴列顶（不受列内滚动影响） */
