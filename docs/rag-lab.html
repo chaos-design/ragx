@@ -151,15 +151,15 @@ a{color:var(--accent)}
 /* 全链路 = 上下夹层「下层」：流内 sticky 贴底（滚到内容区时贴视口底，滚到底归位）；默认收起 = 一行醒目上拉按钮，展开 = 双列 step 条 + 顶部收起钮（图3 效果） */
 .pipe-flow{grid-column:1/-1;position:sticky;bottom:0;z-index:40;margin-top:16px;background:var(--panel);border:1px solid var(--border);border-radius:calc(var(--r) + 4px);box-shadow:0 -8px 32px rgba(16,24,40,.16);padding:12px 16px}
 /* 收起态：面板只剩一行上拉按钮（48px） */
-.pipe-flow:not(.open) .pf-cols,.pipe-flow:not(.open) .pf-top-close{display:none}
-.pipe-flow:not(.open){min-height:48px}
+.pipe-flow:not(.open){display:none}
+
 /* 顶部居中收起钮（展开时） */
 .pf-top-close{display:block;margin:0 auto 10px;padding:5px 22px;font-size:12px;font-weight:700;color:var(--accent);background:var(--panel2);border:1.5px solid var(--accent-bd);border-radius:999px;cursor:pointer}
 .pf-top-close:hover{background:var(--accent-bg)}
-/* 上拉按钮：流内居中（不再 fixed 悬浮），明显（加宽加粗 + accent 描边 + 阴影） */
-.pf-trigger{display:block;margin:2px auto;padding:9px 30px;font-size:13.5px;font-weight:700;letter-spacing:.03em;color:var(--accent);background:var(--panel2);border:2px solid var(--accent-bd);border-radius:999px;box-shadow:0 3px 10px rgba(16,24,40,.10);cursor:pointer;white-space:nowrap}
-.pf-trigger:hover{background:var(--accent-bg);box-shadow:0 5px 16px rgba(16,24,40,.14),0 0 0 4px var(--accent-bg)}
-.pipe-flow.open .pf-trigger{display:none}
+/* 底部悬浮上拉按钮（body 级 fixed，贴底中央）：收起时可见，展开时隐藏 */
+.pf-trigger{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;padding:9px 30px;font-size:13.5px;font-weight:700;letter-spacing:.03em;color:var(--accent);background:var(--panel);border:2px solid var(--accent-bd);border-radius:999px;box-shadow:var(--shadow-lg);cursor:pointer;white-space:nowrap}
+.pf-trigger:hover{background:var(--accent-bg);box-shadow:var(--shadow-lg),0 0 0 4px var(--accent-bg)}
+body.pipe-open .pf-trigger{display:none}
 .pf-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 /* 面板双列 */
 .pf-col{min-width:0}
@@ -739,7 +739,6 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 
     <!-- 关闭/展开悬浮球：抽屉上边缘正中（粘合把手） -->
     <button class="pf-top-close" id="pf-top-close" title="收起全链路流程">⌄ 收起 · 全链路</button>
-    <button class="pf-trigger" id="pf-trigger" title="上拉展开全链路流程">⌃ 上拉 · 全链路（建库 5 | 查询 6）</button>
     <div class="pf-cols">
     <div class="pf-col" id="pf-ing">
       <div class="pf-head">
@@ -769,6 +768,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 </div>
 
 
+<button class="pf-trigger" id="pf-trigger" title="上拉展开全链路流程">⌃ 上拉 · 全链路（建库 5 | 查询 6）</button>
 <footer class="foot">
   RAGX · 检索调参实验室 —— 本页为自包含 mock 可视化，公式与默认参数对齐 <code>rag/retrieval/fusion.py</code> 与 <code>docs/multi-recall.md</code>；所有候选分数、排名、重排分与评估指标均为手工构造的演示数据，非生产结果。
 </footer>
