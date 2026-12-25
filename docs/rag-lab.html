@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="chaos.png">
-<title>RAG 调参实验室 · 多路召回与 RRF 可视化</title>
+<title>RAGX · 检索调参实验室 · Mock 数据与参数可视化</title>
 <style>
 :root{
   --bg:#f6f7f9;--panel:#fff;--panel2:#fafbfc;--border:#e3e6ea;--border2:#cfd4da;
@@ -81,73 +81,87 @@ a{color:var(--accent)}
 .ibtn:hover{border-color:var(--accent);color:var(--accent)}
 .ibtn:disabled{opacity:.35;cursor:not-allowed}
 
-/* ===== layout：三栏（左=参数区 300px | 中内容 1fr | 右 mock+功能 320px，左/右 sticky 同高）；全链路 = 底部抽屉（贴底 🗺 触发 icon，上推展开/关闭，无 header） ===== */
-.wrap{max-width:1560px;margin:0 auto;padding:14px 24px 24px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,3fr);gap:16px;align-items:start}
-/* 指标体检独立行（全宽单行，6 指标紧凑 chip） */
-.metric-row{grid-column:1/-1;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:8px 14px}
-.metric-row .metrics{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;margin:0}
-.metric-row .metric{min-width:150px;flex:1 0 auto;padding:5px 12px;display:flex;align-items:baseline;gap:8px;box-shadow:none}
-.metric-row .metric .mk{font-size:10.5px;white-space:nowrap}
-.metric-row .metric .mv{font-size:15px;margin:0;white-space:nowrap}
-.metric-row .metric .mm{display:none}
-/* 左栏：参数调整区（三卡纵向排列 + 紧凑排版，最开始那种；sticky 列内滚动，与右栏同高） */
-/* 左栏：参数调整区（自然流不悬浮；最大高度 = 可视区高度，内容在最大高度内滚动） */
-.side{position:sticky;top:70px;max-height:calc(100vh - 130px);overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+/* ===== layout：三栏（左=参数 255px | 中内容 1fr | 右=Mock 数据与调参速查 335px，左右 sticky 同高）；底部=建库|查询全链路 ===== */
+.wrap{max-width:1560px;margin:0 auto;padding:14px 24px 24px;display:grid;grid-template-columns:minmax(240px,255px) minmax(0,1fr) minmax(300px,335px);gap:14px;align-items:start}
+/* 指标体检板（独立行：6 指标竖向计分卡 + 进度刻度，替代横排 chip 样式） */
+.metric-row{grid-column:1/-1;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
+.metric-row .metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0}
+.metric-row .metric{min-width:0;background:var(--panel2);border:1px solid var(--border);border-top:2px solid var(--border2);border-radius:var(--rs);padding:8px 11px;display:flex;flex-direction:column;gap:3px;box-shadow:none}
+.metric-row .metric.good{border-top-color:var(--green)}
+.metric-row .metric.mid{border-top-color:var(--amber)}
+.metric-row .metric.bad{border-top-color:var(--red)}
+.metric-row .metric .mk{font-size:10.5px;white-space:nowrap;color:var(--text3);font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.metric-row .metric .mk .mdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:var(--border2)}
+.metric-row .metric.good .mk .mdot{background:var(--green)}
+.metric-row .metric.mid .mk .mdot{background:var(--amber)}
+.metric-row .metric.bad .mk .mdot{background:var(--red)}
+.metric-row .metric .mv{font-size:19px;line-height:1.25;margin:0;white-space:nowrap;color:var(--text)}
+.metric-row .metric .mv.good{color:var(--green)}
+.metric-row .metric .mv.mid{color:var(--amber)}
+.metric-row .metric .mv.bad{color:var(--red)}
+.metric-row .metric .mbar{height:4px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:2px}
+.metric-row .metric .mbar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.metric-row .metric.good .mbar i{background:var(--green)}
+.metric-row .metric.mid .mbar i{background:var(--amber)}
+.metric-row .metric.bad .mbar i{background:var(--red)}
+.metric-row .metric .mm{display:block;font-size:9.5px;color:var(--text3);line-height:1.35}
+/* 左栏：参数调整区（sticky 贴顶，列内滚动，与右栏同高；无头部栏，直接以三卡起始） */
+.side{position:sticky;top:56px;max-height:calc(100vh - 72px);overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:10px}
 .side::-webkit-scrollbar{width:7px}
 .side::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
-/* header：简短文案 + 恢复默认钮；sticky 贴列顶（不受列内滚动影响） */
-.side .pr-head{display:flex;align-items:center;gap:10px;padding:0 0 4px}
+/* 左/右栏去头部栏：三栏直接以卡/页签起始（对齐参考图1；reset 挪到工具栏） */
+.side .pr-head,.dw-head{display:none}
 .side .pr-title{font-size:14px;font-weight:700}
-.side .pr-reset{margin-left:auto;padding:2px 8px;font-size:10.5px;line-height:1.5}
-/* 三卡纵向（回到最初布局），紧凑：说明收起，各卡 2 行内排完 */
+.tb-reset{margin-left:0;padding:0 9px;font-size:13px}
+/* 三卡纵向，紧凑：说明收起，各卡 2 行内排完 */
 .side .pb-cards{display:flex;flex-direction:column;gap:10px}
 .side .card{padding:8px 12px}
 .side .card h3{font-size:12.5px;margin-bottom:2px}
 .side .card .sub{display:none}
 .side .ch-row{padding:3px 0}
 .side .wt-row{padding:1px 0}
+.side .wt-row>span:first-child{white-space:nowrap;flex-shrink:0}
 .side .slider{margin:2px 0}
 .side .sl-desc{display:none}
-/* 规模参数 / RRF 末行（rrf_k、raw_score_weight）补充参数注释 */
-.side #scale-ctrl .sl-desc,.side #rrf-ctrl .sl-desc{display:block;font-size:9.5px;margin:3px 0 0;color:var(--text3);line-height:1.35}
-/* RRF 末行 = 两个变量横向并排（左 rrf_k / 右 raw_score_weight） */
-.side .card-rrf #rrf-ctrl{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:1fr;gap:6px;align-self:start}
+/* 左栏紧凑：参数说明收起，对齐参考图（说明保留在 DOM 供宽屏/无障碍读取） */
+.side .sl-desc{display:none}
 .side .ch-sub{display:none}
 .side .ch-name{font-size:11px}
-/* 通道 / 规模 纵向堆叠（300px 列里 3 列并排会把通道名挤成每字一行——图1错乱根因；能折下一行就折） */
+/* 通道 / 规模 纵向堆叠（窄列里 3 列并排会把通道名挤成每字一行） */
 .side #channel-ctrl{display:flex;flex-direction:column;gap:6px}
 .side #channel-ctrl>div{display:flex;flex-direction:column;gap:2px;border:1px solid var(--border2);border-radius:8px;padding:5px 8px;background:var(--panel2)}
 .side #scale-ctrl{display:flex;flex-direction:column;gap:2px}
 .side #scale-ctrl .slider{margin:0}
-/* RRF 卡 4 行纵排（各自单独一行，显式 grid-row——webview 不支持 template-areas）：
-   ① 标题 ② 完整公式（l1 = f_fused(d) = / l2 = Σc·wc·(…β…) 第二行）③ 变量值 3×3 ④ 调整 bar（双滑杆并排） */
+/* RRF 卡 4 行纵排（显式 grid-row，兼容老 webview）：
+   ① 标题 ② 完整公式 ③ 变量值 3×3 ④ 调整 bar（rrf_k | raw_score_weight 双滑杆并排）⑤ 实时参数 caption */
 .side .card-rrf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
 .side .card-rrf h3{grid-column:1/-1;grid-row:1}
 .side .card-rrf .formula-box{display:contents}
-.side .card-rrf .fl-math{grid-column:1/-1;grid-row:2;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:6px 10px;font-size:11.5px;white-space:normal;word-break:break-word;align-self:start}
-.side .fl-math .l1{display:block;font-size:12px;margin-bottom:2px}
+.side .card-rrf .fl-math{grid-column:1/-1;grid-row:2;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:5px 7px;font-size:9.8px;white-space:nowrap;overflow:hidden;align-self:start}
+.side .fl-math .l1{display:block;font-size:11px;margin-bottom:2px}
 .side .fl-math .l2{display:block}
-.side .fl-math .frac .den{font-size:10px}
+.side .fl-math .frac{font-size:9px;margin:0 1px}
+.side .fl-math .frac .den{font-size:8.5px}
 .side .fl-cap{display:none}
+.side .card-rrf .fl-cap{display:flex;align-items:center;gap:6px;grid-column:1/-1;grid-row:5;font-size:9.5px;color:var(--text3);margin:0;padding-left:2px;letter-spacing:.02em}
 .side .card-rrf .fl-grid{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-self:start}
 .side .fl-cell{padding:2px 5px}
 .side .fl-cell .fk{font-size:9px;line-height:1.3}
 .side .fl-cell .fvv{font-size:10.5px}
-.side .card-rrf #rrf-ctrl{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:1fr;gap:6px;align-self:start}
+.side .card-rrf #rrf-ctrl{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-self:start}
 .side #rrf-ctrl .slider{margin:0}
-.side #rrf-ctrl .sl-head{font-size:11px;margin:0}
+.side #rrf-ctrl .sl-head{font-size:10.5px;margin:0;gap:4px}
 .side #rrf-ctrl input[type=range]{margin:2px 0 0;height:14px}
-/* 右栏 sticky 同高，内部滚动 */
-/* 右栏：mock+功能（贴顶 sticky，与左栏同规则） */
-.wrap>.col-right{position:sticky;top:70px;max-height:calc(100vh - 130px);overflow-y:auto}
-.col-right{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
-/* ④ Mock 语料表独立行（全宽，与速查行同款容器） */
-.corpus-row{grid-column:1/-1;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px}
-/* 参数速查独立行（跨整行） */
-.cheat-row{grid-column:1/-1;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px}
-.cheat-row .cr-head{font-size:13px;font-weight:700;margin-bottom:8px}
-.cheat-row .order{margin-bottom:10px}
-.cheat-row .order:last-child{margin-bottom:0}
+/* 右栏 sticky 同高，内部滚动；无头部栏，直接以页签起始（对齐参考图1） */
+.wrap>.col-right{position:sticky;top:56px;max-height:calc(100vh - 72px);overflow-y:auto}
+.col-right{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:12px}
+.col-right>.dw-head{display:none}
+/* 右栏内调参速查卡片收紧 */
+.dw-sec .cheat{grid-template-columns:1fr;gap:8px}
+.dw-sec .cheat .cc{padding:9px 11px}
+.dw-sec .order{padding:10px 12px}
+.dw-sec .stable{font-size:11px}
+.dw-sec .stable th,.dw-sec .stable td{padding:6px 7px}
 /* 全链路 = 上下夹层「下层」：流内 sticky 贴底（滚到内容区时贴视口底，滚到底归位）；默认收起 = 一行醒目上拉按钮，展开 = 双列 step 条 + 顶部收起钮（图3 效果） */
 .pipe-flow{grid-column:1/-1;margin-top:16px;background:var(--panel);border:1px solid var(--border);border-radius:0;padding:12px 16px}
 /* 全链路跳跃钮：指标区与全链路之间缝隙正中的小圆钮（图1/图2 的 ^/v），点击平滑滚到全链路 */
@@ -386,8 +400,8 @@ a{color:var(--accent)}
 .verdict.bad{background:var(--red-bg);color:var(--red)}
 
 /* ===== section ===== */
-.sec{margin-bottom:30px;scroll-margin-top:90px}
-.sec-head{display:flex;align-items:baseline;gap:11px;margin-bottom:12px;padding-bottom:9px;border-bottom:2px solid var(--border)}
+.sec{margin-bottom:18px;scroll-margin-top:72px}
+.sec-head{display:flex;align-items:baseline;gap:11px;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid var(--border)}
 .sec-num{font-family:var(--mono);font-size:13px;font-weight:800;color:var(--gold);background:var(--gold-bg);border:1px solid var(--gold);border-radius:99px;padding:1px 10px}
 .sec-head h2{margin:0;font-size:18px;font-weight:700}
 .sec-desc{margin:-4px 0 14px;font-size:12.5px;color:var(--text3)}
@@ -525,6 +539,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 @media(max-width:900px){
   .wrap{grid-template-columns:1fr}
   .side,.col-right{position:static;height:auto;min-height:0;max-height:600px;overflow-y:auto}
+  .metric-row .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pf-cols{grid-template-columns:1fr}
   .pipe-flow{width:100%}
   .side .pb-cards{grid-template-columns:1fr}
@@ -533,6 +548,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   .rrf-row .stack,.rrf-row .rrf-score{grid-column:2}
   .rrf-score{text-align:left}
 }
+@media(max-width:560px){.metric-row .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -586,6 +602,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     </div>
     <span class="tb-spacer"></span>
     <button class="ibtn" id="guide-btn" title="顶部居中浮出演练台：6 类场景按流程图时间轴模拟（含定位 / 纠正 / 指标纠偏）">🧭 阶段演练</button>
+    <button class="ibtn tb-reset" id="reset" title="恢复默认参数">↺</button>
     <button class="ibtn" id="theme-btn" title="切换主题">🌙</button>
   </div>
 </div>
@@ -597,7 +614,6 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   <section class="side" aria-label="参数调整区">
     <div class="pr-head">
       <span class="pr-title">🎛 参数</span>
-      <button class="ibtn pr-reset" id="reset" title="恢复默认参数">↺ 默认</button>
     </div>
     <div class="pb-cards">
       <div class="card card-pad">
@@ -621,18 +637,11 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 
   <main class="main">
     <div class="hintbar" id="hintbar"></div>
-  <section class="corpus-row" aria-label="Mock 语料表">
-      <!-- ④ Mock 语料表（原 ⑥；参数速查/使用手册/推荐演练场景已并入右栏页签） -->
-    <section class="sec" id="sec-corp">
-      <div class="sec-head"><span class="sec-num">④</span><h2>Mock 语料表</h2></div>
-      <p class="sec-desc">①②③ 出现的每个「chunk」都来自这张表（4 类 source × 12 条，手工构造）。每条 query 的 ★/● 相关性标注在 ①② 行内给出；语料内容与分数均为教学用 mock。参数速查 & 调参顺序 / 诊断速查表在三栏下方的「⚡ 参数速查」独立行里；使用手册 / 演练场景在右栏「📖 / 🎬」页签。</p>
-      <table class="ctable" id="corpus"></table>
-    </section>
 
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">布局（**上下夹层**）：滚到内容区后，**上 = 参数 : 内容 : Mock 三栏（3:4:3，左右贴顶）**，**下 = 全链路**（流内贴底，可展开/收起）；<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡**纵向排列** + 紧凑 2 行卡（RRF = 公式整行 | 变量 3×3 + 双滑杆），改动即亮「≠ 默认」、内容区即时重算）；<b>中栏</b> = <b>④ Mock 语料表</b>（置顶，与参数区并排）+ ⓪①②③ 内容（与参数状态联动）+ <b>指标体检 6 项</b> / <b>⚡ 参数速查 &amp; 调参顺序</b>（都在中间内容区内，不撑满全宽）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签；<b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排）= 页面底部**普通内容行**（嵌入内容流，非悬浮、无圆角卡片效果，双列 step 条常显）；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
+      <p class="sec-desc">RUNTIME 终点：Top-K 上下文进 prompt 生成答案。答案句绑定 chunk，若该 chunk 不在当前上下文中则标红「无法引用」——参数 → 候选池 → 上下文 → 答案的因果链实时可见。</p>
       <div class="pipe-grid" id="pipe-grid"></div>
     </section>
 
@@ -646,7 +655,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
     <!-- ② RRF 融合 -->
     <section class="sec" id="sec-rrf">
       <div class="sec-head"><span class="sec-num">②</span><h2>RRF 融合排序</h2></div>
-      <p class="sec-desc">把各通道「排名位置」换算成 <code>1/(k+rank)</code> 再按通道权重加权求和，得到可跨路比较的融合分。条带颜色 = 各通道贡献占比（浅色段为该路 raw 补偿）。金色 ★ = 本 query 的主证据。6 张指标卡（主证据名次 / MRR / Hit / Precision / Recall / NDCG）在<b>指标体检独立行</b>单行展示，数值随参数即时变色。</p>
+      <p class="sec-desc">把各通道「排名位置」换算成 <code>1/(k+rank)</code> 再按通道权重加权求和，得到可跨路比较的融合分。条带颜色 = 各通道贡献占比（浅色段为该路 raw 补偿）。金色 ★ = 本 query 的主证据。6 项指标在下方的<b>指标体检板</b>实时重算。</p>
       <div class="rrf-list" id="rrf-list"></div>
     </section>
 
@@ -665,44 +674,22 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
       </div>
     </section>
 
-    <section class="metric-row" aria-label="指标体检">
-    <div class="metrics" id="metrics"></div>
-  </section>
-  <section class="cheat-row" aria-label="参数速查">
-    <div class="cr-head">⚡ 参数速查 &amp; 调参顺序（结果不准 → 看哪个指标 → 修哪一层）</div>
-    <div class="cheat" id="cheat"></div>
-    <div class="order">
-      <h4>推荐调参顺序（对齐 docs/multi-recall.md）</h4>
-      <ol>
-        <li><b>chunk 结构与 metadata</b> —— 正确证据若根本不在任何通道候选里，先查分块与 metadata。</li>
-        <li><b>candidate_k</b> —— 正确证据在 Top-N 之外才扩大召回候选。</li>
-        <li><b>lexical_weight / vector_weight</b> —— 能召回但融合后靠后，再调通道权重。</li>
-        <li><b>rrf_k</b> —— 头部波动大就调大，头部强命中不够突出就调小。</li>
-        <li><b>reranker backend</b> —— 融合候选含正确证据但最终排序错，优先切 cross-encoder / ColBERT。</li>
-        <li><b>prompt top_k</b> —— 重排 Top-N 已足够准、但答案仍缺上下文时，再调进入 prompt 的数量。</li>
-      </ol>
-    </div>
-    <div class="order">
-      <h4>诊断速查：结果不准 → 看哪个指标 → 修哪一层（对齐参考图 Metrics 虚线）</h4>
-      <table class="stable">
-        <thead><tr><th>指标异常</th><th>疑似层</th><th>先修什么</th></tr></thead>
-        <tbody>
-          <tr><td><b>Recall@K 低</b>（相关证据没进上下文）</td><td>召回层（候选池 / 通道 / 分块）</td><td class="op">扩大 candidate_k → 开更多通道 → 查分块与 metadata（调参顺序 1/2）</td></tr>
-          <tr><td><b>MRR@K 低</b>（证据在池里但不在 Top-1）</td><td>Rank 融合层（rrf_k / 通道权重）</td><td class="op">rrf_k 调大平滑头部 → 调通道权重（调参顺序 3/4）</td></tr>
-          <tr><td><b>Precision@K 低</b>（Top-K 里混入不相关）</td><td>重排层（reranker）</td><td class="op">切 Cross-Encoder / ColBERT → 加多样性惩罚（调参顺序 5）</td></tr>
-          <tr><td><b>NDCG@K 低</b>（分级相关性排序不佳）</td><td>重排层</td><td class="op">比较 reranker backend；仍不行才考虑 prompt top_k（调参顺序 6）</td></tr>
-          <tr><td><b>答案不完整（红字缺失句）</td><td>看对应 chunk 在哪层丢的</td><td class="op">沿底部全链路回溯：索引 → 召回 → 融合 → 重排，逐层看它是否还在</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+    <!-- ④ Mock 语料表 -->
+    <section class="sec" id="sec-corp">
+      <div class="sec-head"><span class="sec-num">④</span><h2>Mock 语料表</h2></div>
+      <p class="sec-desc">①②③ 出现的每个「chunk」都来自这张表（4 类 source × 12 条，手工构造）。每条 query 的 ★/● 相关性标注在 ①② 行内给出；语料内容与分数均为教学用 mock。调参速查 / 推荐顺序 / 诊断速查已在右栏「数据与调参速查」中。</p>
+      <table class="ctable" id="corpus"></table>
+    </section>
 
+    <section class="metric-row" aria-label="指标体检">
+      <div class="metrics" id="metrics"></div>
+    </section>
   </main>
 
   <!-- ============ 右栏：mock 数据 + 功能提示（合并） ============ -->
   <aside class="col-right" id="col-right" aria-label="mock 数据与功能提示">
     <div class="dw-head">
-      <div class="dw-t">📦 mock 数据<span>形态示例 · 非生产数据 · 含功能提示</span></div>
+      <div class="dw-t">📦 Mock 数据与调参速查<span>形态示例 · 非生产数据 · 含调参速查与功能提示</span></div>
     </div>
     <div class="dw-tabs" id="dw-tabs"></div>
     <div class="dw-chips" id="dw-chips"></div>
@@ -715,9 +702,9 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
             <div class="st-item"><span class="st-dot">1</span><div class="st-body"><div class="st-t">选 query</div><div class="st-desc">顶部 4 条预设各带一类特征（口语 / 编号 / 术语 / 半精确），提示栏给出建议动作</div></div></div>
             <div class="st-item"><span class="st-dot">2</span><div class="st-body"><div class="st-t">读 ① 各路召回</div><div class="st-desc">每路 Top-6 命中内容与摘录；金 ★ = 主证据，某路没命中 = 单通道偏差</div></div></div>
             <div class="st-item"><span class="st-dot">3</span><div class="st-body"><div class="st-t">读 ② RRF 融合</div><div class="st-desc">堆叠条看各通道贡献占比；「div −x」是 source 多样性惩罚</div></div></div>
-            <div class="st-item"><span class="st-dot">4</span><div class="st-body"><div class="st-t">拖参数</div><div class="st-desc">底部参数区：通道 / rrf_k / candidate_k 等；改动即亮「≠默认」标记，中间内容即时重算</div></div></div>
+            <div class="st-item"><span class="st-dot">4</span><div class="st-body"><div class="st-t">拖参数</div><div class="st-desc">左栏参数区：通道 / rrf_k / candidate_k 等；改动即亮「≠默认」标记，中间内容即时重算</div></div></div>
             <div class="st-item"><span class="st-dot">5</span><div class="st-body"><div class="st-t">切重排</div><div class="st-desc">顶部 none / Cross-Encoder / ColBERT，看 Top-K 怎么重排</div></div></div>
-            <div class="st-item"><span class="st-dot">6</span><div class="st-body"><div class="st-t">读 ③ 与指标</div><div class="st-desc">答案引注是否齐全 + 6 张指标卡定位问题层；⓪ 生成块随上下文联动红/绿</div></div></div>
+            <div class="st-item"><span class="st-dot">6</span><div class="st-body"><div class="st-t">读 ③ 与指标</div><div class="st-desc">答案引注是否齐全 + 指标体检板定位问题层；⓪ 生成块随上下文联动红/绿</div></div></div>
           </div>
         </div>
         <div class="dw-sec func-sec" data-k="scen" hidden>
@@ -1205,18 +1192,24 @@ function renderRrf(all){
   }).join("");
 }
 
+/* 指标体检板：竖向计分卡 + 归一化进度刻度（替代横排 label/value 胶囊 chip） */
 function renderMetrics(m){
   const cls=(v,good,mid)=>v>=good?"good":(v>=mid?"mid":"bad");
   const pk=m.primaryRank;
   const pkTxt=pk>=0? `#${pk+1}` : "—";
   const hitTxt=m.hitK? "命中 ✓" : "未命中 ✗";
-  $("#metrics").innerHTML = `
-    <div class="metric"><div class="mk">主证据名次 (Top${m.K})</div><div class="mv ${pk===0?"good":(pk>0&&pk<m.K?"mid":"bad")}">${pkTxt}</div><div class="mm">最高 rel 文档名次</div></div>
-    <div class="metric"><div class="mk">MRR@${m.K}</div><div class="mv ${cls(m.mrr,.9,.4)}">${fmt(m.mrr,3)}</div><div class="mm">1 / 主证据名次</div></div>
-    <div class="metric"><div class="mk">Hit@${m.K}</div><div class="mv ${m.hitK?"good":"bad"}">${hitTxt}</div><div class="mm">Top${m.K} 是否含相关</div></div>
-    <div class="metric"><div class="mk">Precision@${m.K}</div><div class="mv ${cls(m.precision,.6,.3)}">${fmt(m.precision,2)}</div><div class="mm">Top${m.K} 中相关占比</div></div>
-    <div class="metric"><div class="mk">Recall@${m.K}</div><div class="mv ${cls(m.recall,.99,.7)}">${fmt(m.recall,2)}</div><div class="mm">全部相关进 Top${m.K} 比例（${Math.round(m.recall*100)}/${m.relAll}）</div></div>
-    <div class="metric"><div class="mk">NDCG@${m.K}</div><div class="mv ${cls(m.ndcg,.85,.5)}">${fmt(m.ndcg,3)}</div><div class="mm">归一化折损累计增益</div></div>`;
+  const card=(label,val,score,level,note)=>
+    `<div class="metric ${level}"><div class="mk"><span>${label}</span><i class="mdot"></i></div>`+
+    `<div class="mv ${level}">${val}</div>`+
+    `<div class="mbar"><i style="width:${Math.round(Math.max(0,Math.min(1,score))*100)}%"></i></div>`+
+    `<div class="mm">${note}</div></div>`;
+  $("#metrics").innerHTML =
+    card(`主证据名次 (Top${m.K})`,pkTxt,m.mrr,pk===0?"good":(pk>0&&pk<m.K?"mid":"bad"),`最高 rel 文档名次`)+
+    card(`MRR@${m.K}`,fmt(m.mrr,3),m.mrr,cls(m.mrr,.9,.4),`1 / 主证据名次`)+
+    card(`Hit@${m.K}`,hitTxt,m.hitK?1:0,m.hitK?"good":"bad",`Top${m.K} 是否含相关`)+
+    card(`Precision@${m.K}`,fmt(m.precision,2),m.precision,cls(m.precision,.6,.3),`Top${m.K} 中相关占比`)+
+    card(`Recall@${m.K}`,fmt(m.recall,2),m.recall,cls(m.recall,.99,.7),`全部相关进 Top${m.K}（${Math.round(m.recall*100)}/${m.relAll}）`)+
+    card(`NDCG@${m.K}`,fmt(m.ndcg,3),m.ndcg,cls(m.ndcg,.85,.5),`归一化折损累计增益`);
 }
 
 function renderRerank(all){
@@ -1264,6 +1257,7 @@ function renderRerank(all){
 }
 
 function renderCheat(){
+  if(!$("#cheat")) return;
   $("#cheat").innerHTML = [
     ["rrf_k","平滑常数","越大 → 各名 1/(k+r) 越接近，排序越平缓；越小 → 头部名次权重被放大，「强者恒强」。默认 60。"],
     ["通道权重 (w_c)","某路话语权","调高某路 = 让该路排名更有决定性。词法默认 1.5 略高，是为了保护编号 / 短语 / 专有名词。分数不可跨路相加，只能按排名加权。"],
@@ -1383,10 +1377,10 @@ function renderPipe(){
     <div id="ans-body"></div>
   </div>`;
 }
-/* 参考图1：页签行 2 个（Corpus 原文 / chunk 分块），chip 行 4 个（2×2：embedding 数据集 / BM25 倒排索引 / 使用手册 / 演练场景）——数据页全保留，仅控件重排 */
+/* 参考图1：页签行 2 个（Corpus 原文 / chunk 分块），chip 行 2×2（embedding / BM25 / 使用手册 / 演练场景）+ 调参速查 3 页（参数速查 / 推荐调参顺序 / 诊断速查） */
 const DW_TABS=[["corpus","Corpus 原文"],["chunk","chunk 分块"]];
-const DW_CHIPS=[["embed","embedding 数据集"],["bm25","BM25 倒排索引"],["manual","📖 使用手册"],["scen","🎬 演练场景"]];
-const MOCK_KEYS=["corpus","chunk","embed","bm25"];
+const DW_CHIPS=[["embed","embedding 数据集"],["bm25","BM25 倒排索引"],["manual","📖 使用手册"],["scen","🎬 演练场景"],["cheat","⚡ 参数速查"],["order","📋 推荐调参顺序"],["diag","🩺 诊断速查"]];
+const MOCK_KEYS=["corpus","chunk","embed","bm25","cheat","order","diag"];
 const DW_LABELS={corpus:"Corpus 原文",chunk:"chunk 分块",embed:"embedding 数据集",bm25:"BM25 倒排索引"};
 /* 极简 JSON 语法高亮：键 / 字符串 / 数字 / 布尔（mock 数据用，非生产级解析器） */
 function hlJson(s){
@@ -1413,7 +1407,36 @@ function renderDrawer(){
   <div class="dw-sec" data-k="bm25"><h4>BM25 倒排索引（词法库里的形态）</h4>
     <p class="dws">词法通道 = 倒排索引：term → posting list（哪些 chunk 含该词）+ IDF 权重。精确编号 / 术语靠它命中。</p>
     <div class="jsonbox">${jbHead("bm25_inverted.idx")}<table class="invtbl"><thead><tr><th>term</th><th>posting list（含该词的 chunk）</th><th>IDF</th></tr></thead>
-    <tbody>${INV_IDX.map(([t,docs,idf])=>`<tr><td><code>${t}</code></td><td>${docs.map(d=>`<code>${d}</code>`).join(" ")}</td><td>${idf}</td></tr>`).join("")}</tbody></table></div></div>`;
+    <tbody>${INV_IDX.map(([t,docs,idf])=>`<tr><td><code>${t}</code></td><td>${docs.map(d=>`<code>${d}</code>`).join(" ")}</td><td>${idf}</td></tr>`).join("")}</tbody></table></div></div>
+  <div class="dw-sec" data-k="cheat"><h4>⚡ 调参速查 · 参数作用与顺序</h4>
+    <p class="dws">结果不准时，先看每个参数在链路里的作用，再按「推荐调参顺序」逐层定位。</p>
+    <div class="cheat" id="cheat"></div></div>
+  <div class="dw-sec" data-k="order"><h4>📋 推荐调参顺序</h4>
+    <p class="dws">对齐 <code>docs/multi-recall.md</code>：先查上游数据与候选池，再动融合与重排。</p>
+    <div class="order" style="margin-top:0">
+      <ol>
+        <li><b>chunk 结构与 metadata</b> —— 正确证据若根本不在任何通道候选里，先查分块与 metadata。</li>
+        <li><b>candidate_k</b> —— 正确证据在 Top-N 之外才扩大召回候选。</li>
+        <li><b>lexical_weight / vector_weight</b> —— 能召回但融合后靠后，再调通道权重。</li>
+        <li><b>rrf_k</b> —— 头部波动大就调大，头部强命中不够突出就调小。</li>
+        <li><b>reranker backend</b> —— 融合候选含正确证据但最终排序错，优先切 cross-encoder / ColBERT。</li>
+        <li><b>prompt top_k</b> —— 重排 Top-N 已足够准、但答案仍缺上下文时，再调进入 prompt 的数量。</li>
+      </ol>
+    </div></div>
+  <div class="dw-sec" data-k="diag"><h4>🩺 诊断速查 · 指标异常 → 疑似层 → 先修什么</h4>
+    <p class="dws">对齐参考图 Metrics 虚线：用指标体检板定位问题层，一次只修一层再复验。</p>
+    <div class="order" style="margin-top:0">
+      <table class="stable">
+        <thead><tr><th>指标异常</th><th>疑似层</th><th>先修什么</th></tr></thead>
+        <tbody>
+          <tr><td><b>Recall@K 低</b>（相关证据没进上下文）</td><td>召回层（候选池 / 通道 / 分块）</td><td class="op">扩大 candidate_k → 开更多通道 → 查分块与 metadata（调参顺序 1/2）</td></tr>
+          <tr><td><b>MRR@K 低</b>（证据在池里但不在 Top-1）</td><td>Rank 融合层（rrf_k / 通道权重）</td><td class="op">rrf_k 调大平滑头部 → 调通道权重（调参顺序 3/4）</td></tr>
+          <tr><td><b>Precision@K 低</b>（Top-K 里混入不相关）</td><td>重排层（reranker）</td><td class="op">切 Cross-Encoder / ColBERT → 加多样性惩罚（调参顺序 5）</td></tr>
+          <tr><td><b>NDCG@K 低</b>（分级相关性排序不佳）</td><td>重排层</td><td class="op">比较 reranker backend；仍不行才考虑 prompt top_k（调参顺序 6）</td></tr>
+          <tr><td><b>答案不完整（红字缺失句）</b></td><td>看对应 chunk 在哪层丢的</td><td class="op">沿底部全链路回溯：索引 → 召回 → 融合 → 重排，逐层看它是否还在</td></tr>
+        </tbody>
+      </table>
+    </div></div>`;
   document.querySelectorAll("#dw-tabs button,#dw-chips button").forEach(b=>b.onclick=()=>selectDwTab(b.dataset.k));
   selectDwTab("corpus");
 }
@@ -1771,6 +1794,7 @@ $("#reset").onclick=()=>{
   renderQueryChips(); renderChannelCtrl(); renderRrfCtrl(); renderScaleCtrl(); renderRerankSeg();
 };
 
+renderDrawer(); /* 先生成右栏（含 #cheat 等容器），再填充各区块 */
 renderQueryChips();
 renderRerankSeg();
 renderChannelCtrl();
@@ -1780,7 +1804,6 @@ renderCheat();
 renderCorpus();
 renderScenarios();
 renderPipe();
-renderDrawer();
 renderAll();
 </script>
 </body>
