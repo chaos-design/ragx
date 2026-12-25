@@ -608,11 +608,18 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 
   <main class="main">
     <div class="hintbar" id="hintbar"></div>
+  <section class="corpus-row" aria-label="Mock 语料表">
+      <!-- ④ Mock 语料表（原 ⑥；参数速查/使用手册/推荐演练场景已并入右栏页签） -->
+    <section class="sec">
+      <div class="sec-head"><span class="sec-num">④</span><h2>Mock 语料表</h2></div>
+      <p class="sec-desc">①②③ 出现的每个「chunk」都来自这张表（4 类 source × 12 条，手工构造）。每条 query 的 ★/● 相关性标注在 ①② 行内给出；语料内容与分数均为教学用 mock。参数速查 & 调参顺序 / 诊断速查表在三栏下方的「⚡ 参数速查」独立行里；使用手册 / 演练场景在右栏「📖 / 🎬」页签。</p>
+      <table class="ctable" id="corpus"></table>
+    </section>
 
     <!-- ⓪ 全链路：从文档到答案（静态 mock 面板） -->
     <section class="sec" id="sec-pipe">
       <div class="sec-head"><span class="sec-num">⓪</span><h2>全链路：从文档到答案</h2></div>
-      <p class="sec-desc">布局（**上下夹层**）：滚到内容区后，**上 = 参数 : 内容 : Mock 三栏（3:4:3，左右贴顶）**，**下 = 全链路**（流内贴底，可展开/收起）；<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡**纵向排列** + 紧凑 2 行卡（RRF = 公式整行 | 变量 3×3 + 双滑杆），改动即亮「≠ 默认」、内容区即时重算）；<b>中栏</b> = ⓪①②③ 内容（与参数状态联动——③ 的上下文里有什么，答案里哪些句子就能引用），之后依次接 <b>④ Mock 语料表</b> / <b>指标体检 6 项</b> / <b>⚡ 参数速查 & 调参顺序</b>（都在中间内容区内，不撑满全宽）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签；<b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排）= 页面底部**普通内容行**（嵌入内容流，非悬浮、无圆角卡片效果，双列 step 条常显）；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
+      <p class="sec-desc">布局（**上下夹层**）：滚到内容区后，**上 = 参数 : 内容 : Mock 三栏（3:4:3，左右贴顶）**，**下 = 全链路**（流内贴底，可展开/收起）；<b>左栏</b> = 参数调整区（召回通道 / RRF / 规模三卡**纵向排列** + 紧凑 2 行卡（RRF = 公式整行 | 变量 3×3 + 双滑杆），改动即亮「≠ 默认」、内容区即时重算）；<b>中栏</b> = <b>④ Mock 语料表</b>（置顶，与参数区并排）+ ⓪①②③ 内容（与参数状态联动）+ <b>指标体检 6 项</b> / <b>⚡ 参数速查 &amp; 调参顺序</b>（都在中间内容区内，不撑满全宽）；<b>右栏</b> = 4 种 mock 数据形态 + 📖 使用手册 / 🎬 演练场景功能页签；<b>全链路流程</b>（建库 5 步 | 查询 6 步双列并排）= 页面底部**普通内容行**（嵌入内容流，非悬浮、无圆角卡片效果，双列 step 条常显）；演练台每步自动对位高亮（流程 / 数据 / 内容三处同步）。</p>
       <div class="pipe-grid" id="pipe-grid"></div>
     </section>
 
@@ -645,14 +652,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
       </div>
     </section>
 
-    <section class="corpus-row" aria-label="Mock 语料表">
-      <!-- ④ Mock 语料表（原 ⑥；参数速查/使用手册/推荐演练场景已并入右栏页签） -->
-    <section class="sec">
-      <div class="sec-head"><span class="sec-num">④</span><h2>Mock 语料表</h2></div>
-      <p class="sec-desc">①②③ 出现的每个「chunk」都来自这张表（4 类 source × 12 条，手工构造）。每条 query 的 ★/● 相关性标注在 ①② 行内给出；语料内容与分数均为教学用 mock。参数速查 & 调参顺序 / 诊断速查表在三栏下方的「⚡ 参数速查」独立行里；使用手册 / 演练场景在右栏「📖 / 🎬」页签。</p>
-      <table class="ctable" id="corpus"></table>
-    </section>
-  <section class="metric-row" aria-label="指标体检">
+    <section class="metric-row" aria-label="指标体检">
     <div class="metrics" id="metrics"></div>
   </section>
   <section class="cheat-row" aria-label="参数速查">
