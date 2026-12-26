@@ -431,8 +431,8 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .bar-row{padding:6px 0;border-bottom:1px dashed var(--border)}
 .bar-row:last-child{border-bottom:0;padding-bottom:0}
 .bar-top{display:grid;grid-template-columns:18px minmax(0,1fr) 46px;gap:8px;align-items:center}
-.bar-track{height:9px;background:var(--panel2);border-radius:4px;overflow:hidden}
-.bar-fill{height:100%;border-radius:4px;min-width:2px;transition:width .25s ease}
+.bar-track{height:11px;background:var(--panel2);border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--border)}
+.bar-fill{height:100%;border-radius:5px;min-width:2px;transition:width .25s ease}
 .bar-top .rk{font-family:var(--mono);font-size:11px;color:var(--text3);text-align:right}
 .bar-top .rk.primary{color:var(--gold);font-weight:700}
 .bar-top .raw{font-family:var(--mono);font-size:10.5px;color:var(--text3);text-align:right}
@@ -455,7 +455,7 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 
 /* RRF rows */
 .rrf-list{border:1px solid var(--border);border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
-.rrf-row{display:grid;grid-template-columns:34px minmax(160px,220px) minmax(0,1fr) 96px;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border)}
+.rrf-row{display:grid;grid-template-columns:32px minmax(150px,200px) minmax(0,1fr) 82px;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--border)}
 .rrf-row:last-child{border-bottom:0}
 .rrf-row .rrk{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text3);text-align:center}
 .rrf-row.top1 .rrk{color:var(--accent)}
@@ -466,13 +466,17 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 .rrf-doc .rel .p{color:var(--gold);font-weight:700}
 .rrf-doc .rel .r{color:var(--green)}
 .rrf-doc .sn{font-size:10.5px;color:var(--text3);margin-top:1px}
-.stack{display:flex;height:18px;border-radius:4px;overflow:hidden;background:var(--panel2)}
-.stack .seg{height:100%;min-width:1px}
-.stack .seg.raw{opacity:.55}
+.stack{display:flex;height:22px;border-radius:5px;overflow:hidden;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--border)}
+/* 覆盖工具栏 .seg 的 border/radius/inline-flex：贡献条是一整条无缝比例带 */
+.stack .seg{display:block;flex:0 0 auto;height:100%;min-width:2px;border:0;border-radius:0;box-shadow:inset -1px 0 0 rgba(0,0,0,.22)}
+.stack .seg.raw{opacity:.42;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.16) 0 3px,transparent 3px 6px)}
+.stack .fill{flex:1 1 0;min-width:0}
 .rrf-score{text-align:right;font-family:var(--mono);font-size:11px;color:var(--text3);line-height:1.5}
 .rrf-score .fs{font-size:13px;color:var(--text);font-weight:700}
 .rrf-score .div{color:var(--red);font-size:10px}
-.breakdown{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px}
+.breakdown{display:flex;gap:9px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:4px}
+.breakdown .bd{display:inline-flex;align-items:center;gap:4px}
+.breakdown .dot{width:6px;height:6px;border-radius:2px;flex-shrink:0}
 .empty-note{padding:26px;text-align:center;color:var(--text3);font-size:13px}
 
 /* metric chips */
@@ -495,8 +499,8 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 .rk-row:last-child{border-bottom:0}
 .rk-top{display:grid;grid-template-columns:28px minmax(0,1fr) 64px;gap:8px;align-items:center}
 .rk-top .rrk2{font-family:var(--mono);font-size:11px;color:var(--text3);text-align:right}
-.rk-bar{height:9px;background:var(--panel2);border-radius:4px;overflow:hidden}
-.rk-bar>div{height:100%;border-radius:4px;min-width:3px;transition:width .25s ease}
+.rk-bar{height:11px;background:var(--panel2);border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--border)}
+.rk-bar>div{height:100%;border-radius:5px;min-width:3px;transition:width .25s ease}
 .rk-top .rscore{font-family:var(--mono);font-size:11px;color:var(--text3);text-align:right}
 .rk-lbl{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;margin:4px 0 0 36px;min-width:0}
 .rk-lbl .t{font-size:12px;color:var(--text2)}
@@ -668,7 +672,7 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
     <!-- ② RRF 融合 -->
     <section class="sec" id="sec-rrf">
       <div class="sec-head"><span class="sec-num">②</span><h2>RRF 融合排序</h2></div>
-      <p class="sec-desc">把各通道「排名位置」换算成 <code>1/(k+rank)</code> 再按通道权重加权求和，得到可跨路比较的融合分。条带颜色 = 各通道贡献占比（浅色段为该路 raw 补偿）。金色 ★ = 本 query 的主证据。6 项指标在下方的<b>指标体检板</b>实时重算。</p>
+      <p class="sec-desc">把各通道「排名位置」换算成 <code>1/(k+rank)</code> 再按通道权重加权求和，得到可跨路比较的融合分。条带颜色 = 各通道贡献占比（浅色斜纹段为该路 raw 补偿）。金色 ★ = 本 query 的主证据。6 项指标在下方的<b>指标体检板</b>实时重算。</p>
       <div class="rrf-list" id="rrf-list"></div>
     </section>
 
@@ -1172,8 +1176,9 @@ function renderRrf(all){
     const bd=active.map(ch=>{
       const pc=d.perChannel[ch.key];
       const ab=ch.key.slice(0,4);
-      return pc? `${ab} ${fmt(pc.rrf+pc.raw,3)}` : `${ab} –`;
-    }).join(" · ");
+      const color=ch.key==="vector"?"var(--ch-vector)":ch.key==="lexical"?"var(--ch-lexical)":"var(--ch-rewrite)";
+      return `<span class="bd"><i class="dot" style="background:${color}"></i>${ab} ${pc?fmt(pc.rrf+pc.raw,3):"–"}</span>`;
+    }).join("");
     return `<div class="rrf-row ${i===0?"top1":""}">
       <div class="rrk">#${i+1}</div>
       <div class="rrf-doc">
@@ -1182,7 +1187,7 @@ function renderRrf(all){
         <div class="rel">rel ${rel}${isPrimary?' <span class="p">主证据</span>':(rel>0?' <span class="r">相关</span>':"")} · div −${fmt(d.divPen,3)}</div>
       </div>
       <div>
-        <div class="stack">${segs}<div style="flex:1"></div></div>
+        <div class="stack">${segs}<div class="fill"></div></div>
         <div class="breakdown">${bd}</div>
       </div>
       <div class="rrf-score"><div class="fs">${fmt(d.fused,4)}</div>融合分</div>
