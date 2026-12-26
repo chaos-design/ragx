@@ -274,30 +274,39 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .btn.primary:hover{filter:brightness(1.08);color:#fff}
 
 /* ===== hint / verdict ===== */
-/* 顶部居中浮层「演练台」（可展开/收起） */
-.drillbar{position:fixed;top:92px;left:50%;transform:translateX(-50%);z-index:80;width:auto;max-width:min(980px,calc(100vw - 40px));background:var(--panel);border:1px solid var(--accent-bd);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:10px 14px}
-.drillbar.min{width:auto}
-.drillbar.min .db-narr,.drillbar.min .db-scen,.drillbar.min .db-dots,.drillbar.min .db-step{display:none}
-.drillbar.min .db-mini{display:inline-flex}
-.db-mini{display:none}
-.db-row{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
-.db-tag{font-size:11px;letter-spacing:.08em;color:var(--accent);font-weight:700}
-.db-scen{display:flex;gap:5px;flex-wrap:nowrap}
-.db-scen .sc{font-size:11.5px;color:var(--text2);padding:4px 11px;border-radius:99px;border:1px solid var(--border2);background:var(--panel2);cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap}
+/* 右下角悬浮「演练台」：不嵌入内容区，随底部抽屉展开/收起自适应，全部控件落在可视区内 */
+.drillbar{position:fixed;right:14px;bottom:18px;z-index:80;width:min(340px,calc(100vw - 28px));
+  max-height:calc(100vh - var(--tb-h) - 36px);overflow-y:auto;scrollbar-width:none;
+  background:var(--panel);border:1px solid var(--accent-bd);border-radius:8px;
+  box-shadow:0 14px 36px rgba(16,24,40,.20),0 2px 8px rgba(16,24,40,.08);
+  padding:10px 12px;transition:bottom .2s ease}
+.drillbar::-webkit-scrollbar{display:none}
+.drillbar.pipe-open{bottom:calc(var(--drawer-h) + 14px);max-height:calc(100vh - var(--tb-h) - var(--drawer-h) - 30px)}
+.drillbar.min{width:auto;max-height:none;overflow:visible;padding:7px 10px}
+.drillbar.min .db-scen,.drillbar.min .db-nav,.drillbar.min .db-narr{display:none}
+.db-head{display:flex;gap:6px;align-items:center}
+.db-head .ibtn{height:24px;min-width:24px;padding:0 7px;font-size:11px;border-radius:5px}
+.db-tag{font-size:11px;letter-spacing:.04em;color:var(--accent);font-weight:700;margin-right:auto;white-space:nowrap}
+.db-step{font-family:var(--mono);font-size:10.5px;color:var(--text3);white-space:nowrap}
+.db-step b{color:var(--accent)}
+.db-scen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:9px}
+.db-scen .sc{font-size:10.5px;color:var(--text2);padding:5px 2px;border-radius:5px;border:1px solid var(--border2);background:var(--panel2);cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap;text-align:center;overflow:hidden;text-overflow:ellipsis}
 .db-scen .sc:hover{border-color:var(--accent);color:var(--accent)}
 .db-scen .sc.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-.db-step{font-family:var(--mono);font-size:11px;color:var(--text3);white-space:nowrap}
-.db-step b{color:var(--accent)}
-.db-dots{display:flex;gap:4px;align-items:center}
-.db-dots i{width:7px;height:7px;border-radius:50%;background:var(--border2);display:block;cursor:pointer}
+.db-nav{display:flex;gap:6px;align-items:center;margin-top:9px;padding-top:8px;border-top:1px solid var(--border)}
+.db-nav .ibtn{height:26px;min-width:26px;padding:0 6px;font-size:11px;border-radius:5px}
+.db-nav .btn{margin-left:auto;height:26px;padding:0 10px;font-size:11px;border-radius:5px}
+.db-dots{display:flex;gap:4px;align-items:center;flex-wrap:wrap;flex:1;min-width:0}
+.db-dots i{width:6px;height:6px;border-radius:50%;background:var(--border2);display:block;cursor:pointer;transition:background .15s}
+.db-dots i:hover{background:var(--accent)}
 .db-dots i.on{background:var(--accent)}
 .db-dots i.cur{background:var(--gold);box-shadow:0 0 0 3px var(--gold-bg,#0000)}
-.db-narr{font-size:12.5px;color:var(--text2);line-height:1.7;margin-top:7px}
+.db-narr{font-size:11.5px;color:var(--text2);line-height:1.6;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);max-height:110px;overflow-y:auto;scrollbar-width:none}
+.db-narr::-webkit-scrollbar{display:none}
 .db-narr b{color:var(--accent)}
-.db-narr .st{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.db-narr .st{font-family:var(--mono);font-size:10.5px;color:var(--text3)}
 .db-step .stt{display:none}
-@media(max-width:1120px){.db-row{flex-wrap:wrap}}
-@media(max-width:700px){.drillbar{max-width:94vw;top:80px}}
+@media(max-width:700px){.drillbar{width:min(320px,calc(100vw - 20px));right:10px}}
 
 /* ===== 左栏「全链路流程」（建库 5 步 + 查询 6 步，横向 step 条） ===== */
 .ig-tag{font-size:11px;letter-spacing:.08em;color:var(--accent);font-weight:700;white-space:nowrap}
@@ -617,7 +626,7 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
       <button data-r="colbert">ColBERT</button>
     </div>
     <span class="tb-spacer"></span>
-    <button class="ibtn" id="guide-btn" title="顶部居中浮出演练台：6 类场景按流程图时间轴模拟（含定位 / 纠正 / 指标纠偏）">🧭 阶段演练</button>
+    <button class="ibtn" id="guide-btn" title="右下角浮出演练台：6 类场景按流程图时间轴模拟（含定位 / 纠正 / 指标纠偏）">🧭 阶段演练</button>
     <button class="ibtn tb-reset" id="reset" title="恢复默认参数">↺</button>
     <button class="ibtn" id="theme-btn" title="切换主题">🌙</button>
   </div>
@@ -714,7 +723,7 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
       <div class="dw-body" id="dw-body"></div>
       <div class="dw-body" id="dw-func">
         <div class="dw-sec func-sec" data-k="manual" hidden>
-          <p class="sec-desc">六步摸熟整条链路；不想手动？点工具栏「🧭 阶段演练」，顶部居中演练台按流程图时间轴播放（进度点可点）。</p>
+          <p class="sec-desc">六步摸熟整条链路；不想手动？点工具栏「🧭 阶段演练」，右下角悬浮演练台按流程图时间轴播放（进度点可点）。</p>
           <div class="st-list manual-st">
             <div class="st-item"><span class="st-dot">1</span><div class="st-body"><div class="st-t">选 query</div><div class="st-desc">顶部 4 条预设各带一类特征（口语 / 编号 / 术语 / 半精确），提示栏给出建议动作</div></div></div>
             <div class="st-item"><span class="st-dot">2</span><div class="st-body"><div class="st-t">读 ① 各路召回</div><div class="st-desc">每路 Top-6 命中内容与摘录；金 ★ = 主证据，某路没命中 = 单通道偏差</div></div></div>
@@ -772,18 +781,20 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 </section>
 </div>
 
-<!-- 底部居中浮层「演练台」：场景切换 + 步骤导航 + 自动播放（可收起，进度点可点） -->
+<!-- 右下角悬浮「演练台」：场景切换 + 步骤导航 + 自动播放（可收起，进度点可点） -->
 <div class="drillbar" id="drillbar" style="display:none">
-  <div class="db-row">
-    <span class="db-tag">🧭 演练</span>
-    <div class="db-scen" id="db-scen"></div>
-    <button class="ibtn" id="db-prev" title="上一步">◀</button>
+  <div class="db-head">
+    <span class="db-tag">🧭 阶段演练</span>
     <span class="db-step" id="db-stepno"></span>
+    <button class="ibtn db-mini" id="db-min" type="button" title="收起演练台">⌄ 收起</button>
+    <button class="ibtn" id="db-exit" title="退出演练，自由探索">✕</button>
+  </div>
+  <div class="db-scen" id="db-scen"></div>
+  <div class="db-nav">
+    <button class="ibtn" id="db-prev" title="上一步">◀</button>
     <span class="db-dots" id="db-dots"></span>
     <button class="ibtn" id="db-next" title="下一步">▶</button>
     <button class="btn" id="db-play" type="button">▶ 自动播放</button>
-    <button class="ibtn db-mini" id="db-min" type="button" title="展开" style="display:none">⌃</button>
-    <button class="ibtn" id="db-exit" title="退出演练，自由探索">✕</button>
   </div>
   <div class="db-narr" id="db-narr"></div>
 </div>
@@ -1539,6 +1550,7 @@ const stageEl=document.getElementById("stage"),ingestEl=document.getElementById(
 function setPipeOpen(open){
   stageEl.classList.toggle("pipe-open",open);
   ingestEl.classList.toggle("open",open);
+  document.getElementById("drillbar").classList.toggle("pipe-open",open);
   jumpBtn.textContent=open?"⌄":"⌃";
   jumpBtn.title=open?"收起全链路":"展开全链路";
   jumpBtn.setAttribute("aria-label",jumpBtn.title);
@@ -1756,7 +1768,6 @@ function exitDrill(){
 function syncMiniBtn(){
   const min=$("#drillbar").classList.contains("min");
   const b=$("#db-min");
-  b.style.display = min?"inline-flex":"none";
   b.textContent = min?"⌃ 展开":"⌄ 收起";
   b.title = min?"展开演练台":"收起演练台";
 }
