@@ -532,10 +532,8 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 .ctable .ct{font-weight:600;color:var(--text);white-space:nowrap}
 .ctable .cbody{color:var(--text2)}
 
-footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--text3);font-size:11.5px;border-top:1px solid var(--border)}
-
 /* ============ 上下夹层 + 3:4:3 三栏（各自滚动）+ 底部悬浮圆钮展开/收起全链路 ============ */
-@media(max-width:900px){
+@media(max-width:720px){
   .stage{height:auto;min-height:0;overflow:visible}
   .stage-top{overflow:visible}
   .wrap{grid-template-columns:1fr;height:auto}
@@ -608,7 +606,7 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
 </div>
 
 <div class="stage" id="stage">
-<div class="stage-top">
+<div class="stage-top" id="stage-top">
 <div class="wrap">
 
   <!-- ============ 左栏：参数调整区（三卡纵向，列内独立滚动） ============ -->
@@ -755,10 +753,6 @@ footer.foot{max-width:1560px;margin:0 auto;padding:18px 32px 40px;color:var(--te
   </div>
 </section>
 </div>
-
-<footer class="foot">
-  RAGX · 检索调参实验室 —— 本页为自包含 mock 可视化，公式与默认参数对齐 <code>rag/retrieval/fusion.py</code> 与 <code>docs/multi-recall.md</code>；所有候选分数、排名、重排分与评估指标均为手工构造的演示数据，非生产结果。
-</footer>
 
 <!-- 底部居中浮层「演练台」：场景切换 + 步骤导航 + 自动播放（可收起，进度点可点） -->
 <div class="drillbar" id="drillbar" style="display:none">
@@ -1531,6 +1525,7 @@ function setPipeOpen(open){
   jumpBtn.setAttribute("aria-label",jumpBtn.title);
 }
 jumpBtn.addEventListener("click",()=>setPipeOpen(!ingestEl.classList.contains("open")));
+setPipeOpen(true);
 /* 功能区折叠：点标题（含 ⌄/⌃ chevron）收起/展开 pf-head（nav 步进钮），注释常显 */
 function syncPfFold(g){
   const f=document.getElementById("pf-"+g).classList.contains("folded");
