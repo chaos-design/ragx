@@ -17,7 +17,7 @@
   --code-bg:#f4f6f8;--code-bd:#e1e5ea;
   --shadow:none;
   --shadow-lg:none;
-  --r:10px;--rs:8px;
+  --r:4px;--rs:4px;
   --mono:"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   /* channel colors */
@@ -81,20 +81,22 @@ a{color:var(--accent)}
 .ibtn:hover{border-color:var(--accent);color:var(--accent)}
 .ibtn:disabled{opacity:.35;cursor:not-allowed}
 
-/* ===== layout：内容区上下两层 = 上层 3:4:3 三栏（各自滚动，高度=可视区 - 底部展开高度） + 下层全链路抽屉（底部悬浮圆钮展开/收起） ===== */
+/* ===== layout：内容区上下两层 = 上层 2.5:5:2.5 三栏（贴满可视区各自滚动，栏间细分割线） + 下层全链路抽屉（底部悬浮圆钮展开/收起） ===== */
 :root{--tb-h:57px;--drawer-h:150px}
-.tb-in{height:calc(var(--tb-h) - 1px);padding:0 32px;flex-wrap:nowrap;overflow-x:auto}
+.tb-in{height:calc(var(--tb-h) - 1px);max-width:none;padding:0 12px;flex-wrap:nowrap;overflow-x:auto}
 /* 上层容器：hero 滚出视口后正好占满 toolbar 以下的可视区 */
 .stage{position:relative;display:flex;flex-direction:column;height:calc(100vh - var(--tb-h));min-height:380px;overflow:hidden}
 .stage-top{flex:1 1 auto;min-height:0;overflow:hidden}
-.wrap{max-width:1560px;height:100%;margin:0 auto;padding:12px 24px 10px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,3fr);gap:14px;align-items:stretch}
-/* 三栏自身无外框/大圆角，仅各自独立滚动；内部内容卡片保留轻边框 */
-.side,.main,.col-right{height:100%;min-height:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow-y:auto;overflow-x:hidden}
-.side{padding:0 4px 44px 0;display:flex;flex-direction:column;gap:10px}
-.main{padding:0 6px 44px 0}
-.col-right{padding:0 0 44px}
-.side::-webkit-scrollbar,.main::-webkit-scrollbar,.col-right::-webkit-scrollbar{width:6px}
-.side::-webkit-scrollbar-thumb,.main::-webkit-scrollbar-thumb,.col-right::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.wrap{width:100%;max-width:none;height:100%;margin:0;padding:10px 10px 10px;display:grid;grid-template-columns:minmax(0,2.5fr) minmax(0,5fr) minmax(0,2.5fr);gap:0;align-items:stretch}
+/* 三栏贴满可视区、栏间 1px 分割线；隐藏滚动条（避免原生粗黑条），各自独立滚动 */
+.side,.main,.col-right{height:100%;min-height:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.side::-webkit-scrollbar,.main::-webkit-scrollbar,.col-right::-webkit-scrollbar,.dw-scroll::-webkit-scrollbar{display:none;width:0;height:0}
+.side{padding:0 12px 44px 0;display:flex;flex-direction:column;gap:10px}
+.main{padding:0 12px 44px 12px;border-left:1px solid var(--border)}
+.col-right{padding:0 0 0 12px;border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+/* 右栏菜单（页签/chip）固定，仅数据区滚动 */
+.col-right .dw-tabs,.col-right .dw-chips{flex:0 0 auto}
+.dw-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:44px}
 /* 指标体检板：6 项竖向计分卡，自动换行（窄中栏拆 3×2 两行，文案完整不截断） */
 .metric-row{margin-top:14px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px}
 .metric-row .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px;margin:0}
@@ -131,6 +133,8 @@ a{color:var(--accent)}
 .side .wt-row>span:first-child{white-space:nowrap;flex-shrink:0}
 .side .slider{margin:2px 0}
 .side .sl-desc{display:none}
+/* 规模参数显示每项解释 */
+.side #scale-ctrl .sl-desc{display:block;font-size:10px;color:var(--text3);line-height:1.4;margin:2px 0 3px}
 .side .ch-sub{display:none}
 .side .ch-name{font-size:11px}
 /* 通道 / 规模 纵向堆叠 */
@@ -167,8 +171,8 @@ a{color:var(--accent)}
 .dw-sec .stable{font-size:11px}
 .dw-sec .stable th,.dw-sec .stable td{padding:6px 7px}
 /* 下层全链路抽屉：收起 0 高，展开 --drawer-h；上层滚动区自动减少同样高度 */
-.pipe-flow{flex:0 0 auto;height:0;overflow:hidden;background:var(--panel);border-top:1px solid var(--border);border-radius:0;padding:0 24px;transition:height .2s ease}
-.pipe-flow.open{height:var(--drawer-h);padding:8px 24px 10px}
+.pipe-flow{flex:0 0 auto;height:0;overflow:hidden;background:var(--panel);border-top:1px solid var(--border);border-radius:0;padding:0 10px;transition:height .2s ease}
+.pipe-flow.open{height:var(--drawer-h);padding:8px 10px 10px}
 /* 底部悬浮圆钮：收起贴底，展开压在上下层接缝正中 */
 .jump-btn{position:absolute;left:50%;bottom:2px;z-index:60;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--accent-bd);background:var(--panel);color:var(--accent);font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);transition:bottom .2s ease,border-color .15s,color .15s}
 .stage.pipe-open .jump-btn{bottom:calc(var(--drawer-h) - 4px)}
@@ -532,12 +536,14 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 .ctable .ct{font-weight:600;color:var(--text);white-space:nowrap}
 .ctable .cbody{color:var(--text2)}
 
-/* ============ 上下夹层 + 3:4:3 三栏（各自滚动）+ 底部悬浮圆钮展开/收起全链路 ============ */
+/* ============ 上下夹层 + 2.5:5:2.5 三栏（各自滚动）+ 底部悬浮圆钮展开/收起全链路 ============ */
 @media(max-width:720px){
   .stage{height:auto;min-height:0;overflow:visible}
   .stage-top{overflow:visible}
   .wrap{grid-template-columns:1fr;height:auto}
-  .side,.main,.col-right{height:auto;max-height:520px}
+  .side,.main{height:auto;max-height:520px}
+  .col-right{height:auto;overflow:visible;border-left:0;padding-left:0}
+  .dw-scroll{max-height:520px}
   .pipe-flow.open{height:auto;max-height:340px;overflow-y:auto}
   .stage.pipe-open .jump-btn{bottom:calc(340px - 4px)}
   .pf-cols{grid-template-columns:1fr}
