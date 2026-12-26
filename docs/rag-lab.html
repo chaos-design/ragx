@@ -86,7 +86,7 @@ a{color:var(--accent)}
 .ic-xs{width:11px;height:11px}
 
 /* ===== layout：内容区上下两层 = 上层 2.5:5:2.5 三栏（贴满可视区各自滚动，栏间细分割线） + 下层全链路抽屉（底部悬浮圆钮展开/收起） ===== */
-:root{--tb-h:57px;--drawer-h:182px}
+:root{--tb-h:57px;--drawer-h:135px}
 .tb-in{height:calc(var(--tb-h) - 1px);max-width:none;padding:0 12px;flex-wrap:nowrap;overflow-x:auto}
 /* 上层容器：hero 滚出视口后正好占满 toolbar 以下的可视区 */
 .stage{position:relative;display:flex;flex-direction:column;height:calc(100vh - var(--tb-h));min-height:380px;overflow:hidden}
@@ -177,11 +177,11 @@ a{color:var(--accent)}
 /* 下层全链路抽屉：收起 0 高，展开 --drawer-h；上层滚动区自动减少同样高度 */
 .pipe-flow{flex:0 0 auto;height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;background:var(--panel);border-top:1px solid var(--border);border-radius:0;padding:0 10px;transition:height .2s ease}
 .pipe-flow::-webkit-scrollbar{display:none}
-.pipe-flow.open{height:var(--drawer-h);padding:8px 10px 16px}
+.pipe-flow.open{height:var(--drawer-h);padding:8px 10px 10px}
 /* 底部悬浮圆钮：收起贴底，展开压在上下层接缝正中 */
 /* 上下层接缝把手：细胶囊，压在 1px 分割线正中，不抢视觉 */
-.jump-btn{position:absolute;left:50%;bottom:2px;z-index:60;width:46px;height:20px;border-radius:99px;border:1px solid var(--border2);background:var(--panel);color:var(--text2);font-size:12px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);box-shadow:0 2px 8px rgba(16,24,40,.08);transition:bottom .2s ease,border-color .15s,color .15s,background .15s}
-.stage.pipe-open .jump-btn{bottom:calc(var(--drawer-h) - 10px)}
+.jump-btn{position:absolute;left:50%;bottom:2px;z-index:60;width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);background:var(--panel);color:var(--text2);font-size:12px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);box-shadow:0 2px 8px rgba(16,24,40,.08);transition:bottom .2s ease,border-color .15s,color .15s,background .15s}
+.stage.pipe-open .jump-btn{bottom:calc(var(--drawer-h) - 14px)}
 .jump-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
 .pf-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 /* 面板双列 */
@@ -1567,7 +1567,14 @@ function renderStepsGroup(g){
   const sn=document.getElementById("ig-stepno-"+g);
   if(sn) sn.textContent=`步骤 ${i+1}/${S.length}`; /* 「步骤 X/N」已隐藏（CSS display:none），保留逻辑无害 */
 }
-function renderPipePanel(){ renderStepsGroup("ing"); renderStepsGroup("rt"); }
+/* 抽屉高度随内容自适应：上下 8px/10px 与容器左右 10px 一致，底部不空一大块 */
+function syncDrawerH(){
+  const cols=document.querySelector(".pf-cols");
+  if(!cols) return;
+  const h=Math.ceil(cols.getBoundingClientRect().height)+18;
+  document.documentElement.style.setProperty("--drawer-h",h+"px");
+}
+function renderPipePanel(){ renderStepsGroup("ing"); renderStepsGroup("rt"); syncDrawerH(); }
 /* 演练联动：定位到某组某步并金色高亮 */
 function pipeSync(g,i){
   pipeHotG=g; pipeI[g]=i;
@@ -1587,6 +1594,7 @@ function setPipeOpen(open){
   document.getElementById("jump-ic").setAttribute("href",open?"#i-chev-down":"#i-chev-up");
   jumpBtn.title=open?"收起全链路":"展开全链路";
   jumpBtn.setAttribute("aria-label",jumpBtn.title);
+  syncDrawerH();
   clampDrillbar();
 }
 jumpBtn.addEventListener("click",()=>setPipeOpen(!ingestEl.classList.contains("open")));
@@ -1856,7 +1864,7 @@ function endDrillDrag(e){
 $(".db-head").addEventListener("pointerup",endDrillDrag);
 $(".db-head").addEventListener("pointercancel",endDrillDrag);
 $(".db-head").addEventListener("dblclick",e=>{ if(!e.target.closest("button")) resetDrillPos(); });
-window.addEventListener("resize",clampDrillbar);
+window.addEventListener("resize",()=>{ syncDrawerH(); clampDrillbar(); });
 /* 展开/收起 */
 function syncMiniBtn(){
   const min=$("#drillbar").classList.contains("min");
