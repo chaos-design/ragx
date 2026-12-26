@@ -143,7 +143,7 @@ a{color:var(--accent)}
 .side #scale-ctrl{display:flex;flex-direction:column;gap:2px}
 .side #scale-ctrl .slider{margin:0}
 /* RRF 卡 4 行纵排（显式 grid-row，兼容老 webview）：
-   ① 标题 ② 完整公式 ③ 变量值 3×3 ④ 调整 bar（rrf_k | raw_score_weight 双滑杆并排）⑤ 实时参数 caption */
+   ① 标题 ② 完整公式 ③ 变量值 3×3 ④ 调整 bar（rrf_k / raw_score_weight 纵向堆叠，避免窄列折行）⑤ 实时参数 caption */
 .side .card-rrf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
 .side .card-rrf h3{grid-column:1/-1;grid-row:1}
 .side .card-rrf .formula-box{display:contents}
@@ -158,9 +158,9 @@ a{color:var(--accent)}
 .side .fl-cell{padding:3px 5px}
 .side .fl-cell .fk{font-size:9.5px;line-height:1.35;color:var(--text2)}
 .side .fl-cell .fvv{font-size:11px}
-.side .card-rrf #rrf-ctrl{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-self:start}
+.side .card-rrf #rrf-ctrl{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:1fr;gap:5px;align-self:start}
 .side #rrf-ctrl .slider{margin:0}
-.side #rrf-ctrl .sl-head{font-size:10.5px;margin:0;gap:4px}
+.side #rrf-ctrl .sl-head{font-size:11px;margin:0;gap:6px}
 .side #rrf-ctrl input[type=range]{margin:2px 0 0;height:14px}
 /* 右栏：无头部栏/外框，直接以页签起始，列内滚动 */
 .col-right>.dw-head{display:none}
@@ -174,9 +174,10 @@ a{color:var(--accent)}
 .pipe-flow{flex:0 0 auto;height:0;overflow:hidden;background:var(--panel);border-top:1px solid var(--border);border-radius:0;padding:0 10px;transition:height .2s ease}
 .pipe-flow.open{height:var(--drawer-h);padding:8px 10px 10px}
 /* 底部悬浮圆钮：收起贴底，展开压在上下层接缝正中 */
-.jump-btn{position:absolute;left:50%;bottom:2px;z-index:60;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--accent-bd);background:var(--panel);color:var(--accent);font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);transition:bottom .2s ease,border-color .15s,color .15s}
-.stage.pipe-open .jump-btn{bottom:calc(var(--drawer-h) - 4px)}
-.jump-btn:hover{border-color:var(--accent);background:var(--accent-bg)}
+/* 上下层接缝把手：细胶囊，压在 1px 分割线正中，不抢视觉 */
+.jump-btn{position:absolute;left:50%;bottom:2px;z-index:60;width:46px;height:20px;border-radius:99px;border:1px solid var(--border2);background:var(--panel);color:var(--text2);font-size:12px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);box-shadow:0 2px 8px rgba(16,24,40,.08);transition:bottom .2s ease,border-color .15s,color .15s,background .15s}
+.stage.pipe-open .jump-btn{bottom:calc(var(--drawer-h) - 10px)}
+.jump-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
 .pf-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 /* 面板双列 */
 .pf-col{min-width:0}
@@ -234,19 +235,19 @@ a{color:var(--accent)}
 
 /* sliders */
 .slider{margin:10px 0}
-.slider .sl-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:2px}
-.slider .sl-name{color:var(--text2)}
+.slider .sl-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin-bottom:3px;white-space:nowrap}
+.slider .sl-name{color:var(--text2);white-space:nowrap;flex:1;min-width:0}
 .slider .sl-name b{color:var(--text);font-weight:600}
-.slider .sl-val{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600;border:1px solid transparent;padding:0 4px}
+.slider .sl-val{font-family:var(--mono);font-size:11.5px;color:var(--accent);font-weight:600;border:1px solid transparent;padding:0 3px;white-space:nowrap;flex-shrink:0}
 .slider input[type=range]{width:100%;height:18px;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:transparent}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:var(--border2)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:13px;height:13px;margin-top:-4.5px;border-radius:50%;background:var(--accent);border:2px solid var(--panel);box-shadow:0 0 0 1px var(--accent-bd)}
 input[type=range]::-moz-range-track{height:4px;border-radius:99px;background:var(--border2)}
 input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid var(--panel)}
 .slider .sl-desc{font-size:11px;color:var(--text3);margin-top:1px;line-height:1.5}
-/* ≠默认 标记：改动过的参数在左侧亮 amber 徽标，便于对照右侧结果变化 */
-.slider.delta .sl-val{background:var(--amber);border:1px solid var(--amber);color:#14171c}
-.slider.delta .sl-name::after{content:"≠ 默认";margin-left:7px;font-size:9px;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 4px;vertical-align:1px;font-weight:400}
+/* ≠默认 标记：浅琥珀柔和小徽章，绝不折行或挤压滑杆 */
+.slider.delta .sl-val{background:var(--amber-bg);border:1px solid var(--amber);border-radius:4px;color:var(--amber);padding:0 5px}
+.slider.delta .sl-name::after{content:"≠ 默认";margin-left:6px;font-size:9px;color:var(--amber);background:var(--amber-bg);border:1px solid var(--amber);border-radius:4px;padding:0 4px;font-weight:400;white-space:nowrap;display:inline-block;vertical-align:1px}
 .wt-row .val{border:1px solid transparent}
 .wt-row.delta .val{border-color:var(--amber);background:var(--amber-bg,transparent);color:var(--amber);font-weight:700}
 .wt-row.delta .val::before{content:"≠ ";font-weight:400}
@@ -279,12 +280,16 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
   max-height:calc(100vh - var(--tb-h) - 36px);overflow-y:auto;scrollbar-width:none;
   background:var(--panel);border:1px solid var(--accent-bd);border-radius:8px;
   box-shadow:0 14px 36px rgba(16,24,40,.20),0 2px 8px rgba(16,24,40,.08);
-  padding:10px 12px;transition:bottom .2s ease}
+  padding:10px 12px;transition:bottom .2s ease,box-shadow .15s}
 .drillbar::-webkit-scrollbar{display:none}
+.drillbar.dragging{box-shadow:0 20px 48px rgba(16,24,40,.28),0 2px 8px rgba(16,24,40,.10);transition:none}
+.drillbar.docked{transition:bottom .2s ease}
 .drillbar.pipe-open{bottom:calc(var(--drawer-h) + 14px);max-height:calc(100vh - var(--tb-h) - var(--drawer-h) - 30px)}
 .drillbar.min{width:auto;max-height:none;overflow:visible;padding:7px 10px}
 .drillbar.min .db-scen,.drillbar.min .db-nav,.drillbar.min .db-narr{display:none}
-.db-head{display:flex;gap:6px;align-items:center}
+.db-head{display:flex;gap:6px;align-items:center;cursor:grab;user-select:none;touch-action:none}
+.drillbar.dragging .db-head{cursor:grabbing}
+.db-head button{cursor:pointer}
 .db-head .ibtn{height:24px;min-width:24px;padding:0 7px;font-size:11px;border-radius:5px}
 .db-tag{font-size:11px;letter-spacing:.04em;color:var(--accent);font-weight:700;margin-right:auto;white-space:nowrap}
 .db-step{font-family:var(--mono);font-size:10.5px;color:var(--text3);white-space:nowrap}
@@ -293,10 +298,10 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .db-scen .sc{font-size:10.5px;color:var(--text2);padding:5px 2px;border-radius:5px;border:1px solid var(--border2);background:var(--panel2);cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap;text-align:center;overflow:hidden;text-overflow:ellipsis}
 .db-scen .sc:hover{border-color:var(--accent);color:var(--accent)}
 .db-scen .sc.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-.db-nav{display:flex;gap:6px;align-items:center;margin-top:9px;padding-top:8px;border-top:1px solid var(--border)}
+.db-nav{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:9px;padding-top:8px;border-top:1px solid var(--border)}
 .db-nav .ibtn{height:26px;min-width:26px;padding:0 6px;font-size:11px;border-radius:5px}
-.db-nav .btn{margin-left:auto;height:26px;padding:0 10px;font-size:11px;border-radius:5px}
-.db-dots{display:flex;gap:4px;align-items:center;flex-wrap:wrap;flex:1;min-width:0}
+.db-nav .btn{margin-left:2px;height:26px;padding:0 10px;font-size:11px;border-radius:5px}
+.db-dots{display:flex;gap:4px;align-items:center;flex-wrap:wrap;flex:0 0 auto}
 .db-dots i{width:6px;height:6px;border-radius:50%;background:var(--border2);display:block;cursor:pointer;transition:background .15s}
 .db-dots i:hover{background:var(--accent)}
 .db-dots i.on{background:var(--accent)}
@@ -1547,6 +1552,7 @@ document.getElementById("ig-prev-rt").onclick=()=>{ pipeI.rt=Math.max(0,pipeI.rt
 document.getElementById("ig-next-rt").onclick=()=>{ pipeI.rt=Math.min(RT_STEPS.length-1,pipeI.rt+1); renderPipePanel(); };
 /* 全链路跳跃钮：缝隙圆钮点击 → 平滑滚到全链路区 */
 const stageEl=document.getElementById("stage"),ingestEl=document.getElementById("ingest"),jumpBtn=document.getElementById("jump-pipe");
+let dbPos=null,dbDrag=null;
 function setPipeOpen(open){
   stageEl.classList.toggle("pipe-open",open);
   ingestEl.classList.toggle("open",open);
@@ -1554,6 +1560,7 @@ function setPipeOpen(open){
   jumpBtn.textContent=open?"⌄":"⌃";
   jumpBtn.title=open?"收起全链路":"展开全链路";
   jumpBtn.setAttribute("aria-label",jumpBtn.title);
+  clampDrillbar();
 }
 jumpBtn.addEventListener("click",()=>setPipeOpen(!ingestEl.classList.contains("open")));
 setPipeOpen(true);
@@ -1704,17 +1711,29 @@ function setStageHot(stageKey){
   const st=document.querySelector(`#hs-${pipeHotG} .hstep.on[data-stage="${stageKey}"]`);
   if(st) st.classList.add("hot");
 }
-/* 最小化滚动：只在目标不可见时把其中部滚入视口，绝不滚顶 */
-function focusEl(el){
+/* 仅滚动目标所在列的内部容器，绝不带动页面滚动（演练时 hero 始终留在视口外） */
+function scrollInColumn(el){
   if(!el) return;
-  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
-  /* 仅滚动所在列的内部滚动区，不滚动页面（保持 hero 滚出后三栏占满可视区） */
   const box=el.closest(".side,.main,.col-right");
-  if(box){
-    const r=el.getBoundingClientRect(),b=box.getBoundingClientRect();
+  if(!box) return;
+  const r=el.getBoundingClientRect(),b=box.getBoundingClientRect();
+  if(r.top<b.top+8||r.bottom>b.bottom-8){
     box.scrollTo({top:box.scrollTop+(r.top-b.top)-(b.height-r.height)/2,behavior:"smooth"});
   }
 }
+function focusEl(el){
+  if(!el) return;
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  scrollInColumn(el);
+  lockStageScroll();
+}
+/* 演练期间页面锁定在 stage 顶部，禁止滚回 hero */
+function lockStageScroll(){
+  if($("#drillbar").style.display==="none") return;
+  const minY=Math.min(stageEl.offsetTop,document.documentElement.scrollHeight-innerHeight);
+  if(window.scrollY<minY-1) window.scrollTo(0,minY);
+}
+window.addEventListener("scroll",lockStageScroll,{passive:true});
 function syncControls(){ renderQueryChips(); renderRerankSeg(); renderChannelCtrl(); renderRrfCtrl(); renderScaleCtrl(); }
 function applyStep(){
   const scen=SCENARIOS[curS], step=scen.steps[curI];
@@ -1738,20 +1757,23 @@ function applyStep(){
   const el=step.focus?document.getElementById(step.focus):null;
   focusEl(el);
   setStageHot(step.stage||STAGE_OF[step.focus]);
-  // 演练定位：底部全链路当前列当前步 / 右栏当前页 滚入可视区并高亮（流程、数据、内容三处同步）
+  // 演练定位：底部全链路当前列当前步 / 右栏当前页 仅滚动所属列内部并高亮（不触发页面滚动）
   const ls=document.querySelector(`#hs-${pipeHotG} .hstep.on`);
-  if(ls) ls.scrollIntoView({block:"nearest"});
+  if(ls) scrollInColumn(ls);
   const rs=document.querySelector("#col-right .dw-sec.on");
   if(rs){
     rs.classList.remove("flash"); void rs.offsetWidth; rs.classList.add("flash");
-    rs.scrollIntoView({block:"nearest"});
+    scrollInColumn(rs);
   }
+  lockStageScroll();
 }
 function stepNext(){ if(curI<SCENARIOS[curS].steps.length-1){ curI++; applyStep(); } else stopAuto(); }
 function stepPrev(){ if(curI>0){ curI--; applyStep(); } }
 function startAuto(){ stopAuto(); $("#db-play").textContent="⏸ 暂停"; dbTimer=setInterval(stepNext,5500); }
 function stopAuto(){ if(dbTimer){ clearInterval(dbTimer); dbTimer=null; } $("#db-play").textContent="▶ 自动播放"; }
 function enterDrill(){
+  document.documentElement.style.scrollBehavior="auto";
+  window.scrollTo(0,Math.min(stageEl.offsetTop,document.documentElement.scrollHeight-innerHeight));
   $("#drillbar").style.display="";
   $("#drillbar").classList.remove("min");
   syncMiniBtn();
@@ -1762,14 +1784,59 @@ function exitDrill(){
   stopAuto();
   closeDrawer();
   $("#drillbar").style.display="none";
+  document.documentElement.style.scrollBehavior="";
   document.getElementById("guide-btn").textContent="🧭 阶段演练";
 }
+/* 演练台拖拽：按住头部移动，始终夹在可视区内；双击头部复位右下角 */
+function drillBounds(){
+  const r=$("#drillbar").getBoundingClientRect();
+  const drawer=ingestEl.classList.contains("open")?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--drawer-h"))||150):0;
+  const minX=8,maxX=Math.max(8,innerWidth-r.width-8);
+  const minY=57+8,maxY=Math.max(minY,innerHeight-drawer-r.height-8);
+  return {minX,maxX,minY,maxY};
+}
+function clampDrillbar(){
+  const d=$("#drillbar"); if(!d||d.style.display==="none"||!dbPos) return;
+  const b=drillBounds();
+  dbPos.x=Math.min(Math.max(dbPos.x,b.minX),b.maxX);
+  dbPos.y=Math.min(Math.max(dbPos.y,b.minY),b.maxY);
+  d.style.left=dbPos.x+"px"; d.style.top=dbPos.y+"px"; d.style.right="auto"; d.style.bottom="auto";
+}
+function resetDrillPos(){
+  dbPos=null; const d=$("#drillbar");
+  d.style.left=d.style.top=d.style.right=d.style.bottom="";
+  d.classList.add("docked");
+}
+$(".db-head").addEventListener("pointerdown",e=>{
+  if(e.target.closest("button")) return;
+  const d=$("#drillbar"),r=d.getBoundingClientRect();
+  dbPos={x:r.left,y:r.top};
+  d.style.left=r.left+"px"; d.style.top=r.top+"px"; d.style.right="auto"; d.style.bottom="auto";
+  d.classList.remove("docked"); d.classList.add("dragging");
+  dbDrag={dx:e.clientX-r.left,dy:e.clientY-r.top,pid:e.pointerId};
+  try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}
+});
+$(".db-head").addEventListener("pointermove",e=>{
+  if(!dbDrag) return;
+  dbPos.x=e.clientX-dbDrag.dx; dbPos.y=e.clientY-dbDrag.dy;
+  clampDrillbar();
+});
+function endDrillDrag(e){
+  if(!dbDrag) return;
+  dbDrag=null; $("#drillbar").classList.remove("dragging");
+  try{e.currentTarget.releasePointerCapture(e.pointerId);}catch(_){}
+}
+$(".db-head").addEventListener("pointerup",endDrillDrag);
+$(".db-head").addEventListener("pointercancel",endDrillDrag);
+$(".db-head").addEventListener("dblclick",e=>{ if(!e.target.closest("button")) resetDrillPos(); });
+window.addEventListener("resize",clampDrillbar);
 /* 展开/收起 */
 function syncMiniBtn(){
   const min=$("#drillbar").classList.contains("min");
   const b=$("#db-min");
   b.textContent = min?"⌃ 展开":"⌄ 收起";
   b.title = min?"展开演练台":"收起演练台";
+  clampDrillbar();
 }
 $("#db-min").onclick=()=>{ $("#drillbar").classList.toggle("min"); syncMiniBtn(); };
 document.getElementById("guide-btn").onclick=()=>{ $("#drillbar").style.display==="none" ? enterDrill() : exitDrill(); };
