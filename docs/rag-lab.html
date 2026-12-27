@@ -309,10 +309,12 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .db-dots i:hover{background:var(--accent)}
 .db-dots i.on{background:var(--accent)}
 .db-dots i.cur{background:var(--gold);box-shadow:0 0 0 3px var(--gold-bg,#0000)}
-.db-narr{font-size:11.5px;color:var(--text2);line-height:1.6;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);max-height:110px;overflow-y:auto;scrollbar-width:none}
+.db-narr{margin-top:8px;padding:8px 0 2px;border-top:1px solid var(--border);max-height:132px;overflow-y:auto;scrollbar-width:none}
 .db-narr::-webkit-scrollbar{display:none}
-.db-narr b{color:var(--accent)}
-.db-narr .st{font-family:var(--mono);font-size:10.5px;color:var(--text3)}
+.db-narr-t{font-size:10px;font-weight:700;color:var(--accent);letter-spacing:.03em;margin-bottom:4px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.db-narr-t::before{content:"";width:3px;height:11px;border-radius:2px;background:var(--accent);flex:0 0 auto}
+.db-narr-b{font-size:11.5px;color:var(--text2);line-height:1.65}
+.db-narr-b i{color:var(--text3);font-style:normal;font-size:10.5px}
 .db-step .stt{display:none}
 @media(max-width:700px){.drillbar{width:min(320px,calc(100vw - 20px));right:10px}}
 
@@ -494,6 +496,14 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 .breakdown{display:flex;gap:9px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:4px}
 .breakdown .bd{display:inline-flex;align-items:center;gap:4px}
 .breakdown .dot{width:6px;height:6px;border-radius:2px;flex-shrink:0}
+/* RRF 区：列头 + 颜色图例（段长 ∝ 贡献，斜纹段 = raw 补偿） */
+.rrf-legend{display:flex;flex-wrap:wrap;gap:5px 14px;align-items:center;font-size:10.5px;color:var(--text3);margin:0 0 10px;padding:7px 10px;border:1px dashed var(--border);border-radius:var(--rs);background:var(--panel2)}
+.rrf-legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.rrf-legend .sw{width:14px;height:10px;border-radius:2px;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.rrf-legend .sw.hatch{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 3px,transparent 3px 6px)}
+.rrf-legend b{font-family:var(--mono);font-weight:700}
+.rrf-head{display:grid;grid-template-columns:32px minmax(150px,200px) minmax(0,1fr) 82px;gap:10px;padding:6px 14px;border-bottom:1px solid var(--border);background:var(--panel2);font-size:9.5px;letter-spacing:.06em;color:var(--text3);text-transform:uppercase;font-weight:700}
+@media(max-width:720px){.rrf-head{display:none}}
 .empty-note{padding:26px;text-align:center;color:var(--text3);font-size:13px}
 
 /* metric chips */
@@ -712,7 +722,9 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
     <!-- ② RRF 融合 -->
     <section class="sec" id="sec-rrf">
       <div class="sec-head"><span class="sec-num">②</span><h2>RRF 融合排序</h2></div>
-      <p class="sec-desc">把各通道「排名位置」换算成 <code>1/(k+rank)</code> 再按通道权重加权求和，得到可跨路比较的融合分。条带颜色 = 各通道贡献占比（浅色斜纹段为该路 raw 补偿）。金色 ★ = 本 query 的主证据。6 项指标在下方的<b>指标体检板</b>实时重算。</p>
+      <p class="sec-desc">把各通道「排名位置」换算成 <code>1/(k+rank)</code> 再按通道权重加权求和，得到<b>可跨路比较</b>的融合分。分数不可跨路相加（量纲不同），但「排名」可以。每行条带 = 该 doc 的融合分构成：各通道的贡献占比（实心段），以及该路 <code>raw_score_weight·s_c/max</code> 补偿（斜纹段，β 默认 0.05 很小）。</p>
+      <div class="rrf-legend" id="rrf-legend"></div>
+      <div class="rrf-head" aria-hidden="true"><span>rank</span><span>doc（★ 主证据 · rel 相关性 · div 多样性惩罚）</span><span>融合分构成（实心 = 1/(k+r) · 斜纹 = raw 补偿）</span><span>fused</span></div>
       <div class="rrf-list" id="rrf-list"></div>
     </section>
 
@@ -1192,6 +1204,19 @@ function renderChannels(all){
   }).join("");
 }
 
+const CH_COLOR={vector:"var(--ch-vector)",lexical:"var(--ch-lexical)",rewrite:"var(--ch-rewrite)"};
+const CH_NAME={vector:"vector",lexical:"lexical",rewrite:"rewrite"};
+function renderRrfLegend(){
+  const el=document.getElementById("rrf-legend");
+  if(!el) return;
+  el.innerHTML=
+    `<span class="lg" style="color:var(--text3);font-weight:700">图例</span>`+
+    `<span class="lg"><i class="sw" style="background:${CH_COLOR.vector}"></i>向量召回 1/(k+r)</span>`+
+    `<span class="lg"><i class="sw" style="background:${CH_COLOR.lexical}"></i>BM25 词法 1/(k+r)</span>`+
+    `<span class="lg"><i class="sw" style="background:${CH_COLOR.rewrite}"></i>改写召回 1/(k+r)</span>`+
+    `<span class="lg"><i class="sw hatch" style="background:${CH_COLOR.lexical}"></i>斜纹 = raw 补偿 β·s/max</span>`+
+    `<span class="lg">★ 金色 = 主证据 · 段长 ∝ 该路贡献 · 融合分 = 各段之和 − div 惩罚</span>`;
+}
 function renderRrf(all){
   const q=activeQuery();
   const maxRel=Math.max(...Object.values(q.rel));
@@ -1355,6 +1380,7 @@ function renderAll(){
   const all=computeAll();
   renderHint(all);
   renderChannels(all);
+  renderRrfLegend();
   renderRrf(all);
   renderMetrics(all.m);
   renderRerank(all);
@@ -1645,87 +1671,87 @@ const S=(q,over)=>({ ...STAGE_BASE, query:q, rerank:"none", ...over });
 const SCENARIOS=[
   { name:"全链路 · 正常", short:"全链路", steps:[
     { t:"Corpus · 原始语料入库", dw:"corpus", stage:"stage-ingest", state:S("q1"),
-      narr:"Corpus = 原始文档（mock：《差旅费用报销管理办法》v2.3 摘录）。点开右侧抽屉看原文形态——这是整条链的起点。" },
+      narr:"Corpus 是整条链的<b>唯一数据源</b>（mock：《差旅费用报销管理办法》v2.3 摘录）。后面 ①②③ 出现的每个 chunk 都来自这里；文档质量与结构直接决定分块与检索上限。点开右栏「Corpus 原文」看原始形态——此时尚未分块，还是一整篇。" },
     { t:"分块 · chunk 形态", dw:"chunk", stage:"stage-ingest", state:S("q1"),
-      narr:"structure-aware 分块器把原文切成 chunk（chunk_size 512 · overlap 64）：每块带 meta（source / heading_path）+ LLM 生成的 contextual 摘要（Contextual Retrieval）。" },
+      narr:"structure-aware 分块器按标题 / 段落把原文切成 12 个 chunk（chunk_size ~512 token · overlap ~10%），每块带 meta（source / heading_path）+ LLM 生成的 contextual 摘要（Contextual Retrieval：拼在原文前增强 embedding 语义）。<b>分块粒度 = 检索精度上限</b>：块太大稀释相关段落，块太小丢上下文。" },
     { t:"双索引 ① · embedding 数据集", dw:"embed", stage:"stage-idx", state:S("q1"),
-      narr:"每块过 Embedding model（mock 1536 维）落进向量库：id + 向量 + meta 的形态见抽屉。查询时 query 也过同一个 model，按余弦相似度取 Top-N。" },
+      narr:"每块过同一个 Embedding model（mock 1536 维 float32）落成向量：id + vec + meta 见抽屉。查询时 query 也过同一个 model，按余弦相似度取 Top-N。<b>同 model 是前提</b>——query 与 doc 必须共享同一语义空间，分数才可比。" },
     { t:"双索引 ② · BM25 倒排", dw:"bm25", stage:"stage-idx", state:S("q1"),
-      narr:"词法通道 = 倒排索引：term → posting list + IDF。编号 / 术语（如 PRD-1024、rrf_k）靠它精确命中。" },
+      narr:"词法通道 = 倒排索引：term → posting list（哪些 chunk 含该词）+ IDF 权重。编号 / 术语 / 短语（PRD-1024、rrf_k、差旅补贴）靠它<b>精确命中</b>——向量通道对这类低频专名常常召回不到。两条索引互补，缺一不可。" },
     { t:"Query · 多路召回", focus:"sec-ch", stage:"stage-recall", state:S("q1"),
-      narr:"用户 query「出差回来怎么报销？」（预设 4 类之一）同时进 3 路：向量擅长口语语义，BM25 关键词重叠少把 c12 顶上来。每路各出 Top-N。" },
+      narr:"用户 query「出差回来怎么报销？」（预设 4 类之一：口语 / 编号 / 术语 / 半精确）同时进 2 路已开通道：向量擅长口语语义（c01 排 #1），BM25 靠关键词重叠把 c12 顶上来。每路<b>独立排序、各出 Top-N</b>；注意两路分数量纲不同，不可直接相加。" },
     { t:"加第 3 路（可选）", focus:"sec-ch", stage:"stage-recall", state:S("q1",{active:{vector:true,lexical:true,rewrite:true}}),
-      narr:"打开改写召回：口语 query 改写为关键词再检索，主证据 c03 进 Top-3（NDCG@8 0.89→0.94）。" },
+      narr:"打开改写召回：口语 query 先被改写为关键词组合再检索（mock 第 3 路），主证据 c03 进 Top-3，NDCG@8 0.89→0.94。代价：多一次模型调用 + 改写质量风险。<b>第 3 路不是万能</b>——改写会引入噪声词，权重默认 1.2 低于词法 1.5。" },
     { t:"Rank fusion · RRF", focus:"sec-rrf", stage:"stage-rrf", state:S("q1",{active:{vector:true,lexical:true,rewrite:true}}),
-      narr:"各路排名按 1/(k+rank) 加权求和（公式见 hero 卡）：堆叠条 = 各通道贡献。分数不可跨路相加，排名可以。" },
+      narr:"各路排名按 <code>1/(k+rank)</code> 换算成可比分数，再按通道权重加权求和（公式在左栏卡与 hero）——堆叠条每段 = 该路贡献。核心思想：<b>分数不可跨路相加，但排名可以</b>。rrf_k 越大排名分越平均（平缓），越小头部越突出（强者恒强）。" },
     { t:"Reranker · Cross-Encoder", focus:"sec-rk", stage:"stage-rerank", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
-      narr:"重排器对 RRF 候选做 query-document 交互打分（Cross-Encoder / ColBERT / none）：Top-3 变 c01、c03、c08，NDCG@8→1.00。" },
+      narr:"重排器对 RRF 候选做 query-document 交互打分（Cross-Encoder / ColBERT / none）：把 q+d 拼一起进模型，比双塔「各算各的」精度更高但更贵，所以只跑在 Top 候选上（mock：偏向真实相关性）。效果：Top-3 变 c01、c03、c08，NDCG@8→1.00。" },
     { t:"Metrics · 体检单", focus:"metrics", stage:"stage-metrics", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
-      narr:"6 张指标卡：主证据名次 / MRR / Hit / Precision / Recall / NDCG（@K=8）。它们只评估 Rerank 输出，不参与排序（流程图上的虚线）。" },
+      narr:"6 张指标卡：主证据名次 / MRR / Hit / Precision / Recall / NDCG（@K=8），只评估 Rerank 输出、<b>不参与排序</b>（流程图虚线）。用法口诀：Recall 低→召回层漏证据，MRR 低→融合头部不对，Precision 低→重排噪声没压住。" },
     { t:"Generative · LLM 生成", focus:"pipe-ans", stage:"stage-gen", state:S("q1",{active:{vector:true,lexical:true,rewrite:true},rerank:"cross"}),
-      narr:"Top-K 上下文进 prompt，LLM 生成带引注答案（mock，⓪ 生成块状态联动）。引注号 = 上下文中 chunk 的顺序。" },
+      narr:"Top-K 上下文进 prompt，LLM 生成<b>带引注</b>的答案（mock，⓪ 生成块状态联动）：引注号 = chunk 在上下文中的顺序；某句引用的 chunk 不在上下文里 → 标红「无法引用」。这就是「参数 → 候选池 → 上下文 → 答案」因果链的终点。" },
   ]},
   { name:"定位 · 头部偏置", steps:[
     { t:"现象", focus:"sec-rrf", state:S("q1",{rrf_k:10}),
-      narr:"用户反馈「答案跑偏」：NDCG 掉到 0.74，Top-1 是 c12（相关但非主证据）。" },
+      narr:"用户反馈「答案跑偏」：NDCG@8 掉到 0.74，Top-1 是 c12（相关但<b>非</b>主证据）。先看指标定位层，别直接改 prompt——这是调参顺序第 1 条。" },
     { t:"定位 · 指标与堆叠条", focus:"sec-rrf", state:S("q1",{rrf_k:10}),
-      narr:"词法权重 1.5 × rrf_k=10：c12 的 1.5/(10+1) 被放大，头部过度偏置。融合公式在「放大」而不是「出错」。" },
+      narr:"读堆叠条：rrf_k=10 时 <code>1.5/(10+1)</code> ≈ 0.136 远大于 k=60 的 0.024，词法 #1 的 c12 分差被<b>放大</b>——公式没错，是参数过头。看堆叠条哪一路占满宽度，就知道是哪路的头部偏置。" },
     { t:"定位 · 排除 chunk/索引问题", focus:"sec-ch", state:S("q1",{rrf_k:10}),
-      narr:"① 两路 Top-6 里 c01 / c03（主证据）都在 → 不是分块/索引问题（调参顺序第 1、2 步过关），问题出在融合参数。" },
+      narr:"回 ① 核对：两路 Top-6 里 c01 / c03（主证据）都在 → 分块与索引没问题（调参顺序第 1、2 步过关），排除上游后问题锁定在融合层。" },
     { t:"纠正 · 先调 rrf_k", focus:"sec-rrf", state:S("q1"),
-      narr:"按调参顺序：rrf_k 10→60，头部分差收窄，Top-1 回到 c01（NDCG@8 0.89）。" },
+      narr:"按调参顺序动最上游可解释参数：rrf_k 10→60（默认），头部分差收窄，Top-1 回到 c01，NDCG@8 0.89。<b>一次只改一个参数</b>，改了立刻看指标再决定下一步。" },
     { t:"纠正 · 再上重排", focus:"sec-rk", state:S("q1",{rerank:"cross"}),
-      narr:"Top-1 对了但 Top-3 仍有 c12/c10 噪声 → 重排切 cross-encoder：NDCG@8→1.00。" },
+      narr:"Top-1 对了但 Top-3 仍有 c12 / c10 噪声（Precision@8 0.75）→ 重排切 Cross-Encoder：交互打分把噪声压到后面，NDCG@8→1.00。" },
     { t:"复验", focus:"sec-rk", state:S("q1",{rerank:"cross"}),
-      narr:"MRR / Hit / NDCG 回到 1.0，⓪ 答案 3 句全部有引注。真实系统里这一步要在标注集上验证，不能只看一条 query。" },
+      narr:"MRR / Hit / NDCG 回到 1.0，⓪ 答案 3 句全部有引注。注意：mock 里一条 query 全绿不代表生产安全——真实系统要在<b>标注集</b>上批量复验，且留一部分 query 不动参数做回归。" },
   ]},
   { name:"答案修复 · 候选截断", steps:[
     { t:"现象 · 用户投诉答错", focus:"pipe-ans", state:S("q4",{candidate_k:2}),
-      narr:"⓪ 答案面板：c09 / c11 有引注，但 c01 不在上下文，「发票原件随单」那句红色缺失（状态条 2/3 · 可选缺失）。用户体验 = 答案不全。" },
+      narr:"⓪ 答案面板：c09 / c11 有引注，但 c01 不在上下文，「发票原件随单」那句红色缺失（状态条 2/3 · 可选缺失）。用户体验 = 答案不全，<b>但不一定错</b>——是「没证据可引」。" },
     { t:"定位 · 先看上下文别先怪模型", focus:"sec-rk", state:S("q4",{candidate_k:2}),
-      narr:"开发者第一步：看 ③ 上下文——只有 2 条（c09/c11），NDCG@8 0.86。问题在 LLM 的上游，不用动 prompt 和模型。" },
+      narr:"开发者第一步永远看 ③ 上下文：只有 2 条（c09/c11），NDCG@8 0.86。LLM 只是忠实反映了「上下文里没有 c01」——<b>问题在上游</b>，不动 prompt 和模型，先查检索。" },
     { t:"定位 · 候选池", focus:"sec-rrf", state:S("q4",{candidate_k:2}),
-      narr:"② 只有 2 条候选：candidate_k=2，每路只交 Top-2（q4 两路恰好都是 c09/c11），c01 在召回阶段就被截断。" },
+      narr:"② 候选池只有 2 条：candidate_k=2 时每路只交 Top-2（q4 两路恰好都是 c09/c11），c01 在<b>召回阶段就被截断</b>，重排再好也救不回来——池外无鱼可捞。" },
     { t:"定位 · 找 c01 的位置", focus:"sec-ch", state:S("q4",{candidate_k:2}),
-      narr:"① c01 在向量通道排 #4（.46）——证据在库里，只是被 candidate_k 挡在池外。" },
+      narr:"回 ① 找证据下落：c01 在向量通道排 #4（.46）——数据在库里、相关性不低，纯粹是 candidate_k 太小把它挡在池外。这决定了修复方向是<b>扩池</b>而不是换模型。" },
     { t:"纠正 · 扩大候选池", focus:"sec-rrf", state:S("q4"),
-      narr:"candidate_k 2→12：c01 回到候选池并进入 Top-3，NDCG@8→1.00。" },
+      narr:"candidate_k 2→12（默认）：c01 回到候选池并进入 Top-3，NDCG@8→1.00。代价：候选池大 = 重排计算量与噪声都上升，生产上要结合成本权衡。" },
     { t:"复验 · 答案恢复", focus:"pipe-ans", state:S("q4"),
-      narr:"⓪ 答案面板：3/3 全有引注，红色缺失句消失，NDCG@8→1.00。因果链走通：参数 → 候选池 → 上下文 → 答案。" },
+      narr:"⓪ 3/3 全有引注，红色缺失句消失，NDCG@8→1.00。<b>因果链走通</b>：参数(candidate_k) → 候选池 → 上下文 → 答案。整条链上每一步都可在页面对应区块验证。" },
   ]},
   { name:"纠正 · 词法盲区", steps:[
     { t:"现象", focus:"sec-rrf", state:S("q2",{lexical_weight:0}),
-      narr:"「PRD-1024 的验收条件」：Top-1 是 c05（rel 0），主证据 c04 掉到 #2，NDCG@8 0.64。" },
+      narr:"「PRD-1024 的验收条件」：Top-1 是 c05（rel 0，不相关），主证据 c04 掉到 #2，NDCG@8 0.64。编号型 query 最容易被这种调参坑到。" },
     { t:"定位 · 哪一路扛锚点", focus:"sec-ch", state:S("q2",{lexical_weight:0}),
-      narr:"① 「PRD-1024」只有词法通道能精确命中（.95，#1），向量里 c04 才 .30（#2）。词法权重 = 0 等于把这路关掉。" },
+      narr:"回 ① 对照两路：「PRD-1024」是低频专名，<b>只有词法通道能精确命中</b>（.95，#1）；向量里 c04 才 .30（#2）。词法权重 = 0 等于把这路的贡献清零，锚点文档自然沉底。" },
     { t:"纠正 · 恢复通道权重", focus:"sec-rrf", state:S("q2"),
-      narr:"词法权重 0→1.5：Top-1 回到 c04，NDCG@8→1.00。" },
+      narr:"词法权重 0→1.5：Top-1 回到 c04，NDCG@8→1.00。权重不是越大越好——词法分数有「长尾噪声」，1.5 略高于向量的 1.0 是折中。" },
     { t:"复验", focus:"sec-rk", state:S("q2"),
-      narr:"编号 / 短语 / 专有名词类 query 依赖词法通道，RAGX 默认 lexical_weight=1.5 略高就是保护这类。" },
+      narr:"编号 / 短语 / 专有名词类 query 依赖词法通道，RAGX 默认 <code>lexical_weight=1.5</code> 略高就是为保护这类。<b>关某一路前先看 ① 该路是否扛着锚点</b>，这是调参顺序里「先验证再动手」的实例。" },
   ]},
   { name:"关键证据缺失", steps:[
     { t:"现象 · 答案不完整（红）", focus:"pipe-ans", state:S("q1",{active:{vector:true,lexical:false,rewrite:false},candidate_k:2}),
-      narr:"⓪ 答案面板：c03（主证据）不在上下文，「差旅补贴标准」那句引用不了，状态条直接变红「答案不完整」。NDCG@8 0.65。" },
+      narr:"⓪ 答案面板：c03（主证据）不在上下文，「差旅补贴标准」那句引用不了，状态条直接变<b>红</b>「答案不完整」（橙色 = 可选句缺失，红色 = 关键证据缺失，性质不同）。NDCG@8 0.65。" },
     { t:"定位 · 候选池", focus:"sec-rrf", state:S("q1",{active:{vector:true,lexical:false,rewrite:false},candidate_k:2}),
-      narr:"② 候选池只有 2 条（c01/c08）：词法通道被关 + candidate_k=2，双管齐下把 c03 挡在池外。" },
+      narr:"② 候选池只剩 2 条（c01/c08）：词法通道被关（少了 1/3 召回面）+ candidate_k=2（每路截到 Top-2），<b>双因素叠加</b>把 c03 挡在池外。修 bug 先怀疑最近动过的参数。" },
     { t:"定位 · c03 在哪", focus:"sec-ch", state:S("q1",{active:{vector:true,lexical:false,rewrite:false},candidate_k:2}),
-      narr:"① c03 在向量通道排 #3（.80）——证据在库里，是 candidate_k 截断 + 少一路通道把它挤掉了。" },
+      narr:"① c03 在向量通道排 #3（.80）——证据在库里、相关性强，是被 candidate_k 截断 + 少一路通道共同挤掉的，不是数据问题。" },
     { t:"纠正 · 扩池 + 开词法", focus:"sec-rrf", state:S("q1"),
-      narr:"candidate_k 2→12、词法通道打开：c03 回到 Top-4，NDCG@8 0.89，⓪ 答案恢复完整。" },
+      narr:"candidate_k 2→12、词法通道打开：c03 回到 Top-4，NDCG@8 0.89，⓪ 答案恢复完整。两个参数<b>都</b>要修：只扩池不开路，c03 仍可能差一点进不了 Top-4。" },
     { t:"复验", focus:"pipe-ans", state:S("q1"),
-      narr:"⓪ 状态条回到 ✓：3 句全有引注。开发者记住：红色 = 主证据缺失，先查候选池与通道开关，再谈调参。" },
+      narr:"⓪ 状态条回到 ✓：3 句全有引注。<b>记住红色 = 主证据缺失</b>：先查候选池与通道开关（召回层），再谈融合与重排参数——顺序反了就是瞎调。" },
   ]},
   { name:"指标驱动纠偏", steps:[
     { t:"现象 · 指标亮红灯", focus:"metrics", state:S("q1",{rrf_k:10}),
-      narr:"MRR@8 从 1.0 掉到 0.5、NDCG@8 0.74：主证据不在 Top-1 了。用户反馈「答案有时不准」，第一步看指标而不是改 prompt。" },
+      narr:"MRR@8 从 1.0 掉到 0.5、NDCG@8 0.74：主证据不在 Top-1 了。用户说「答案有时不准」时，第一步是<b>读指标定位层</b>，而不是改 prompt / 换模型——那是最贵的层。" },
     { t:"定位 · 是哪一层", focus:"sec-rrf", state:S("q1",{rrf_k:10}),
-      narr:"Recall@8 仍 =1.0（证据全在候选池，召回层无责）→ 问题在 Rank 层：rrf_k=10 头部偏置，词法 #1（c12）把 c01 挤出 Top-1。" },
+      narr:"读 6 张卡：Recall@8 仍 =1.0（证据全在候选池，召回层无责）→ 问题在 Rank 层：rrf_k=10 放大词法 #1（c12）把头部分差拉开，把 c01 挤出 Top-1。<b>指标指哪修哪，不猜</b>。" },
     { t:"纠正 1 · 调 RRF 层", focus:"sec-rrf", state:S("q1"),
-      narr:"rrf_k 10→60：头部分差收窄，Top-1 回到 c01，MRR@8 0.5→1.0，NDCG@8 0.74→0.89。" },
+      narr:"rrf_k 10→60：头部分差收窄，Top-1 回到 c01，MRR@8 0.5→1.0，NDCG@8 0.74→0.89。每改一层都要复验指标，确认没有伤及别的层再动下一层。" },
     { t:"纠正 2 · 开 Reranker", focus:"sec-rk", state:S("q1",{rerank:"cross"}),
-      narr:"MRR 已恢复但 Precision@8 仍 0.75（c10 等噪声在 Top-8）：Reranker 切 Cross-Encoder，NDCG@8→1.00，噪声被压下去。" },
+      narr:"MRR 已恢复但 Precision@8 仍 0.75（c10 等噪声在 Top-8）——融合层修不了头部以外的噪声，交给重排器：切 Cross-Encoder 后 NDCG@8→1.00。" },
     { t:"复验 · 答案 + 指标全绿", focus:"pipe-ans", state:S("q1",{rerank:"cross"}),
-      narr:"⓪ 答案 3/3 全引注，指标卡全绿。纠偏口诀：指标定层（Recall→召回、MRR→融合、Precision→重排），一次只修一层再复验。" },
+      narr:"⓪ 答案 3/3 全引注，指标卡全绿。<b>纠偏口诀</b>：指标定层（Recall→召回、MRR→融合、Precision→重排），一次只修一层再复验——跳过这一步最容易「修一个坏两个」。" },
   ]},
 ];
 let curS=0, curI=0, dbTimer=null;
@@ -1772,7 +1798,7 @@ function applyStep(){
   $("#db-scen").querySelectorAll(".sc").forEach(b=>{ b.onclick=()=>{ curS=+b.dataset.j; curI=0; stopAuto(); applyStep(); }; });
   $("#db-stepno").innerHTML=`步骤 <b>${curI+1}/${scen.steps.length}</b><span class="stt"> · ${step.t}</span>`;
   $("#db-dots").innerHTML=scen.steps.map((s,j)=>`<i class="${j<curI?"on":""} ${j===curI?"cur":""}"></i>`).join("");
-  $("#db-narr").innerHTML=`<b>[${scen.name}] ${step.t}</b>　${step.narr}`;
+  $("#db-narr").innerHTML=`<div class="db-narr-t">${scen.name} · ${step.t}</div><div class="db-narr-b">${step.narr}</div>`;
   $("#db-next").disabled = curI>=scen.steps.length-1;
   $("#db-prev").disabled = curI===0;
   // 抽屉按时间轴联动：dw 步骤打开对应数据页，否则收起
