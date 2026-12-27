@@ -87,7 +87,8 @@ a{color:var(--accent)}
 
 /* ===== layout：内容区上下两层 = 上层 2.5:5:2.5 三栏（贴满可视区各自滚动，栏间细分割线） + 下层全链路抽屉（底部悬浮圆钮展开/收起） ===== */
 :root{--tb-h:57px;--drawer-h:135px}
-.tb-in{height:calc(var(--tb-h) - 1px);max-width:none;padding:0 12px;flex-wrap:nowrap;overflow-x:auto}
+.tb-in{height:calc(var(--tb-h) - 1px);max-width:none;padding:0 12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+.tb-in::-webkit-scrollbar{display:none}
 /* 上层容器：hero 滚出视口后正好占满 toolbar 以下的可视区 */
 .stage{position:relative;display:flex;flex-direction:column;height:calc(100vh - var(--tb-h));min-height:380px;overflow:hidden}
 .stage-top{flex:1 1 auto;min-height:0;overflow:hidden}
@@ -96,8 +97,13 @@ a{color:var(--accent)}
 .side,.main,.col-right{height:100%;min-height:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none}
 .side::-webkit-scrollbar,.main::-webkit-scrollbar,.col-right::-webkit-scrollbar,.dw-scroll::-webkit-scrollbar{display:none;width:0;height:0}
 .side{padding:0 12px 44px 0;display:flex;flex-direction:column;gap:10px}
-.main{padding:0 12px 44px 12px;border-left:1px solid var(--border)}
-.col-right{padding:0 0 0 12px;border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.main{padding:0 12px 44px 12px}
+.col-right{padding:0 0 0 12px;display:flex;flex-direction:column;overflow:hidden}
+/* 栏间柔和竖分割线（伪元素居中渐变，比硬 1px 更精致；hover 微亮） */
+.main,.col-right{position:relative}
+.main::before,.col-right::before{content:"";position:absolute;top:6px;bottom:6px;width:1px;background:linear-gradient(to bottom,transparent,var(--border2) 12%,var(--border2) 88%,transparent);opacity:.55}
+.main::before{left:-6px}
+.col-right::before{left:-6px}
 /* 右栏菜单（页签/chip）固定，仅数据区滚动 */
 .col-right .dw-tabs,.col-right .dw-chips{flex:0 0 auto}
 .dw-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:44px}
@@ -143,7 +149,7 @@ a{color:var(--accent)}
 .side .ch-name{font-size:11px}
 /* 通道 / 规模 纵向堆叠 */
 .side #channel-ctrl{display:flex;flex-direction:column;gap:6px}
-.side #channel-ctrl>div{display:flex;flex-direction:column;gap:2px;border:1px solid var(--border2);border-radius:8px;padding:5px 8px;background:var(--panel2)}
+.side #channel-ctrl>div{display:flex;flex-direction:column;gap:2px;border:1px solid var(--border);border-radius:8px;padding:5px 8px;background:var(--panel2)}
 .side #scale-ctrl{display:flex;flex-direction:column;gap:2px}
 .side #scale-ctrl .slider{margin:0}
 /* RRF 卡 4 行纵排（显式 grid-row，兼容老 webview）：
@@ -175,7 +181,7 @@ a{color:var(--accent)}
 .dw-sec .stable{font-size:11px}
 .dw-sec .stable th,.dw-sec .stable td{padding:6px 7px}
 /* 下层全链路抽屉：收起 0 高，展开 --drawer-h；上层滚动区自动减少同样高度 */
-.pipe-flow{flex:0 0 auto;height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;background:var(--panel);border-top:1px solid var(--border);border-radius:0;padding:0 10px;transition:height .2s ease}
+.pipe-flow{flex:0 0 auto;height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;background:var(--panel);border-top:1px solid var(--border);border-radius:0;padding:0 10px;transition:height .2s ease;box-shadow:0 -4px 14px rgba(16,24,40,.06)}
 .pipe-flow::-webkit-scrollbar{display:none}
 .pipe-flow.open{height:var(--drawer-h);padding:8px 10px 10px}
 /* 底部悬浮圆钮：收起贴底，展开压在上下层接缝正中 */
@@ -731,7 +737,7 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
     <!-- ③ 重排与 prompt -->
     <section class="sec" id="sec-rk">
       <div class="sec-head"><span class="sec-num">③</span><h2>重排与 prompt 上下文</h2></div>
-      <p class="sec-desc">融合候选交给重排器再精排，只取前 <code>top_k</code> 条进 prompt。cross-encoder / ColBERT 会按 query-document 交互重新打分（mock：偏向真实相关性）；none 则保持 RRF 顺序。</p>
+      <p class="sec-desc">融合候选交给重排器再精排，只取前 <code>top_k</code> 条进 prompt。cross-encoder / ColBERT 会按 query-document 交互重新打分（mock：偏向真实相关性）；none 则保持 RRF 顺序。RUNTIME 终点：Top-K 上下文进 prompt 生成答案，答案句绑定 chunk，若该 chunk 不在当前上下文中则标红「无法引用」——参数 → 候选池 → 上下文 → 答案的因果链实时可见。</p>
       <div class="two-col">
         <div>
           <div class="rk-list" id="rk-list"></div>
@@ -740,6 +746,10 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
         <div>
           <div class="prompt" id="prompt"></div>
         </div>
+      </div>
+      <div class="pipe-card wide" id="pipe-ans" style="margin-top:14px">
+        <div class="pc-kick">RUNTIME 终点 · prompt → 生成（mock，与参数状态联动）</div>
+        <div id="ans-body"></div>
       </div>
     </section>
 
