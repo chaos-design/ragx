@@ -151,11 +151,11 @@ a{color:var(--accent)}
 .side .card-rrf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
 .side .card-rrf h3{grid-column:1/-1;grid-row:1}
 .side .card-rrf .formula-box{display:contents}
-.side .card-rrf .fl-math{grid-column:1/-1;grid-row:2;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:5px 7px;font-size:11px;white-space:nowrap;overflow:hidden;align-self:start}
-.side .fl-math .l1{display:block;font-size:12px;margin-bottom:2px}
+.side .card-rrf .fl-math{grid-column:1/-1;grid-row:2;border:1px solid var(--code-bd);background:var(--code-bg);border-radius:var(--rs);padding:14px 16px;font-size:14px;white-space:nowrap;overflow:hidden;align-self:start}
+.side .fl-math .l1{display:block;font-size:14px;margin-bottom:6px}
 .side .fl-math .l2{display:block}
-.side .fl-math .frac{font-size:10px;margin:0 1px}
-.side .fl-math .frac .den{font-size:9px}
+.side .fl-math .frac{font-size:12.5px;margin:0 2px}
+.side .fl-math .frac .den{font-size:11px}
 .side .fl-cap{display:none}
 .side .card-rrf .fl-cap{display:flex;align-items:center;gap:6px;grid-column:1/-1;grid-row:5;font-size:9.5px;color:var(--text3);margin:0;padding-left:2px;letter-spacing:.02em}
 .side .card-rrf .fl-grid{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-self:start}
@@ -250,12 +250,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 input[type=range]::-moz-range-track{height:4px;border-radius:99px;background:var(--border2)}
 input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid var(--panel)}
 .slider .sl-desc{font-size:11px;color:var(--text3);margin-top:1px;line-height:1.5}
-/* ≠默认 标记：浅琥珀柔和小徽章，绝不折行或挤压滑杆 */
+/* ≠默认 标记：不再加文字徽章，仅用琥珀色值区分当前值与默认值 */
 .slider.delta .sl-val{background:var(--amber-bg);border:1px solid var(--amber);border-radius:4px;color:var(--amber);padding:0 5px}
-.slider.delta .sl-name::after{content:"≠ 默认";margin-left:6px;font-size:9px;color:var(--amber);background:var(--amber-bg);border:1px solid var(--amber);border-radius:4px;padding:0 4px;font-weight:400;white-space:nowrap;display:inline-block;vertical-align:1px}
 .wt-row .val{border:1px solid transparent}
 .wt-row.delta .val{border-color:var(--amber);background:var(--amber-bg,transparent);color:var(--amber);font-weight:700}
-.wt-row.delta .val::before{content:"≠ ";font-weight:400}
 .formula-box{font-family:var(--mono);font-size:11px;color:var(--text2);background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--rs);padding:12px 14px}
 .formula-box .fl-cap{font-size:9.5px;letter-spacing:.12em;color:var(--text3);text-transform:uppercase;font-family:var(--mono);margin-bottom:10px;display:flex;align-items:center;gap:6px}
 .formula-box .fl-cap .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:flpulse 2s ease-in-out infinite}
@@ -373,7 +371,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .dw-sec.on{display:block}
 .dw-sec h4{margin:0 0 8px;font-size:13px;display:flex;align-items:center;gap:6px}
 .dw-sec .dws{font-size:11.5px;color:var(--text3);margin:0 0 10px;line-height:1.6}
-.jsonbox{display:flex;flex-direction:column;font-family:var(--mono);font-size:10.5px;line-height:1.7;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--rs);color:var(--text2);overflow-x:hidden}
+.jsonbox{display:flex;flex-direction:column;font-family:var(--mono);font-size:11px;line-height:1.8;background:var(--code-bg);border:1px solid var(--code-bd);border-radius:var(--rs);color:var(--text2);overflow-x:hidden}
 .jb-head{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--code-bd);background:var(--panel2);font-size:10.5px;flex-shrink:0}
 .jb-file{color:var(--accent);font-weight:700}
 .jb-mock{margin-left:auto;color:var(--text3);font-size:9.5px}
@@ -531,10 +529,12 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
 .prompt .pctx .cstar{color:var(--gold)}
 .prompt .puser{color:var(--accent);font-weight:700}
 .prompt .pans{color:var(--green)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--text3);margin-top:8px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--text3);margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)}
 .legend .li{display:flex;align-items:center;gap:5px}
 .legend .sw{width:12px;height:12px;border-radius:3px}
 .legend .sw.raw{opacity:.55}
+.legend .li.bk{margin-left:auto;color:var(--text3);gap:6px}
+.legend .li.bk b{font-family:var(--mono);font-size:11px;color:var(--text);font-weight:700;padding:1px 6px;border:1px solid var(--border2);border-radius:4px;background:var(--panel2)}
 
 /* cheatsheet */
 .cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
@@ -1287,7 +1287,7 @@ function renderRerank(all){
     `<span class="li"><span class="sw" style="background:var(--gold)"></span>主证据</span>
      <span class="li"><span class="sw" style="background:var(--green)"></span>相关</span>
      <span class="li"><span class="sw" style="background:var(--border2)"></span>不相关</span>
-     <span class="li" style="margin-left:auto">重排 backend：<b style="color:var(--text);font-family:var(--mono)">${backend==="colbert"?"ColBERT":backend}</b></span>`;
+     <span class="li bk">重排 backend · <b>${backend==="colbert"?"ColBERT":backend}</b></span>`;
   // prompt 预览
   const p=$("#prompt");
   const ctxLines=top.map((d,i)=>{
@@ -1398,21 +1398,14 @@ const INV_IDX = [
   ["top_k",["c05","c06"],"0.66"],
   ["rrf",["c05","c07"],"1.88"],
 ];
+/* 每行 ≤ ~46 字符，避免窄列折行产生「碎片化」换行；向量只示意前 3 维 */
 function chunkJson(){
-  return `[\n`+["c01","c02","c03"].map(id=>{
-    const m=({c01:"第三章 报销流程 · 时限条款",c02:"第三章 报销流程 · 审批流",c03:"第四章 差旅标准 · 补贴标准"})[id];
-    return `  { "id":"${id}", "text":"${CHUNK[id].body.slice(0,18)}…",\n     "meta":{ "source":"${CHUNK[id].src}", "heading_path":"${m}", "is_latest":true },\n     "contextual":"LLM 摘要：${m}，用于增强 embedding 上下文（mock）" }`;
-  }).join(",\n")+`\n]`;
+  const H={c01:"第三章 报销流程 · 时限条款",c02:"第三章 报销流程 · 审批流",c03:"第四章 差旅标准 · 补贴标准"};
+  return `[\n`+["c01","c02","c03"].map(id=>`  {\n    "id": "${id}",\n    "text": "${CHUNK[id].body.slice(0,14)}…",\n    "meta": {\n      "source": "${CHUNK[id].src}",\n      "heading_path": "${H[id]}",\n      "is_latest": true\n    },\n    "contextual": "LLM 摘要 · ${H[id]}（mock）"\n  }`).join(",\n")+`\n]`;
 }
 function embedJson(){
-  const vec=(seed)=>[0,1,2,3,4].map(i=>((Math.sin(seed*7+i*13)*0.25)+(i===1?-0.11:0.05)).toFixed(4));
-  const a=vec(1),b=vec(2),c=vec(3);
-  return `[
-  { "id":"c01", "vec":[${a.join(", ")} …(1536 维, float32)],
-    "meta":{ "source":"${CHUNK.c01.src}", "heading_path":"${({c01:"第三章 报销流程 · 时限条款",c02:"第三章 报销流程 · 审批流",c03:"第四章 差旅标准 · 补贴标准"})["c01"]}"} },
-  { "id":"c02", "vec":[${b.join(", ")} …], "meta":{ "source":"${CHUNK.c02.src}", "heading_path":"… 审批流" } },
-  { "id":"c03", "vec":[${c.join(", ")} …], "meta":{ "source":"${CHUNK.c03.src}", "heading_path":"… 补贴标准" } }
-]`;
+  const vec=(seed)=>[0,1,2].map(i=>(Math.sin(seed*7+i*13)*0.25).toFixed(3));
+  return `[\n`+["c01","c02","c03"].map((id,i)=>`  {\n    "id": "${id}",\n    "vec": [${vec(i+1).join(", ")} …]  // 1536 维 float32\n    "meta": {\n      "source": "${CHUNK[id].src}",\n      "heading_path": "${id==="c01"?"第三章 报销流程 · 时限条款":id==="c02"?"… 审批流":"… 补贴标准"}"\n    }\n  }`).join(",\n")+`\n]`;
 }
 function renderPipe(){
   const P=$("#pipe-grid");
