@@ -149,6 +149,10 @@ a{color:var(--accent)}
 .side .ch-name{font-size:11px}
 /* 通道 / 规模 纵向堆叠 */
 .side #channel-ctrl{display:flex;flex-direction:column;gap:6px}
+/* 权重滑杆与 RRF 区同款大号环钮（白环 + 蓝芯，对齐参考图大小） */
+.side #channel-ctrl input[type=range]{height:14px}
+.side #channel-ctrl input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;border-width:3px}
+.side #channel-ctrl input[type=range]::-moz-range-thumb{width:16px;height:16px;border-width:3px}
 .side #channel-ctrl>div{display:flex;flex-direction:column;gap:2px;border:1px solid var(--border);border-radius:8px;padding:5px 8px;background:var(--panel2)}
 .side #scale-ctrl{display:flex;flex-direction:column;gap:2px}
 .side #scale-ctrl .slider{margin:0}
@@ -193,12 +197,8 @@ a{color:var(--accent)}
 /* 面板双列 */
 .pf-col{min-width:0}
 .pf-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.pf-nav{margin-left:auto;display:flex;gap:4px}
-/* 功能区可折叠：点标题收起 pf-nav（步进钮），step 条 + 注释常显 */
-.pf-col.folded .pf-nav{display:none}
-.ig-tag{cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:6px}
-.ig-tag:hover{color:var(--accent)}
-.ig-chev{margin-left:2px;display:inline-flex;color:var(--text3)}
+/* 注释（st-detail）常显：旧折叠规则移除 */
+/* ig-tag：抽屉列头（静态标题，折叠钮已移除） */
 /* 注释（当前步详情）常显，不折叠、不截断 */
 .st-detail{max-height:none;overflow:visible}
 /* 横向 step 条：数字 + 标题同行，水平连接线 */
@@ -810,22 +810,14 @@ html[data-theme=dark] .src.qa{color:#e0a63a}
   <div class="pf-cols">
     <div class="pf-col" id="pf-ing">
       <div class="pf-head">
-        <span class="ig-tag" id="ig-tag-ing" title="展开 / 收起功能区"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>建库 · PREPROCESSING<span class="ig-chev"><svg class="ic ic-xs" aria-hidden="true"><use id="ig-chev-ing" href="#i-chev-down"/></svg></span></span>
-        <span class="pf-nav">
-          <button class="ibtn" id="ig-prev-ing" title="上一步"><svg class="ic ic-xs" aria-hidden="true"><use href="#i-chev-left"/></svg></button>
-          <button class="ibtn" id="ig-next-ing" title="下一步"><svg class="ic ic-xs" aria-hidden="true"><use href="#i-chev-right"/></svg></button>
-        </span>
+        <span class="ig-tag" id="ig-tag-ing"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>建库 · PREPROCESSING</span>
       </div>
       <div class="hsteps" id="hs-ing"></div>
       <div class="st-detail" id="sd-ing"></div>
     </div>
     <div class="pf-col" id="pf-rt">
       <div class="pf-head">
-        <span class="ig-tag" id="ig-tag-rt" title="展开 / 收起功能区"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>查询 · RUNTIME<span class="ig-chev"><svg class="ic ic-xs" aria-hidden="true"><use id="ig-chev-rt" href="#i-chev-down"/></svg></span></span>
-        <span class="pf-nav">
-          <button class="ibtn" id="ig-prev-rt" title="上一步"><svg class="ic ic-xs" aria-hidden="true"><use href="#i-chev-left"/></svg></button>
-          <button class="ibtn" id="ig-next-rt" title="下一步"><svg class="ic ic-xs" aria-hidden="true"><use href="#i-chev-right"/></svg></button>
-        </span>
+        <span class="ig-tag" id="ig-tag-rt"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>查询 · RUNTIME</span>
       </div>
       <div class="hsteps" id="hs-rt"></div>
       <div class="st-detail" id="sd-rt"></div>
@@ -1609,10 +1601,6 @@ function pipeSync(g,i){
   pipeHotG=g; pipeI[g]=i;
   renderPipePanel();
 }
-document.getElementById("ig-prev-ing").onclick=()=>{ pipeI.ing=Math.max(0,pipeI.ing-1); renderPipePanel(); };
-document.getElementById("ig-next-ing").onclick=()=>{ pipeI.ing=Math.min(INGEST_STEPS.length-1,pipeI.ing+1); renderPipePanel(); };
-document.getElementById("ig-prev-rt").onclick=()=>{ pipeI.rt=Math.max(0,pipeI.rt-1); renderPipePanel(); };
-document.getElementById("ig-next-rt").onclick=()=>{ pipeI.rt=Math.min(RT_STEPS.length-1,pipeI.rt+1); renderPipePanel(); };
 /* 全链路跳跃钮：缝隙圆钮点击 → 平滑滚到全链路区 */
 const stageEl=document.getElementById("stage"),ingestEl=document.getElementById("ingest"),jumpBtn=document.getElementById("jump-pipe");
 let dbPos=null,dbDrag=null;
@@ -1628,19 +1616,7 @@ function setPipeOpen(open){
 }
 jumpBtn.addEventListener("click",()=>setPipeOpen(!ingestEl.classList.contains("open")));
 setPipeOpen(true);
-/* 功能区折叠：点标题（含 ⌄/⌃ chevron）收起/展开 pf-head（nav 步进钮），注释常显 */
-function syncPfFold(g){
-  const f=document.getElementById("pf-"+g).classList.contains("folded");
-  const c=document.getElementById("ig-chev-"+g);
-  if(c) c.setAttribute("href",f?"#i-chev-up":"#i-chev-down");
-  document.getElementById("ig-tag-"+g).title=f?"展开功能区":"收起功能区";
-}
-["ing","rt"].forEach(g=>document.getElementById("ig-tag-"+g).onclick=()=>{
-  document.getElementById("pf-"+g).classList.toggle("folded");
-  syncPfFold(g);
-});
 renderPipePanel();
-syncPfFold("ing"); syncPfFold("rt");
 
 /* 右下功能提示已并入右栏（TIP_TABS 页签），原 tipbar/tipwin 浮窗逻辑移除 */
 
